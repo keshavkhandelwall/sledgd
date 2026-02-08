@@ -1,0 +1,229 @@
+.landing-root {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 64px;
+    z-index: 1;
+  }
+  
+  .landing-content {
+    max-width: 520px;
+  }
+  
+  .landing-title {
+    font-size: 64px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    margin: 0;
+  }
+  
+  .landing-subtitle {
+    margin-top: 16px;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+  
+  .editorial {
+    font-family: "DM Serif Display", serif;
+    color: var(--accent-editorial);
+  }
+  
+  .landing-description {
+    margin-top: 20px;
+    font-size: 16px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  
+  .cta-button {
+    margin-top: 32px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    background-color: var(--accent-action);
+    color: black;
+    border: none;
+    cursor: pointer;
+  }
+  
+  .cta-button:hover {
+    opacity: 0.9;
+  }
+  
+  .landing-auth {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .auth-button {
+    padding: 10px 18px;
+    background: transparent;
+    border: 1px solid var(--text-secondary);
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+  
+  .auth-button.secondary {
+    opacity: 0.6;
+  }
+  
+  .auth-button:hover {
+    border-color: var(--accent-editorial);
+  }
+  /* ICON BACKGROUND LAYER */
+
+.icon-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  
+  /* base icon style */
+  .icon {
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    opacity: 0.08;
+    filter: blur(0.2px);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+  
+  /* subtle hover reaction */
+  .icon:hover {
+    transform: scale(1.05) rotate(3deg);
+    opacity: 0.12;
+  }
+  
+  /* individual icons */
+  
+  /* Bat */
+  .icon.bat {
+    top: 15%;
+    left: 10%;
+    background: linear-gradient(
+      135deg,
+      transparent 40%,
+      var(--text-primary) 40%,
+      var(--text-primary) 55%,
+      transparent 55%
+    );
+    transform: rotate(-25deg);
+    animation: floatSlow 18s ease-in-out infinite;
+  }
+  
+  .icon.ball {
+    top: 65%;
+    left: 18%;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 2px solid var(--accent-editorial);
+    position: relative;
+    opacity: 0.1;
+    animation: floatSlower 22s ease-in-out infinite;
+  }
+  
+  .icon.ball::after {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    border: 1px dashed var(--accent-editorial);
+    opacity: 0.6;
+  }
+  .icon.helmet {
+    bottom: 22%;
+    right: 26%;
+    width: 120px;
+    height: 80px;
+    border: 2px solid var(--text-secondary);
+    border-bottom: none;
+    border-radius: 80px 80px 0 0;
+    opacity: 0.08;
+    animation: floatSlow 24s ease-in-out infinite;
+  }
+  
+  
+  
+  .icon.stumps {
+    top: 18%;
+    right: 18%;
+    width: 96px;
+    height: 160px;
+    display: flex;
+    justify-content: space-between;
+    animation: floatSlow 20s ease-in-out infinite;
+  }
+  
+  .icon.stumps::before,
+  .icon.stumps::after,
+  .icon.stumps span {
+    content: "";
+    display: block;
+    width: 12px;
+    height: 100%;
+    background: var(--text-secondary);
+    opacity: 0.12;
+  }
+  
+  
+  /* Gloves */
+  .icon.gloves {
+    bottom: 12%;
+    right: 10%;
+    border: 2px solid var(--text-secondary);
+    border-radius: 30%;
+    animation: floatSlower 26s ease-in-out infinite;
+  }
+  
+  /* floating animations */
+  @keyframes floatSlow {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-18px); }
+    100% { transform: translateY(0px); }
+  }
+  
+  @keyframes floatSlower {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-12px); }
+    100% { transform: translateY(0px); }
+  }
+
+.landing-content,
+.landing-auth {
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 768px) {
+    .landing-root {
+      flex-direction: column;
+      padding: 32px;
+    }
+  
+    .landing-title {
+      font-size: 48px;
+    }
+  
+    .landing-content {
+      max-width: 100%;
+    }
+  
+    .landing-auth {
+      margin-top: 32px;
+      width: 100%;
+      flex-direction: row;
+      justify-content: space-between;
+    }
+  }
+  @media (max-width: 768px) {
+    .icon-layer {
+      display: none;
+    }
+  }
+  
