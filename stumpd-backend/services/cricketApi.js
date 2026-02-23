@@ -1,6 +1,6 @@
 import fetch from "node-fetch";
 
-const API_KEY = "REMOVED_KEY"; 
+const API_KEY = "9ba1163b97msheb528901b0b6b28p1615b8jsnc356aa38844f"; 
 const BASE_URL = "https://api.cricapi.com/v1";
 
 // List of major ICC International Teams
