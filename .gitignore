@@ -26,3 +26,7 @@ node_modules/
 .DS_Store
 dist/
 .env
+ipl_data.csv
+node_modules/
+.env
+ipl_data.csv

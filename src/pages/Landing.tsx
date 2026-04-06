@@ -1,253 +1,502 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
-// Floating cricket SVG objects
-function CricketObjects() {
-  const objs = [
-    // Bat - top left
-    { top: "8%", left: "5%", rotate: "-15deg", anim: "floatA", delay: "0s",
-      svg: <svg width="50" height="160" viewBox="0 0 50 160" fill="none"><rect x="18" y="0" width="14" height="65" rx="4" stroke="#E36F47" strokeWidth="1.2" strokeOpacity="0.3"/><rect x="6" y="60" width="38" height="100" rx="8" stroke="#E36F47" strokeWidth="1.2" strokeOpacity="0.3"/></svg>
-    },
-    // Ball - top right
-    { top: "12%", right: "6%", rotate: "0deg", anim: "floatB", delay: "1s",
-      svg: <svg width="80" height="80" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="40" r="34" stroke="#E36F47" strokeWidth="1.2" strokeOpacity="0.28"/><path d="M40 6 Q54 22 54 40 Q54 58 40 74" stroke="#E36F47" strokeWidth="0.8" strokeOpacity="0.18"/><path d="M40 6 Q26 22 26 40 Q26 58 40 74" stroke="#E36F47" strokeWidth="0.8" strokeOpacity="0.18"/><path d="M12 26 Q26 30 40 30 Q54 30 68 26" stroke="#E36F47" strokeWidth="0.7" strokeOpacity="0.15"/><path d="M10 52 Q26 48 40 48 Q54 48 70 52" stroke="#E36F47" strokeWidth="0.7" strokeOpacity="0.15"/></svg>
-    },
-    // Stumps - bottom left
-    { bottom: "10%", left: "7%", rotate: "0deg", anim: "floatC", delay: "2s",
-      svg: <svg width="70" height="120" viewBox="0 0 70 120" fill="none"><rect x="8" y="18" width="6" height="102" rx="3" stroke="#E36F47" strokeWidth="1.2" strokeOpacity="0.3"/><rect x="32" y="18" width="6" height="102" rx="3" stroke="#E36F47" strokeWidth="1.2" strokeOpacity="0.3"/><rect x="56" y="18" width="6" height="102" rx="3" stroke="#E36F47" strokeWidth="1.2" strokeOpacity="0.3"/><rect x="6" y="10" width="20" height="10" rx="5" stroke="#E36F47" strokeWidth="1" strokeOpacity="0.3"/><rect x="44" y="10" width="20" height="10" rx="5" stroke="#E36F47" strokeWidth="1" strokeOpacity="0.3"/></svg>
-    },
-    // Helmet - bottom right
-    { bottom: "14%", right: "5%", rotate: "8deg", anim: "floatA", delay: "0.5s",
-      svg: <svg width="100" height="80" viewBox="0 0 100 80" fill="none"><path d="M10 58 Q10 10 50 10 Q90 10 90 58" stroke="#E36F47" strokeWidth="1.2" strokeOpacity="0.28"/><line x1="5" y1="60" x2="95" y2="60" stroke="#E36F47" strokeWidth="1" strokeOpacity="0.25"/><path d="M5 60 L5 70 Q5 74 9 74 L32 74" stroke="#E36F47" strokeWidth="1" strokeOpacity="0.22"/><line x1="8" y1="50" x2="38" y2="66" stroke="#E36F47" strokeWidth="0.7" strokeOpacity="0.18"/><line x1="14" y1="42" x2="44" y2="62" stroke="#E36F47" strokeWidth="0.7" strokeOpacity="0.18"/><line x1="8" y1="50" x2="8" y2="68" stroke="#E36F47" strokeWidth="0.7" strokeOpacity="0.14"/><line x1="20" y1="46" x2="20" y2="68" stroke="#E36F47" strokeWidth="0.7" strokeOpacity="0.14"/><line x1="32" y1="44" x2="32" y2="68" stroke="#E36F47" strokeWidth="0.7" strokeOpacity="0.14"/></svg>
-    },
-    // Glove - mid left
-    { top: "48%", left: "2%", rotate: "15deg", anim: "floatB", delay: "1.5s",
-      svg: <svg width="65" height="105" viewBox="0 0 65 105" fill="none"><path d="M18 95 Q13 75 13 55 Q13 28 28 18 Q43 8 52 22 Q62 36 57 55 Q52 75 47 95 Z" stroke="#E36F47" strokeWidth="1.2" strokeOpacity="0.26"/><path d="M28 18 Q30 4 38 4 Q46 4 48 18" stroke="#E36F47" strokeWidth="1" strokeOpacity="0.22"/></svg>
-    },
-  ];
+const T = {
+  base: "#0D0E13", card: "#16171d", cardHover: "#1e1f26", elevated: "#1a1b22", input: "#12131a",
+  accent: "#E36F47", accentDim: "rgba(227,111,71,0.12)", accentBorder: "rgba(227,111,71,0.3)",
+  textPrimary: "#ffffff", textSec: "#C5CED3", textMuted: "rgba(197,206,211,0.5)", textFaint: "rgba(197,206,211,0.2)",
+  border: "rgba(255,255,255,0.06)", borderStr: "rgba(255,255,255,0.10)", live: "#ff4757",
+};
+const FH = "'Bebas Neue', sans-serif";
+const FB = "'DM Sans', sans-serif";
+const STADIUMS = [
+  "/stadium1.jpg",
+  "/stadium2.jpg",
+  "/stadium3.jpg",
+];
+
+const IPL_TEAMS = [
+  { key: "csk", short: "CSK", name: "Chennai Super Kings", color: "#F9CD05", text: "#000" },
+  { key: "mi", short: "MI", name: "Mumbai Indians", color: "#004BA0", text: "#fff" },
+  { key: "rcb", short: "RCB", name: "Royal Challengers Bengaluru", color: "#EC1C24", text: "#fff" },
+  { key: "kkr", short: "KKR", name: "Kolkata Knight Riders", color: "#3A225D", text: "#B3A123" },
+  { key: "srh", short: "SRH", name: "Sunrisers Hyderabad", color: "#F26522", text: "#fff" },
+  { key: "rr", short: "RR", name: "Rajasthan Royals", color: "#EA1A85", text: "#fff" },
+  { key: "pbks", short: "PBKS", name: "Punjab Kings", color: "#ED1B24", text: "#fff" },
+  { key: "dc", short: "DC", name: "Delhi Capitals", color: "#0078BC", text: "#fff" },
+  { key: "gt", short: "GT", name: "Gujarat Titans", color: "#C8A951", text: "#000" },
+  { key: "lsg", short: "LSG", name: "Lucknow Super Giants", color: "#A72056", text: "#FFCD00" },
+];
+
+const NAT_TEAMS = [
+  { key: "ind", name: "India", flag: "🇮🇳" }, { key: "aus", name: "Australia", flag: "🇦🇺" },
+  { key: "eng", name: "England", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿" }, { key: "pak", name: "Pakistan", flag: "🇵🇰" },
+  { key: "sa", name: "South Africa", flag: "🇿🇦" }, { key: "nz", name: "New Zealand", flag: "🇳🇿" },
+  { key: "wi", name: "West Indies", flag: "🏏" }, { key: "sl", name: "Sri Lanka", flag: "🇱🇰" },
+  { key: "ban", name: "Bangladesh", flag: "🇧🇩" }, { key: "afg", name: "Afghanistan", flag: "🇦🇫" },
+];
+
+
+function MockMatch() {
+  return (
+    <div style={{ background: T.card, borderRadius: 16, padding: 16, border: `1px solid ${T.border}`, fontFamily: FB }}>
+      <div style={{ fontSize: 9, color: T.textMuted, letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: 12, display: "flex", alignItems: "center", gap: 6 }}>
+        <span style={{ width: 6, height: 6, borderRadius: "50%", background: T.live, boxShadow: `0 0 8px ${T.live}`, display: "inline-block" }} />
+        IPL 2026 · LIVE
+      </div>
+      {[["MI", "Mumbai Indians", "186/4 (18.2 ov)", true], ["CSK", "Chennai Super Kings", "Yet to bat", false]].map(([code, full, score, hi]: any, i: number) => (
+        <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+          <div style={{ width: 34, height: 34, borderRadius: "50%", background: code === "MI" ? "#004BA0" : "#F9CD05", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 800, color: code === "MI" ? "#fff" : "#000", fontFamily: FH, letterSpacing: "0.05em", flexShrink: 0 }}>{code}</div>
+          <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: T.textPrimary }}>{full}</span>
+          <span style={{ fontSize: 12, fontWeight: 700, color: hi ? T.accent : T.textMuted }}>{score}</span>
+        </div>
+      ))}
+      <div style={{ marginTop: 10, padding: "6px 12px", background: T.accentDim, border: `1px solid ${T.accentBorder}`, borderRadius: 8, fontSize: 10, color: T.accent, fontWeight: 700, textAlign: "center" }}>MI batting · Need 47 off 10 balls</div>
+    </div>
+  );
+}
+
+function MockPlayerRate() {
+  const pl = [{ name: "Rohit Sharma", role: "BAT", r: 8.5 }, { name: "Jasprit Bumrah", role: "BOWL", r: 9.2 }, { name: "Hardik Pandya", role: "ALL", r: 0 }];
+  return (
+    <div style={{ background: T.card, borderRadius: 16, border: `1px solid ${T.border}`, overflow: "hidden", fontFamily: FB }}>
+      <div style={{ padding: "10px 16px", background: T.elevated, borderBottom: `1px solid ${T.border}`, fontSize: 10, fontWeight: 700, color: T.textMuted, letterSpacing: "0.15em", textTransform: "uppercase" }}>BATTERS</div>
+      {pl.map((p, i) => (
+        <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderBottom: i < pl.length - 1 ? `1px solid ${T.border}` : "none" }}>
+          <div style={{ width: 40, height: 40, borderRadius: "50%", background: T.elevated, border: `1px solid ${T.borderStr}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, color: T.textMuted, flexShrink: 0 }}>{p.name.split(" ").map((w: string) => w[0]).join("").slice(0, 2)}</div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 14, fontWeight: 600, color: T.textPrimary }}>{p.name}</div>
+            <div style={{ fontSize: 10, color: T.textMuted, textTransform: "uppercase", letterSpacing: "0.1em" }}>{p.role}</div>
+          </div>
+          <span style={{ fontFamily: FH, fontSize: 24, letterSpacing: "0.05em", color: p.r === 0 ? T.textFaint : p.r >= 8 ? "#43A047" : "#FF9800" }}>{p.r === 0 ? "0.0" : p.r.toFixed(1)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function MockReview() {
+  return (
+    <div style={{ background: T.card, borderRadius: 16, padding: 16, border: `1px solid ${T.border}`, fontFamily: FB }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+        <div style={{ width: 36, height: 36, borderRadius: "50%", background: `linear-gradient(135deg,${T.accent},#f59e6b)`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 800, color: "#fff", fontFamily: FH, flexShrink: 0 }}>K</div>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: T.textPrimary }}>@keshav_cricket</div>
+          <div style={{ fontSize: 10, color: T.textMuted }}>MI fan · 2 min ago</div>
+        </div>
+        <div style={{ fontFamily: FH, fontSize: 28, color: "#43A047" }}>8.5</div>
+      </div>
+      <p style={{ margin: 0, fontSize: 13, color: T.textSec, lineHeight: 1.6 }}>Bumrah was absolutely unplayable tonight. That last over was pure class 🔥</p>
+      <div style={{ display: "flex", gap: 16, marginTop: 12 }}>
+        <span style={{ fontSize: 11, color: T.textMuted }}>👍 24</span>
+        <span style={{ fontSize: 11, color: T.textMuted }}>💬 6</span>
+      </div>
+    </div>
+  );
+}
+
+function MockShare() {
+  return (
+    <div style={{ background: `linear-gradient(135deg,#0D0E13,#1a1b22)`, borderRadius: 16, padding: 20, border: `1px solid ${T.accentBorder}`, fontFamily: FB, textAlign: "center" }}>
+      <div style={{ fontFamily: FH, fontSize: 24, color: T.accent, letterSpacing: "0.1em", marginBottom: 4 }}>SLEDGD</div>
+      <div style={{ fontSize: 9, color: T.textMuted, letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: 16 }}>MI vs CSK · IPL 2026</div>
+      <div style={{ display: "flex", justifyContent: "center", gap: 16, marginBottom: 14 }}>
+        {[["BUMRAH", "9.2"], ["ROHIT", "7.8"], ["CHAHAR", "8.1"]].map(([n, s]) => (
+          <div key={n} style={{ textAlign: "center" }}>
+            <div style={{ width: 44, height: 44, borderRadius: "50%", background: T.elevated, border: `2px solid ${T.accent}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 700, color: T.textMuted, margin: "0 auto 6px" }}>{n.slice(0, 2)}</div>
+            <div style={{ fontFamily: FH, fontSize: 18, color: "#43A047" }}>{s}</div>
+            <div style={{ fontSize: 8, color: T.textMuted }}>{n}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: "0.12em" }}>sledgd.com · share your ratings</div>
+    </div>
+  );
+}
+
+function FeatureSection({ title, sub, mock, reverse }: { title: string; sub: string; mock: React.ReactNode; reverse?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [vis, setVis] = useState(false);
+  useEffect(() => {
+    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setVis(true); }, { threshold: 0.15 });
+    if (ref.current) obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, []);
+  return (
+    <div ref={ref} style={{ display: "flex", flexDirection: reverse ? "row-reverse" : "row", alignItems: "center", gap: 60, opacity: vis ? 1 : 0, transform: vis ? "none" : "translateY(40px)", transition: "opacity 0.7s ease,transform 0.7s ease", flexWrap: "wrap" }}>
+      <div style={{ flex: "1 1 280px", minWidth: 0 }}>
+        <div style={{ fontFamily: FH, fontSize: "clamp(36px,5vw,52px)", letterSpacing: "0.06em", color: T.textPrimary, lineHeight: 1, marginBottom: 16, whiteSpace: "pre-line" }}>{title}</div>
+        <p style={{ fontFamily: FB, fontSize: 16, color: T.textSec, lineHeight: 1.7, margin: 0 }}>{sub}</p>
+      </div>
+      <div style={{ flex: "1 1 280px", minWidth: 0 }}>{mock}</div>
+    </div>
+  );
+}
+
+function WaitlistForm() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
+
+  // ⚠️ PASTE YOUR GOOGLE APPS SCRIPT URL HERE after deploying
+  const SHEET_URL = "https://script.google.com/macros/s/AKfycbwzFCWfT7YCpwWuYOLmRTEfcoTWnrCfmMgaHajmeOfsaK6ikAz9nadVhWCw-5Plajps/exec"
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setStatus("loading");
+    try {
+      await fetch(SHEET_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, source: "landing" }),
+      });
+      setStatus("done");
+      setEmail("");
+    } catch {
+      setStatus("error");
+    }
+  };
+
+  if (status === "done") return (
+    <div style={{ textAlign: "center", padding: "18px 28px", background: "rgba(67,160,71,0.1)", border: "1px solid rgba(67,160,71,0.3)", borderRadius: 14, maxWidth: 420, margin: "0 auto" }}>
+      <div style={{ fontSize: 28, marginBottom: 8 }}>🎉</div>
+      <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 22, letterSpacing: "0.08em", color: "#43A047", marginBottom: 4 }}>YOU'RE ON THE LIST!</div>
+      <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: "rgba(197,206,211,0.6)" }}>We'll email you when Sledgd opens up.</div>
+    </div>
+  );
+
+  return (
+    <form onSubmit={handleSubmit} style={{ display: "flex", gap: 10, maxWidth: 440, margin: "0 auto", flexWrap: "wrap", justifyContent: "center" }}>
+      <input
+        type="email" required
+        placeholder="Enter your email address"
+        value={email}
+        onChange={e => setEmail(e.target.value)}
+        style={{
+          flex: "1 1 220px", padding: "14px 18px",
+          background: "#12131a",
+          border: "1px solid rgba(255,255,255,0.1)",
+          borderRadius: 10, color: "#fff",
+          fontFamily: "'DM Sans', sans-serif",
+          fontSize: 14, outline: "none",
+          transition: "border-color 0.2s",
+        }}
+        onFocus={e => e.target.style.borderColor = "rgba(227,111,71,0.5)"}
+        onBlur={e => e.target.style.borderColor = "rgba(255,255,255,0.1)"}
+      />
+      <button type="submit" disabled={status === "loading"} style={{
+        padding: "14px 28px", background: "#E36F47",
+        border: "none", borderRadius: 10,
+        color: "#fff", fontFamily: "'DM Sans', sans-serif",
+        fontSize: 14, fontWeight: 800, cursor: "pointer",
+        whiteSpace: "nowrap", opacity: status === "loading" ? 0.7 : 1,
+        boxShadow: "0 8px 32px rgba(227,111,71,0.35)",
+      }}>
+        {status === "loading" ? "Joining..." : "Join Waitlist →"}
+      </button>
+      {status === "error" && (
+        <p style={{ width: "100%", textAlign: "center", fontSize: 12, color: "#ff4757", margin: "4px 0 0", fontFamily: "'DM Sans', sans-serif" }}>
+          Something went wrong. Try again!
+        </p>
+      )}
+    </form>
+  );
+}
+
+function AuthModal({ onClose, mode, setMode }: { onClose: () => void; mode: "login" | "signup"; setMode: (m: "login" | "signup") => void }) {
+  const navigate = useNavigate();
+  const [step, setStep] = useState<"auth" | "pick">("auth");
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [iplTeam, setIplTeam] = useState("");
+  const [natTeam, setNatTeam] = useState("");
+  const [focused, setFocused] = useState("");
+  const [authMode, setAuthMode] = useState<"login" | "signup">("login");
+  const [bgIndex, setBgIndex] = useState(0);
+  const [fadeIn, setFadeIn] = useState(true);
+  const [errorMsg, setErrorMsg] = useState("");
+
+  useEffect(() => {
+    const t = setInterval(() => {
+      setFadeIn(false);
+      setTimeout(() => {
+        setBgIndex(i => (i + 1) % STADIUMS.length);
+        setFadeIn(false);
+      }, 600);
+    }, 5000);
+    return () => clearInterval(t);
+  }, []);
+
+
+
+  const inp = (name: string): React.CSSProperties => ({ width: "100%", padding: "13px 16px", background: focused === name ? "rgba(255,255,255,0.07)" : T.input, border: `1px solid ${focused === name ? T.accentBorder : T.border}`, borderRadius: 10, color: T.textPrimary, fontSize: 14, fontFamily: FB, outline: "none", boxSizing: "border-box", transition: "all 0.2s" });
+
+  const handleAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg("");
+    if (mode === "signup") {
+      if (!username.trim() || !email.trim() || !password.trim()) { setErrorMsg("Please fill all fields"); return; }
+      try {
+        const res = await fetch("http://localhost:4000/api/auth/signup", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ identifier: email, username: username.trim(), password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          localStorage.setItem("sledgd_username", data.user.username);
+          localStorage.setItem("sledgd_userId", data.user.id);
+          setStep("pick");
+        } else setErrorMsg(data.error || "Signup failed");
+      } catch (err: any) { setErrorMsg("Network error"); }
+    } else {
+      if (!email.trim() || !password.trim()) { setErrorMsg("Please fill all fields"); return; }
+      try {
+        const res = await fetch("http://localhost:4000/api/auth/login", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ identifier: email, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          localStorage.setItem("sledgd_username", data.user.username);
+          localStorage.setItem("sledgd_userId", data.user.id);
+          localStorage.setItem("sledgd_onboarded", "true");
+          navigate("/home");
+        } else setErrorMsg(data.error || "Login failed");
+      } catch (err: any) { setErrorMsg("Network error"); }
+    }
+  };
+
+  const handlePick = () => {
+    if (iplTeam) localStorage.setItem("sledgd_ipl_team", iplTeam);
+    if (natTeam) localStorage.setItem("sledgd_nat_team", natTeam);
+    navigate("/home");
+  };
 
   return (
     <>
-      <style>{`
-        @keyframes floatA { 0%,100%{transform:translateY(0) rotate(var(--r))} 50%{transform:translateY(-18px) rotate(var(--r))} }
-        @keyframes floatB { 0%,100%{transform:translateY(0) rotate(var(--r))} 50%{transform:translateY(-22px) rotate(var(--r))} }
-        @keyframes floatC { 0%,100%{transform:translateY(0) rotate(var(--r))} 50%{transform:translateY(14px) rotate(var(--r))} }
-      `}</style>
-      {objs.map((o, i) => (
-        <div key={i} style={{
-          position: "absolute",
-          top: o.top, bottom: (o as any).bottom,
-          left: (o as any).left, right: (o as any).right,
-          // @ts-ignore
-          "--r": o.rotate,
-          animation: `${o.anim} ${8 + i}s ease-in-out infinite`,
-          animationDelay: o.delay,
-          pointerEvents: "none",
-          opacity: 1,
-        } as any}>
-          {o.svg}
-        </div>
-      ))}
+      {/* ── Background stadium image ── */}
+      <div style={{
+        position: "fixed", inset: 0, zIndex: 0,
+        backgroundImage: `url(${STADIUMS[bgIndex]})`,
+        backgroundSize: "cover", backgroundPosition: "center",
+        opacity: fadeIn ? 1 : 0,
+        transition: "opacity 0.6s ease",
+        filter: "brightness(0.55) saturate(1.1)",
+      }} />
+
+      <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 500, background: "rgba(0,0,0,0.8)", backdropFilter: "blur(8px)" }} />
+      <div style={{ position: "fixed", top: "50%", left: "50%", zIndex: 501, transform: "translate(-50%,-50%)", width: "min(460px,95vw)", background: T.elevated, borderRadius: 20, border: `1px solid ${T.borderStr}`, padding: "28px 28px 32px", maxHeight: "90vh", overflowY: "auto", fontFamily: FB, animation: "modalIn 0.25s ease" }}>
+        <style>{`@keyframes modalIn{from{opacity:0;transform:translate(-50%,-48%)}to{opacity:1;transform:translate(-50%,-50%)}}`}</style>
+
+        {step === "auth" ? (
+          <>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 22 }}>
+              <span style={{ fontFamily: FH, fontSize: 28, letterSpacing: "0.08em", color: T.textPrimary }}>{mode === "login" ? "WELCOME BACK" : "JOIN SLEDGD"}</span>
+              <button onClick={onClose} style={{ background: "none", border: "none", color: T.textMuted, fontSize: 22, cursor: "pointer" }}>×</button>
+            </div>
+            <div style={{ display: "flex", background: T.card, borderRadius: 10, padding: 4, marginBottom: 20, border: `1px solid ${T.border}` }}>
+              {(["signup", "login"] as const).map(m => (
+                <button key={m} onClick={() => setMode(m)} style={{ flex: 1, padding: "9px", background: mode === m ? T.accent : "transparent", border: "none", borderRadius: 8, color: mode === m ? "#fff" : T.textMuted, fontFamily: FB, fontSize: 13, fontWeight: 700, cursor: "pointer", transition: "all 0.2s" }}>
+                  {m === "signup" ? "Sign Up" : "Log In"}
+                </button>
+              ))}
+            </div>
+            <form onSubmit={handleAuth} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              {errorMsg && <div style={{ color: T.live, fontSize: 13, textAlign: "center" }}>{errorMsg}</div>}
+              {mode === "signup" && <input placeholder="Username" value={username} onChange={e => setUsername(e.target.value)} onFocus={() => setFocused("u")} onBlur={() => setFocused("")} style={inp("u")} />}
+              <input placeholder="Email or Phone Number" type="text" value={email} onChange={e => setEmail(e.target.value)} onFocus={() => setFocused("e")} onBlur={() => setFocused("")} style={inp("e")} />
+              <input placeholder="Password" type="password" value={password} onChange={e => setPassword(e.target.value)} onFocus={() => setFocused("p")} onBlur={() => setFocused("")} style={inp("p")} />
+              <button type="submit" style={{ width: "100%", padding: 15, background: T.accent, border: "none", borderRadius: 10, color: "#fff", fontFamily: FB, fontSize: 14, fontWeight: 800, cursor: "pointer", marginTop: 4 }}>
+                {mode === "login" ? "Log In →" : "Create Account →"}
+              </button>
+            </form>
+            <p onClick={() => { localStorage.setItem("sledgd_username", "Guest"); navigate("/home"); }} style={{ textAlign: "center", marginTop: 14, fontSize: 12, color: T.textMuted, cursor: "pointer", textDecoration: "underline" }}>Continue as guest</p>
+          </>
+        ) : (
+          <>
+            <div style={{ marginBottom: 20 }}>
+              <div style={{ fontFamily: FH, fontSize: 28, letterSpacing: "0.08em", color: T.textPrimary, marginBottom: 4 }}>PICK YOUR TEAMS</div>
+              <div style={{ fontSize: 13, color: T.textMuted }}>We'll personalise your experience</div>
+            </div>
+            <div style={{ marginBottom: 18 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: T.textMuted, letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 10 }}>IPL Team</div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                {IPL_TEAMS.map(t => (
+                  <button key={t.key} onClick={() => setIplTeam(t.key)} style={{ padding: "10px 12px", borderRadius: 10, background: iplTeam === t.key ? t.color : T.card, border: `1px solid ${iplTeam === t.key ? t.color : T.border}`, color: iplTeam === t.key ? t.text : T.textMuted, fontFamily: FB, fontSize: 12, fontWeight: 700, cursor: "pointer", transition: "all 0.15s", textAlign: "left" }}>
+                    <span style={{ fontFamily: FH, fontSize: 16, display: "block", letterSpacing: "0.06em" }}>{t.short}</span>
+                    <span style={{ fontSize: 10, opacity: 0.8 }}>{t.name.split(" ").slice(-2).join(" ")}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div style={{ marginBottom: 20 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: T.textMuted, letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 10 }}>National Team</div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                {NAT_TEAMS.map(t => (
+                  <button key={t.key} onClick={() => setNatTeam(t.key)} style={{ padding: "10px 14px", borderRadius: 10, display: "flex", alignItems: "center", gap: 8, background: natTeam === t.key ? "rgba(255,255,255,0.1)" : T.card, border: `1px solid ${natTeam === t.key ? T.borderStr : T.border}`, color: natTeam === t.key ? T.textPrimary : T.textMuted, fontFamily: FB, fontSize: 12, fontWeight: 600, cursor: "pointer", transition: "all 0.15s" }}>
+                    <span style={{ fontSize: 18 }}>{t.flag}</span><span>{t.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <button onClick={handlePick} style={{ width: "100%", padding: 15, background: T.accent, border: "none", borderRadius: 10, color: "#fff", fontFamily: FB, fontSize: 14, fontWeight: 800, cursor: "pointer" }}>Let's Go →</button>
+            <p onClick={handlePick} style={{ textAlign: "center", marginTop: 12, fontSize: 12, color: T.textMuted, cursor: "pointer", textDecoration: "underline" }}>Skip for now</p>
+          </>
+        )}
+      </div>
     </>
   );
 }
 
 export default function Landing() {
-  const navigate = useNavigate();
-  const [authMode, setAuthMode] = useState<"signup" | "login">("signup");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [username, setUsername] = useState("");
-  const [focusedInput, setFocusedInput] = useState<string | null>(null);
+  const [showAuth, setShowAuth] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "signup">("signup");
+  const [bgIndex, setBgIndex] = useState(0);
+  const [bgFade, setBgFade] = useState(true);
+  const STADIUMS = ["/stadium1.jpg", "/stadium2.jpg", "/stadium3.jpg"];
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    navigate("/home");
-  };
+  useEffect(() => {
+    const t = setInterval(() => {
+      setBgFade(false);
+      setTimeout(() => { setBgIndex(i => (i + 1) % 3); setBgFade(true); }, 600);
+    }, 6000);
+    return () => clearInterval(t);
+  }, []);
 
-  const inputStyle = (name: string): React.CSSProperties => ({
-    width: "100%",
-    padding: "13px 16px",
-    background: "rgba(255,255,255,0.04)",
-    border: `1px solid ${focusedInput === name ? "rgba(227,111,71,0.5)" : "rgba(255,255,255,0.08)"}`,
-    borderRadius: "12px",
-    color: "#fff",
-    fontSize: "14px",
-    outline: "none",
-    boxSizing: "border-box",
-    fontFamily: "'DM Sans', sans-serif",
-    boxShadow: focusedInput === name ? "0 0 0 3px rgba(227,111,71,0.08)" : "none",
-    transition: "all 0.2s"
-  });
+  const openAuth = (m: "login" | "signup") => { setAuthMode(m); setShowAuth(true); };
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      background: "#0B0B0C",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      position: "relative",
-      overflow: "hidden",
-      fontFamily: "'DM Sans', sans-serif",
-      color: "#fff"
-    }}>
-      {/* Fonts */}
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;700;800&display=swap" />
+    <div style={{ minHeight: "100vh", background: T.base, color: T.textPrimary, fontFamily: FB }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700;800&display=swap');
+        *,*::before,*::after{box-sizing:border-box;margin:0;}
+        ::placeholder{color:rgba(197,206,211,0.3);}
+        ::-webkit-scrollbar{width:4px;}
+        ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:4px;}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+      `}</style>
 
-      {/* Radial ambient glow */}
-      <div style={{
-        position: "absolute", width: "700px", height: "700px",
-        borderRadius: "50%",
-        background: "radial-gradient(circle, rgba(227,111,71,0.05) 0%, transparent 70%)",
-        top: "50%", left: "50%", transform: "translate(-50%,-50%)",
-        pointerEvents: "none"
-      }} />
-
-      {/* Cricket object silhouettes */}
-      <CricketObjects />
-
-      {/* Main content */}
-      <div style={{
-        position: "relative", zIndex: 10,
-        display: "flex", flexDirection: "column", alignItems: "center",
-        gap: "36px", width: "100%", maxWidth: "440px",
-        padding: "40px 24px"
-      }}>
-        {/* Brand */}
-        <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: "9px", fontWeight: 700, letterSpacing: "0.5em", color: "rgba(227,111,71,0.65)", textTransform: "uppercase", marginBottom: "6px" }}>
-            EST. 2026 · CRICKET COMMUNITY
-          </div>
-
-          <h1 style={{
-            fontFamily: "'Bebas Neue', sans-serif",
-            fontSize: "clamp(88px, 20vw, 120px)",
-            margin: "0",
-            lineHeight: "0.9",
-            letterSpacing: "0.04em",
-            color: "#fff",
-            textShadow: "0 0 80px rgba(227,111,71,0.18)"
-          }}>SLEDGD</h1>
-
-          <div style={{ display: "flex", justifyContent: "center", gap: "6px", marginTop: "14px", marginBottom: "14px" }}>
-            {["Rate.", "Debate.", "Obsess."].map((w, i) => (
-              <span key={i} style={{ fontSize: "12px", fontWeight: 700, color: "#E36F47", letterSpacing: "0.12em", textTransform: "uppercase" }}>
-                {w}{i < 2 && <span style={{ color: "rgba(255,255,255,0.15)", marginLeft: "6px" }}>·</span>}
-              </span>
-            ))}
-          </div>
-
-          <p style={{ fontSize: "13px", color: "rgba(255,255,255,0.32)", lineHeight: "1.7", margin: "0 0 20px" }}>
-            The community where cricket fans drop honest ratings,<br />
-            brutal takes, and opinions that deserve to be heard.
-          </p>
-
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", justifyContent: "center" }}>
-            {["🏏 Rate Players", "📊 Log Matches", "🔥 Start Debates", "📤 Share Stories"].map(p => (
-              <span key={p} style={{
-                fontSize: "10px", fontWeight: 700, letterSpacing: "0.05em",
-                padding: "5px 13px",
-                background: "rgba(255,255,255,0.04)",
-                border: "1px solid rgba(255,255,255,0.07)",
-                borderRadius: "100px",
-                color: "rgba(255,255,255,0.45)",
-                textTransform: "uppercase"
-              }}>{p}</span>
-            ))}
-          </div>
+      {/* NAVBAR */}
+      <nav style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 200, height: 56, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 32px", background: "rgba(13,14,19,0.9)", backdropFilter: "blur(20px)", borderBottom: `1px solid ${T.border}` }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span style={{ fontFamily: FH, fontSize: 24, letterSpacing: "0.1em", color: T.textPrimary }}>SLEDGD</span>
+          <span style={{ fontSize: 8, fontWeight: 700, letterSpacing: "0.18em", background: T.accent, color: "#fff", padding: "2px 7px", borderRadius: 4, fontFamily: FH }}>BETA</span>
         </div>
+        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+          <button onClick={() => openAuth("login")} style={{ padding: "8px 20px", background: "transparent", border: `1px solid ${T.borderStr}`, borderRadius: 8, color: T.textSec, fontFamily: FB, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Log In</button>
+          <button onClick={() => openAuth("signup")} style={{ padding: "8px 20px", background: T.accent, border: "none", borderRadius: 8, color: "#fff", fontFamily: FB, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Sign Up</button>
+        </div>
+      </nav>
 
-        {/* Auth box */}
-        <div style={{
-          width: "100%",
-          background: "#111112",
-          border: "1px solid rgba(255,255,255,0.07)",
-          borderRadius: "28px",
-          padding: "28px",
-          boxShadow: "0 -1px 0 rgba(227,111,71,0.15) inset, 0 40px 80px rgba(0,0,0,0.5)"
-        }}>
-          {/* Tabs */}
-          <div style={{
-            display: "flex", background: "rgba(255,255,255,0.04)",
-            borderRadius: "12px", padding: "4px", marginBottom: "24px"
-          }}>
-            {(["signup", "login"] as const).map(mode => (
-              <button key={mode} onClick={() => setAuthMode(mode)} style={{
-                flex: 1, padding: "10px",
-                background: authMode === mode ? "#E36F47" : "transparent",
-                border: "none", borderRadius: "10px",
-                color: authMode === mode ? "#fff" : "rgba(255,255,255,0.3)",
-                fontFamily: "'DM Sans', sans-serif",
-                fontSize: "11px", fontWeight: 800,
-                letterSpacing: "0.1em", textTransform: "uppercase",
-                cursor: "pointer",
-                boxShadow: authMode === mode ? "0 4px 18px rgba(227,111,71,0.35)" : "none",
-                transition: "all 0.2s"
-              }}>
-                {mode === "signup" ? "Sign Up" : "Sign In"}
-              </button>
-            ))}
+      {/* HERO */}
+      <section style={{ position: "relative", minHeight: "100vh", display: "flex", alignItems: "center", overflow: "hidden" }}>
+        <div style={{ position: "absolute", inset: 0, backgroundImage: `url(${STADIUMS[bgIndex]})`, backgroundSize: "cover", backgroundPosition: "center", opacity: bgFade ? 1 : 0.7, transition: "opacity 0.8s ease", filter: "saturate(1.15) brightness(0.75)" }} />
+        <div style={{ position: "absolute", inset: 0, background: `linear-gradient(to right, rgba(13,14,19,0.92) 40%, rgba(13,14,19,0.25) 100%)` }} />
+        <div style={{ position: "absolute", inset: 0, background: `linear-gradient(to top, ${T.base} 0%, transparent 35%)` }} />
+
+        <div style={{ position: "relative", zIndex: 10, width: "100%", maxWidth: 1200, margin: "0 auto", padding: "100px 32px 80px", display: "flex", alignItems: "center", gap: 60, flexWrap: "wrap" }}>
+
+          {/* LEFT */}
+          <div style={{ flex: "1 1 400px", animation: "fadeUp 0.7s ease both" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 20 }}>
+              <span style={{ width: 8, height: 8, borderRadius: "50%", background: T.live, boxShadow: `0 0 10px ${T.live}`, display: "inline-block", animation: "pulse 1.5s infinite" }} />
+              <span style={{ fontFamily: FB, fontSize: 11, fontWeight: 700, letterSpacing: "0.25em", color: T.live, textTransform: "uppercase" }}>IPL 2026 Season Live</span>
+            </div>
+
+            <h1 style={{ fontFamily: FH, fontSize: "clamp(58px,9vw,96px)", letterSpacing: "0.04em", lineHeight: 0.95, marginBottom: 20 }}>
+              <span style={{ color: T.textPrimary }}>RATE</span><br />
+              <span style={{ color: T.accent }}>MATCHES.</span><br />
+              <span style={{ color: T.textPrimary }}>SHARE</span><br />
+              <span style={{ color: T.textSec }}>OPINIONS.</span><br />
+              <span style={{ color: T.textFaint, fontSize: "0.62em" }}>COLLECT MEMORIES.</span>
+            </h1>
+
+            <p style={{ fontFamily: FB, fontSize: 16, color: T.textSec, lineHeight: 1.7, marginBottom: 32, maxWidth: 420 }}>
+              The cricket fan's platform for IPL 2026. Rate every player, every match. See what fans think. Build your cricket identity.
+            </p>
+
+            <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 36 }}>
+              <button onClick={() => openAuth("signup")} style={{ padding: "14px 32px", background: T.accent, border: "none", borderRadius: 10, color: "#fff", fontFamily: FB, fontSize: 15, fontWeight: 800, cursor: "pointer", boxShadow: `0 8px 32px rgba(227,111,71,0.35)` }}>Explore Now →</button>
+              <button onClick={() => openAuth("login")} style={{ padding: "14px 32px", background: "transparent", border: `1px solid ${T.borderStr}`, borderRadius: 10, color: T.textSec, fontFamily: FB, fontSize: 15, fontWeight: 700, cursor: "pointer" }}>Log In</button>
+            </div>
+
+            <div style={{ display: "flex", gap: 32 }}>
+              {[["10", "IPL Teams"], ["IPL", "2026"], ["Est.", "2026"]].map(([n, l]) => (
+                <div key={l + n}>
+                  <div style={{ fontFamily: FH, fontSize: 28, letterSpacing: "0.06em", color: T.accent }}>{n}</div>
+                  <div style={{ fontSize: 11, color: T.textMuted, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase" }}>{l}</div>
+                </div>
+              ))}
+            </div>
           </div>
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-            {authMode === "signup" && (
-              <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                <label style={{ fontSize: "9px", fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(255,255,255,0.28)" }}>Username</label>
-                <input
-                  type="text" placeholder="@yourhandle" value={username}
-                  onChange={e => setUsername(e.target.value)}
-                  onFocus={() => setFocusedInput("username")}
-                  onBlur={() => setFocusedInput(null)}
-                  style={inputStyle("username")}
-                />
+          {/* RIGHT — auth card */}
+          <div style={{ flex: "0 1 380px", animation: "fadeUp 0.7s 0.15s ease both" }}>
+            <div style={{ background: T.elevated, borderRadius: 20, border: `1px solid ${T.borderStr}`, padding: "28px 28px 30px" }}>
+              <div style={{ textAlign: "center", marginBottom: 20 }}>
+                <div style={{ fontFamily: FH, fontSize: 32, letterSpacing: "0.08em", color: T.textPrimary }}>SLEDGD</div>
+                <div style={{ fontFamily: FB, fontSize: 11, color: T.textMuted, letterSpacing: "0.18em", textTransform: "uppercase" }}>Est. 2026 · Cricket Community</div>
               </div>
-            )}
-            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-              <label style={{ fontSize: "9px", fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(255,255,255,0.28)" }}>Email</label>
-              <input
-                type="email" placeholder="you@example.com" value={email}
-                onChange={e => setEmail(e.target.value)}
-                onFocus={() => setFocusedInput("email")}
-                onBlur={() => setFocusedInput(null)}
-                style={inputStyle("email")}
-              />
+              <div style={{ display: "flex", background: T.card, borderRadius: 10, padding: 4, marginBottom: 20, border: `1px solid ${T.border}` }}>
+                {(["signup", "login"] as const).map(m => (
+                  <button key={m} onClick={() => setAuthMode(m)} style={{ flex: 1, padding: "9px", background: authMode === m ? T.accent : "transparent", border: "none", borderRadius: 8, color: authMode === m ? "#fff" : T.textMuted, fontFamily: FB, fontSize: 13, fontWeight: 700, cursor: "pointer", transition: "all 0.2s" }}>
+                    {m === "signup" ? "Sign Up" : "Log In"}
+                  </button>
+                ))}
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 11 }}>
+                {authMode === "signup" && <input placeholder="Username" style={{ width: "100%", padding: "13px 16px", background: T.input, border: `1px solid ${T.border}`, borderRadius: 10, color: T.textPrimary, fontSize: 14, fontFamily: FB, outline: "none" }} />}
+                <input placeholder="Email or Phone Number" type={authMode === "signup" ? "email" : "text"} style={{ width: "100%", padding: "13px 16px", background: T.input, border: `1px solid ${T.border}`, borderRadius: 10, color: T.textPrimary, fontSize: 14, fontFamily: FB, outline: "none" }} />
+                <input placeholder="Password" type="password" style={{ width: "100%", padding: "13px 16px", background: T.input, border: `1px solid ${T.border}`, borderRadius: 10, color: T.textPrimary, fontSize: 14, fontFamily: FB, outline: "none" }} />
+                <button onClick={() => openAuth(authMode)} style={{ width: "100%", padding: 14, background: T.accent, border: "none", borderRadius: 10, color: "#fff", fontFamily: FB, fontSize: 14, fontWeight: 800, cursor: "pointer", marginTop: 2 }}>
+                  {authMode === "signup" ? "Create Account →" : "Log In →"}
+                </button>
+              </div>
+              <p style={{ textAlign: "center", marginTop: 14, fontSize: 12, color: T.textMuted, fontFamily: FB }}>
+                {authMode === "signup" ? "Already have an account? " : "New here? "}
+                <span onClick={() => setAuthMode(authMode === "signup" ? "login" : "signup")} style={{ color: T.accent, cursor: "pointer", fontWeight: 700 }}>{authMode === "signup" ? "Log In" : "Sign Up"}</span>
+              </p>
             </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-              <label style={{ fontSize: "9px", fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(255,255,255,0.28)" }}>Password</label>
-              <input
-                type="password" placeholder="••••••••" value={password}
-                onChange={e => setPassword(e.target.value)}
-                onFocus={() => setFocusedInput("password")}
-                onBlur={() => setFocusedInput(null)}
-                style={inputStyle("password")}
-              />
-            </div>
-
-            <button type="submit" style={{
-              marginTop: "6px", width: "100%", padding: "15px",
-              background: "#E36F47", border: "none", borderRadius: "14px",
-              color: "#fff", fontFamily: "'DM Sans', sans-serif",
-              fontSize: "12px", fontWeight: 800, letterSpacing: "0.12em",
-              textTransform: "uppercase", cursor: "pointer",
-              boxShadow: "0 8px 28px rgba(227,111,71,0.4)"
-            }}>
-              {authMode === "signup" ? "Create Account →" : "Enter Sledgd →"}
-            </button>
-
-            <button type="button" onClick={() => navigate("/home")} style={{
-              width: "100%", padding: "10px", background: "transparent",
-              border: "none", color: "rgba(255,255,255,0.22)",
-              fontFamily: "'DM Sans', sans-serif",
-              fontSize: "10px", fontWeight: 700, letterSpacing: "0.12em",
-              textTransform: "uppercase", cursor: "pointer"
-            }}>
-              Continue as Guest
-            </button>
-          </form>
+          </div>
         </div>
-      </div>
+      </section>
+
+      {/* HOW IT WORKS */}
+      <section style={{ maxWidth: 1100, margin: "0 auto", padding: "100px 32px" }}>
+        <div style={{ textAlign: "center", marginBottom: 80 }}>
+          <div style={{ fontFamily: FH, fontSize: "clamp(40px,6vw,64px)", letterSpacing: "0.06em", marginBottom: 12 }}>HOW IT WORKS</div>
+          <p style={{ fontFamily: FB, fontSize: 16, color: T.textSec, maxWidth: 480, margin: "0 auto" }}>Everything a cricket fan needs — in one place.</p>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 100 }}>
+          <FeatureSection title={"RATE MATCHES\nLIVE"} sub="Watch the game and rate it in real time. Every IPL match, every over. Your opinion matters." mock={<MockMatch />} />
+          <FeatureSection title={"RATE EVERY\nPLAYER"} sub="Score each player after the match. Batters, bowlers, all-rounders — give them what they deserve." mock={<MockPlayerRate />} reverse />
+          <FeatureSection title={"SHARE YOUR\nOPINIONS"} sub="Write reviews, react to others, like and dislike. The ultimate cricket fan community." mock={<MockReview />} />
+          <FeatureSection title={"SHARE YOUR\nRATINGS"} sub="Generate a beautiful rating card after every match. Show the world your cricket take." mock={<MockShare />} reverse />
+        </div>
+      </section>
+
+      {/* JOIN */}
+      <section style={{ background: T.card, borderTop: `1px solid ${T.border}`, borderBottom: `1px solid ${T.border}` }}>
+        <div style={{ maxWidth: 700, margin: "0 auto", padding: "100px 32px", textAlign: "center" }}>
+          <div style={{ fontFamily: FH, fontSize: "clamp(40px,7vw,68px)", letterSpacing: "0.06em", lineHeight: 1.05, marginBottom: 16 }}>
+            <span style={{ color: T.textPrimary }}>JOIN THE </span><span style={{ color: T.accent }}>SLEDGD</span><br />
+            <span style={{ color: T.textPrimary }}>COMMUNITY</span>
+          </div>
+          <p style={{ fontFamily: FB, fontSize: 16, color: T.textSec, lineHeight: 1.7, marginBottom: 36, maxWidth: 440, margin: "0 auto 36px" }}>IPL 2026 starts March 28. Be the first cricket fan rating platform. Free forever.</p>
+          <WaitlistForm />
+          <p style={{ fontFamily: FB, fontSize: 12, color: T.textFaint, marginTop: 20 }}>No spam. No credit card. Just cricket. 🏏</p>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer style={{ padding: "28px 32px", textAlign: "center", borderTop: `1px solid ${T.border}` }}>
+        <div style={{ fontFamily: FH, fontSize: 20, letterSpacing: "0.1em", color: T.textPrimary, marginBottom: 6 }}>SLEDGD</div>
+        <p style={{ fontFamily: FB, fontSize: 12, color: T.textFaint }}>© 2026 Sledgd · Built for cricket fans</p>
+      </footer>
+
+      {showAuth && <AuthModal onClose={() => setShowAuth(false)} mode={authMode} setMode={setAuthMode} />}
     </div>
   );
 }

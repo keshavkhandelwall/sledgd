@@ -6,10 +6,16 @@ import TeamSelect from "./pages/TeamSelect";
 import PlayerRate from "./pages/PlayerRate";
 import Share from "./pages/Share";
 import Profile from "./pages/Profile";
+import Onboarding from "./pages/Onboarding";  // ← NEW
+import PlayerProfile from "./pages/PlayerProfile";
+import Rankings from "./pages/Rankings";
+import Feed from "./pages/Feed";
+import ThemeHandler from "./components/ThemeHandler";
 
 function App() {
   return (
     <BrowserRouter>
+      <ThemeHandler />
       <Routes>
         {/* Auth */}
         <Route path="/" element={<Landing />} />
@@ -31,6 +37,11 @@ function App() {
 
         {/* User profile & activity */}
         <Route path="/profile" element={<Profile />} />
+        <Route path="/onboarding" element={<Onboarding />} />
+
+        <Route path="/player/:name?" element={<PlayerProfile />} />
+        <Route path="/rankings" element={<Rankings />} />
+        <Route path="/feed" element={<Feed />} />
       </Routes>
     </BrowserRouter>
   );
