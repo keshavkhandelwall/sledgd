@@ -1,222 +1,90 @@
 import { useState, useRef } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { SQUADS, getSquadKey, type Player } from "../data/squads";
+import { ratingColor, getTeamLogo, TeamBadge, CardBubble } from "../components/cricket";
 import html2canvas from "html2canvas";
-import { SQUADS, getSquadKey, getPlayerImg, type Player } from "../data/squads";
-
-// ─── Team logo mapping ─────────────────────────────────────────────────────
-function getTeamLogo(teamName: string): { code: string; logo: string } {
-  const teamMap: Record<string, { code: string; logo: string }> = {
-    "india": { code: "IND", logo: "https://p.espncdn.com/i/teamlogos/cricket/500/6.png" },
-    "pakistan": { code: "PAK", logo: "https://p.espncdn.com/i/teamlogos/cricket/500/7.png" },
-    "australia": { code: "AUS", logo: "https://p.espncdn.com/i/teamlogos/cricket/500/2.png" },
-    "england": { code: "ENG", logo: "https://p.espncdn.com/i/teamlogos/cricket/500/1.png" },
-    "south africa": { code: "SA", logo: "https://p.espncdn.com/i/teamlogos/cricket/500/8.png" },
-    "new zealand": { code: "NZ", logo: "https://p.espncdn.com/i/teamlogos/cricket/500/5.png" },
-    "sri lanka": { code: "SL", logo: "https://p.espncdn.com/i/teamlogos/cricket/500/9.png" },
-    "west indies": { code: "WI", logo: "https://p.espncdn.com/i/teamlogos/cricket/500/4.png" },
-    "bangladesh": { code: "BAN", logo: "https://p.espncdn.com/i/teamlogos/cricket/500/25.png" },
-    "afghanistan": { code: "AFG", logo: "https://p.espncdn.com/i/teamlogos/cricket/500/40.png" },
-    "usa": { code: "USA", logo: "" },
-    "nepal": { code: "NEP", logo: "" },
-    "zimbabwe": { code: "ZIM", logo: "" },
-    "netherlands": { code: "NED", logo: "" },
-    "ireland": { code: "IRE", logo: "" },
-  };
-  const key = teamName.toLowerCase().trim();
-  return teamMap[key] || { code: teamName.substring(0, 3).toUpperCase(), logo: "" };
-}
-
-// ─── Team badge ───────────────────────────────────────────────────────────────
-function TeamBadge({ teamName, size = 24 }: { teamName: string; size?: number }) {
-  const [imgErr, setImgErr] = useState(false);
-  const { code, logo } = getTeamLogo(teamName);
-  return (
-    <div style={{
-      display: "flex", alignItems: "center", justifyContent: "center",
-      width: size, height: size, borderRadius: "50%",
-      background: "#1a1a1b", border: "1.5px solid rgba(255,255,255,0.12)",
-      overflow: "hidden", flexShrink: 0,
-    }}>
-      {logo && !imgErr ? (
-        <img src={logo} alt={code} onError={() => setImgErr(true)}
-          style={{ width: size * 0.7, height: size * 0.7, objectFit: "contain" }} />
-      ) : (
-        <span style={{ fontSize: size * 0.28, fontWeight: 800, color: "rgba(255,255,255,0.7)" }}>
-          {code.substring(0, 3)}
-        </span>
-      )}
-    </div>
-  );
-}
-
-function ratingColor(score: number) {
-  if (score === 0)  return { bg: "#2a2a2a", text: "rgba(255,255,255,0.3)" };
-  if (score <= 3.0) return { bg: "#E53935", text: "#fff" };
-  if (score <= 5.5) return { bg: "#FF9800", text: "#fff" };
-  if (score <= 7.5) return { bg: "#43A047", text: "#fff" };
-  return                   { bg: "#1E88E5", text: "#fff" };
-}
-
-// ─── Card player bubble ───────────────────────────────────────────────────────
-function CardBubble({ player, rating, size }: { player: Player; rating: number; size: number }) {
-  const [imgErr, setImgErr] = useState(false);
-  const initials = player.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
-  const rc = ratingColor(rating);
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 5 }}>
-      <div style={{ position: "relative", width: size, height: size }}>
-        <div style={{
-          width: size, height: size, borderRadius: "50%",
-          overflow: "hidden", background: "#1e1e1e",
-          border: "2px solid rgba(255,255,255,0.09)",
-        }}>
-          {!imgErr ? (
-            <picture>
-              <source srcSet={`${player.localImg}.avif`} type="image/avif" />
-              <source srcSet={`${player.localImg}.webp`} type="image/webp" />
-              <img
-                src={`${player.localImg}.webp`}
-                alt={player.name}
-                loading="eager"
-                decoding="async"
-                crossOrigin="anonymous"
-                onError={(e) => {
-                  const t = e.target as HTMLImageElement;
-                  const espnUrl = getPlayerImg(player);
-                  if (t.src !== espnUrl) { t.src = espnUrl; }
-                  else { setImgErr(true); }
-                }}
-                style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top center" }}
-              />
-            </picture>
-          ) : (
-            <div style={{
-              width: "100%", height: "100%", display: "flex", alignItems: "center",
-              justifyContent: "center", fontSize: size * 0.28, fontWeight: 700,
-              color: "rgba(255,255,255,0.5)", background: "#222",
-            }}>{initials}</div>
-          )}
-        </div>
-
-        {/* Rating badge */}
-        <div style={{
-          position: "absolute", top: -4, left: -6, zIndex: 3,
-          minWidth: 30, padding: "2px 6px", borderRadius: 6,
-          background: rc.bg, color: rc.text,
-          fontSize: 11, fontWeight: 800, textAlign: "center",
-          boxShadow: "0 2px 6px rgba(0,0,0,0.8)", letterSpacing: "-0.2px", lineHeight: 1.4,
-        }}>
-          {rating > 0 ? rating.toFixed(1) : "—"}
-        </div>
-
-        {/* Captain */}
-        {player.isCaptain && (
-          <div style={{
-            position: "absolute", top: -4, right: -5, zIndex: 3,
-            width: 17, height: 17, borderRadius: "50%",
-            background: "#FFD700", color: "#000",
-            fontSize: 8, fontWeight: 900,
-            display: "flex", alignItems: "center", justifyContent: "center",
-            boxShadow: "0 2px 6px rgba(0,0,0,0.6)",
-          }}>C</div>
-        )}
-
-        {/* WK */}
-        {player.role === "WK" && (
-          <div style={{
-            position: "absolute", bottom: -3, right: -4, zIndex: 3,
-            width: 17, height: 17, borderRadius: "50%",
-            background: "#7B1FA2", color: "#fff",
-            fontSize: 8, display: "flex", alignItems: "center", justifyContent: "center",
-            boxShadow: "0 2px 6px rgba(0,0,0,0.6)",
-          }}>🧤</div>
-        )}
-      </div>
-      <span style={{
-        fontSize: 8.5, fontWeight: 600, textTransform: "uppercase",
-        letterSpacing: "0.06em", textAlign: "center",
-        color: "rgba(255,255,255,0.45)", maxWidth: size + 12,
-      }}>{player.shortName}</span>
-    </div>
-  );
-}
 
 // ─── Shareable pitch card ─────────────────────────────────────────────────────
 function PitchShareCard({ rows, ratings, teamName, matchTitle, username }: {
   rows: Player[][]; ratings: Record<string, number>;
   teamName: string; matchTitle: string; username: string;
 }) {
-  const W = 320, H = 520, BUBBLE = 56;
-  const PITCH_W = Math.floor(W * 0.65);
+  const W = 320, H = 540, BUBBLE = 56;
 
   return (
     <div style={{
-      width: W, background: "#0a0a0a",
-      borderRadius: 20, overflow: "hidden",
+      width: W, background: "#0B0B0C",
+      borderRadius: 24, overflow: "hidden",
       border: "1px solid rgba(255,255,255,0.08)",
-      fontFamily: "'Inter', sans-serif",
+      position: "relative",
+      boxShadow: "0 24px 80px rgba(0,0,0,0.8)"
     }}>
-      {/* Top bar */}
-      <div style={{ padding: "12px 16px 10px", borderBottom: "1px solid rgba(255,255,255,0.05)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div>
-          <div style={{ fontSize: 7, fontWeight: 700, color: "#E36F47", letterSpacing: "0.22em", textTransform: "uppercase", marginBottom: 2 }}>ICC T20 WC 2026</div>
-          <div style={{ fontSize: 12, fontWeight: 800, color: "#fff" }}>{matchTitle}</div>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 8, fontWeight: 800, color: "rgba(255,255,255,0.22)", textTransform: "uppercase", letterSpacing: "0.1em", border: "1px solid rgba(255,255,255,0.1)", padding: "3px 8px", borderRadius: 100 }}>
-          <TeamBadge teamName={teamName} size={18} />
-          <span>{teamName}</span>
+      {/* Top bar (Matching Modal) */}
+      <div style={{ padding: "18px 20px 12px", borderBottom: "1px solid rgba(255,255,255,0.05)", position: "relative", zIndex: 10 }}>
+        <div style={{ fontSize: 8, fontWeight: 800, color: "#E36F47", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 4 }}>ICC T20 WC 2026</div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
+          <div style={{ fontSize: 16, fontWeight: 900, color: "#fff", maxWidth: "60%" }}>{matchTitle}</div>
+          <div style={{ 
+            display: "flex", alignItems: "center", gap: 5, fontSize: 9, fontWeight: 900, color: "#fff", 
+            background: "rgba(255,255,255,0.05)", padding: "4px 10px", borderRadius: 100, border: "1px solid rgba(255,255,255,0.1)"
+          }}>
+            <TeamBadge teamName={teamName} size={14} />
+            <span>{getTeamLogo(teamName).code}</span>
+          </div>
         </div>
       </div>
 
-      {/* Stumps */}
-      <div style={{ display: "flex", gap: 4, alignItems: "center", justifyContent: "center", padding: "8px 0 2px" }}>
-        {[10, 15, 10].map((h, i) => (
-          <div key={i} style={{ width: 2.5, height: h, borderRadius: 2, background: "rgba(255,255,255,0.2)" }} />
-        ))}
-      </div>
+      {/* Pitch Design Sync */}
+      <div style={{ position: "relative", width: W, height: H, overflow: "hidden" }}>
+        {/* Background Field */}
+        <div style={{ 
+          position: "absolute", inset: 0, 
+          background: "radial-gradient(circle at 50% 30%, #1A1A1B 0%, #0B0B0C 100%)",
+        }} />
 
-      {/* Pitch + players */}
-      <div style={{ position: "relative", width: W, height: H }}>
-        <div style={{
-          position: "absolute", left: "50%", top: 0, bottom: 0,
-          transform: "translateX(-50%)", width: PITCH_W,
-          background: "rgba(255,255,255,0.018)", border: "1px solid rgba(255,255,255,0.09)",
+        {/* Realistic Field Markings (Sync with Modal) */}
+        <div style={{ position: "absolute", inset: 0, opacity: 0.15 }}>
+          {/* Pitch Strip */}
+          <div style={{ position: "absolute", left: "50%", top: 0, bottom: 0, transform: "translateX(-50%)", width: 3, background: "rgba(255,255,255,0.3)", display: "flex", justifyContent: "center" }}>
+            <div style={{ width: 1, height: "100%", background: "rgba(255,255,255,0.3)", margin: "0 2.5px" }} />
+            <div style={{ width: 1, height: "100%", background: "rgba(255,255,255,0.3)", margin: "0 2.5px" }} />
+          </div>
+          {/* Vertical Rect */}
+          <div style={{ position: "absolute", left: "50%", top: "10%", bottom: "10%", transform: "translateX(-50%)", width: "70%", border: "1px solid rgba(255,255,255,0.2)" }} />
+          {/* Horizontal Creases */}
+          <div style={{ position: "absolute", top: "12%", left: 0, right: 0, height: 1, background: "rgba(255,255,255,0.3)" }} />
+          <div style={{ position: "absolute", bottom: "12%", left: 0, right: 0, height: 1, background: "rgba(255,255,255,0.3)" }} />
+          {/* Center Divider */}
+          <div style={{ position: "absolute", top: "50%", left: 0, right: 0, height: 1, background: "rgba(255,255,255,0.1)" }} />
+          
+          {/* Stumps (Sync with Modal visually) */}
+          <div style={{ position: "absolute", top: "12%", left: "50%", transform: "translate(-50%, -50%)", display: "flex", gap: 3 }}>
+            {[1, 1, 1].map((_, i) => <div key={i} style={{ width: 1.5, height: 8, background: "rgba(255,255,255,0.4)" }} />)}
+          </div>
+          <div style={{ position: "absolute", bottom: "12%", left: "50%", transform: "translate(-50%, 50%)", display: "flex", gap: 3 }}>
+            {[1, 1, 1].map((_, i) => <div key={i} style={{ width: 1.5, height: 8, background: "rgba(255,255,255,0.4)" }} />)}
+          </div>
+        </div>
+
+        {/* Players Grid (Sync layout) */}
+        <div style={{ 
+          position: "absolute", inset: 0, zIndex: 1, display: "flex", flexDirection: "column", 
+          justifyContent: "space-evenly", padding: "12% 0 12%" 
         }}>
-          <div style={{ position: "absolute", top: "11%", left: -20, right: -20, height: 1, background: "rgba(255,255,255,0.09)" }} />
-          <div style={{ position: "absolute", bottom: "11%", left: -20, right: -20, height: 1, background: "rgba(255,255,255,0.09)" }} />
-          {[-7, 0, 7].map((o, i) => (
-            <div key={i} style={{ position: "absolute", top: 0, left: `calc(50% + ${o}px)`, transform: "translateX(-50%)", width: 2, height: "11%", borderRadius: 2, background: "rgba(255,255,255,0.4)" }} />
+          {rows.map((row, ri) => (
+            <div key={ri} style={{ display: "flex", justifyContent: "space-evenly", width: "100%", padding: "0 10px" }}>
+              {row.map(p => (
+                <CardBubble key={p.name} player={p} rating={ratings[p.name] ?? 0} size={BUBBLE} />
+              ))}
+            </div>
           ))}
-          {[-7, 0, 7].map((o, i) => (
-            <div key={i} style={{ position: "absolute", bottom: 0, left: `calc(50% + ${o}px)`, transform: "translateX(-50%)", width: 2, height: "11%", borderRadius: 2, background: "rgba(255,255,255,0.4)" }} />
-          ))}
-        </div>
-
-        <div style={{ position: "absolute", inset: 0, zIndex: 1, display: "flex", flexDirection: "column", justifyContent: "space-evenly", padding: "10px 0" }}>
-          {rows.map((row, ri) => {
-            const isTwo = row.length === 2;
-            return (
-              <div key={ri} style={{ display: "flex", width: W, justifyContent: isTwo ? "space-around" : "space-evenly", padding: isTwo ? `0 ${W * 0.06}px` : "0" }}>
-                {isTwo ? (
-                  <>
-                    <CardBubble player={row[0]} rating={ratings[row[0].name] ?? 0} size={BUBBLE} />
-                    <div style={{ width: BUBBLE }} />
-                    <CardBubble player={row[1]} rating={ratings[row[1].name] ?? 0} size={BUBBLE} />
-                  </>
-                ) : (
-                  row.map(p => <CardBubble key={p.name} player={p} rating={ratings[p.name] ?? 0} size={BUBBLE} />)
-                )}
-              </div>
-            );
-          })}
         </div>
       </div>
 
       {/* Branding footer */}
-      <div style={{ padding: "10px 16px 14px", borderTop: "1px solid rgba(255,255,255,0.05)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <span style={{ fontSize: 11, fontWeight: 600, color: "rgba(255,255,255,0.28)" }}>@{username}</span>
-        <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 18, letterSpacing: "0.1em", color: "#E36F47", textShadow: "0 0 16px rgba(227,111,71,0.35)" }}>SLEDGD</span>
+      <div style={{ padding: "12px 20px 16px", borderTop: "1px solid rgba(255,255,255,0.05)", display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(255,255,255,0.01)" }}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: "rgba(255,255,255,0.2)" }}>@{username}</span>
+        <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 16, letterSpacing: "0.1em", color: "#E36F47" }}>SLEDGD</span>
       </div>
     </div>
   );
@@ -243,17 +111,18 @@ export default function Share() {
     : {};
 
   const squad = SQUADS[getSquadKey(teamName)];
-  const allPlayers: Player[] = squad ? Object.values(squad).flat() : [];
+  const allPlayers: Player[] = squad 
+    ? (Object.values(squad).flat().filter((p): p is Player => typeof p !== "string" && !!p))
+    : [];
 
   const rows: Player[][] = [];
   if (allPlayers.length > 0) {
-    let i = 0;
-    for (const s of [2, 3, 3, 3]) {
-      const chunk = allPlayers.slice(i, i + s);
+    let offset = 0;
+    for (const count of [2, 3, 3, 3]) {
+      const chunk = allPlayers.slice(offset, offset + count);
       if (chunk.length > 0) rows.push(chunk);
-      i += s;
+      offset += count;
     }
-    while (i < allPlayers.length) { rows.push(allPlayers.slice(i, i + 3)); i += 3; }
   }
 
   const ratedPlayers = allPlayers.filter(p => (ratings[p.name] ?? 0) > 0);

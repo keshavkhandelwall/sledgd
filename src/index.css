@@ -1,60 +1,12 @@
-/* 1. TAILWIND V4 INTEGRATION */
-/* Purane @tailwind directives ki jagah ab sirf ye naya import chalega */
-@import "tailwindcss";
-
-/* 2. CUSTOM VARIABLES (STUMPD THEME) */
-:root {
-  --bg-dark: #0B0B0C;
-  --text-primary: #EDEDED;
-  --text-secondary: #9A9A9A;
-  --accent-action: #E36F47; /* Aapka signature orange */
-}
-
-/* 3. BASE RESET */
-* {
-  box-sizing: border-box;
-}
-
+/* index.css — minimal, theme.css handles the palette */
 body {
   margin: 0;
-  background-color: var(--bg-dark);
-  color: var(--text-primary);
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", sans-serif;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  font-feature-settings: "kern" 1;
+  min-height: 100vh;
 }
 
-/* 4. GRAIN / NOISE OVERLAY (Editorial design vibe) */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background-image: url("https://grainy-gradients.vercel.app/noise.svg");
-  opacity: 0.04; 
-  pointer-events: none;
-  z-index: 50;
+#root {
+  min-height: 100vh;
 }
 
-/* Custom selection color for that premium feel */
-::selection {
-  background-color: var(--accent-action);
-  color: white;
-}
-
-/* Scrollbar styling taaki dark theme par bura na lage */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: var(--bg-dark);
-}
-::-webkit-scrollbar-thumb {
-  background: #222;
-  border-radius: 10px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #333;
-}
+/* Google fonts preconnect hint */
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&display=swap');

@@ -1,11 +1,20 @@
-import { useState } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
+import { TeamBadge } from "../components/cricket";
 
-const FLAG_MAP: Record<string, string> = {
-  IND: "🇮🇳", PAK: "🇵🇰", AUS: "🇦🇺", ENG: "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
-  NZ:  "🇳🇿", SA:  "🇿🇦", SL:  "🇱🇰", WI:  "🏏",
-  BAN: "🇧🇩", AFG: "🇦🇫", IRE: "🇮🇪", ZIM: "🇿🇼",
-  SCO: "🏴󠁧󠁢󠁳󠁣󠁴󠁿", NED: "🇳🇱", NEP: "🇳🇵", USA: "🇺🇸",
+// ── Design Tokens ───────────────────────────────────────────
+const B = {
+  bg:      "#0B0B0C",
+  surface: "#111112",
+  s2:      "#18181A",
+  border:  "rgba(255,255,255,0.06)",
+  accent:  "#E36F47",
+  white:   "#FFFFFF",
+  dim:     "rgba(255,255,255,0.3)",
+};
+
+const F = {
+  h: "'Bebas Neue', sans-serif",
+  b: "'DM Sans', sans-serif",
 };
 
 // Map team code to squad key used in PlayerRate.tsx
@@ -16,58 +25,7 @@ const SQUAD_KEY: Record<string, string> = {
   SCO: "sco", NED: "ned", NEP: "nep", USA: "usa",
 };
 
-// Minimal logo badge (black & white)
-function TeamLogoBadge({ code, size = 64 }: { code: string; size?: number }) {
-  const initials = code.substring(0, 3).toUpperCase();
-  const [logoSrc, setLogoSrc] = useState<string | null>(null);
-
-  if (logoSrc === null) {
-    const map: Record<string, string> = {
-      IND: "https://p.espncdn.com/i/teamlogos/cricket/500/6.png",
-      PAK: "https://p.espncdn.com/i/teamlogos/cricket/500/7.png",
-      AUS: "https://p.espncdn.com/i/teamlogos/cricket/500/2.png",
-      ENG: "https://p.espncdn.com/i/teamlogos/cricket/500/1.png",
-      SA:  "https://p.espncdn.com/i/teamlogos/cricket/500/8.png",
-      NZ:  "https://p.espncdn.com/i/teamlogos/cricket/500/5.png",
-      SL:  "https://p.espncdn.com/i/teamlogos/cricket/500/9.png",
-      WI:  "https://p.espncdn.com/i/teamlogos/cricket/500/4.png",
-      BAN: "https://p.espncdn.com/i/teamlogos/cricket/500/25.png",
-      AFG: "https://p.espncdn.com/i/teamlogos/cricket/500/40.png",
-      IRE: "https://p.espncdn.com/i/teamlogos/cricket/500/29.png",
-      ZIM: "https://p.espncdn.com/i/teamlogos/cricket/500/9.png",
-      SCO: "https://p.espncdn.com/i/teamlogos/cricket/500/30.png",
-      NED: "https://p.espncdn.com/i/teamlogos/cricket/500/15.png",
-      NEP: "https://p.espncdn.com/i/teamlogos/cricket/500/32.png",
-      USA: "https://p.espncdn.com/i/teamlogos/cricket/500/11.png",
-    };
-    setLogoSrc(map[code] || "");
-  }
-
-  return (
-    <div
-      style={{
-        width: size, height: size, borderRadius: "999px",
-        background: "#050506", border: "1px solid rgba(255,255,255,0.18)",
-        display: "flex", alignItems: "center", justifyContent: "center",
-        boxShadow: "0 8px 26px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.03)",
-        overflow: "hidden",
-      }}
-    >
-      {logoSrc ? (
-        <img
-          src={logoSrc} alt={code} onError={() => setLogoSrc("")}
-          style={{ width: size * 0.7, height: size * 0.7, objectFit: "contain", filter: "grayscale(1) contrast(1.05)" }}
-        />
-      ) : (
-        <span style={{ fontSize: size * 0.32, fontWeight: 800, color: "rgba(255,255,255,0.78)", letterSpacing: "0.08em" }}>
-          {initials}
-        </span>
-      )}
-    </div>
-  );
-}
-
-function TeamSelect() {
+export default function TeamSelect() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -80,7 +38,6 @@ function TeamSelect() {
 
   const handleTeamClick = (teamCode: string) => {
     const squadKey = SQUAD_KEY[teamCode] || teamCode.toLowerCase();
-    // ← ONLY CHANGE: forward t1/t2 so PlayerRate saves the full match name
     navigate(
       `/players/${id}/${squadKey}?t1=${encodeURIComponent(team1Full)}&t2=${encodeURIComponent(team2Full)}`,
       { state: { match } }
@@ -88,62 +45,126 @@ function TeamSelect() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0B0C] text-white flex flex-col items-center justify-center p-6"
-      style={{ fontFamily: "'DM Sans', sans-serif" }}>
+    <div style={{
+      minHeight: "100vh", background: B.bg, color: B.white,
+      display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+      padding: "24px", fontFamily: F.b,
+    }}>
+      {/* Head fonts for safety */}
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;700;800&display=swap" />
 
       {match && (
-        <p className="text-[10px] text-zinc-600 font-bold tracking-[0.3em] uppercase mb-4">
-          {match.series || "ICC T20 World Cup 2026"}
-        </p>
+        <div style={{ 
+          fontFamily: F.b, fontSize: 10, color: B.dim, fontWeight: 900, 
+          letterSpacing: "0.3em", textTransform: "uppercase", marginBottom: 12 
+        }}>
+          {match.series || "Indian Premier League 2026"}
+        </div>
       )}
 
-      <h1 className="text-4xl font-extrabold uppercase tracking-tight mb-2" style={{ fontWeight: 800, letterSpacing: "-0.02em" }}>
+      <h1 style={{ 
+        fontFamily: F.h, fontSize: "clamp(32px, 8vw, 48px)", fontWeight: 800, 
+        letterSpacing: "0.02em", margin: "0 0 8px 0", textTransform: "uppercase" 
+      }}>
         Select Team
       </h1>
-      <p className="text-zinc-500 text-[11px] tracking-[0.4em] uppercase mb-12 font-semibold">
+      <p style={{ 
+        color: B.dim, fontSize: 11, letterSpacing: "0.4em", 
+        textTransform: "uppercase", marginBottom: 60, fontWeight: 700 
+      }}>
         Whose performance are you rating?
       </p>
 
-      <div className="flex flex-col md:flex-row gap-6 w-full max-w-2xl">
-        {/* Team 1 */}
+      <div style={{ 
+        display: "flex", flexWrap: "wrap", gap: 20, width: "100%", maxWidth: 800, 
+        justifyContent: "center" 
+      }}>
+        {/* Team 1 Card */}
         <button
           onClick={() => handleTeamClick(team1Code)}
-          className="flex-1 bg-gradient-to-br from-[#111111] to-[#0f0f0f] border border-white/[0.06] p-12 rounded-2xl hover:border-[#E36F47]/50 hover:scale-[1.02] transition-all group shadow-lg"
+          style={{
+            flex: "1 1 300px", background: `linear-gradient(135deg, ${B.surface} 0%, ${B.s2} 100%)`,
+            border: `1px solid ${B.border}`, padding: "60px 40px", borderRadius: 32,
+            cursor: "pointer", transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+            display: "flex", flexDirection: "column", alignItems: "center", position: "relative",
+            outline: "none",
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.borderColor = B.accent;
+            e.currentTarget.style.transform = "translateY(-8px) scale(1.02)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.borderColor = B.border;
+            e.currentTarget.style.transform = "none";
+          }}
         >
-          <div className="mb-4 group-hover:scale-110 transition-transform">
-            <TeamLogoBadge code={team1Code} size={72} />
+          <div style={{ marginBottom: 28 }}>
+            <TeamBadge teamName={team1Code} size={90} />
           </div>
-          <h2 className="text-2xl font-extrabold uppercase group-hover:text-[#E36F47] transition-colors" style={{ fontWeight: 800, letterSpacing: "-0.01em" }}>
+          <h2 style={{ 
+            fontFamily: F.h, fontSize: 32, margin: 0, textTransform: "uppercase", 
+            letterSpacing: "0.01em", color: B.white 
+          }}>
             {team1Full}
           </h2>
-          <p className="text-zinc-600 text-xs mt-2 font-bold tracking-widest uppercase">{team1Code}</p>
+          <div style={{ 
+            fontSize: 12, fontWeight: 800, color: B.dim, 
+            letterSpacing: "0.2em", marginTop: 8 
+          }}>
+            {team1Code}
+          </div>
         </button>
 
-        {/* Team 2 */}
+        {/* Team 2 Card */}
         <button
           onClick={() => handleTeamClick(team2Code)}
-          className="flex-1 bg-gradient-to-br from-[#111111] to-[#0f0f0f] border border-white/[0.06] p-12 rounded-2xl hover:border-[#E36F47]/50 hover:scale-[1.02] transition-all group shadow-lg"
+          style={{
+            flex: "1 1 300px", background: `linear-gradient(135deg, ${B.surface} 0%, ${B.s2} 100%)`,
+            border: `1px solid ${B.border}`, padding: "60px 40px", borderRadius: 32,
+            cursor: "pointer", transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+            display: "flex", flexDirection: "column", alignItems: "center", position: "relative",
+            outline: "none",
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.borderColor = B.accent;
+            e.currentTarget.style.transform = "translateY(-8px) scale(1.02)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.borderColor = B.border;
+            e.currentTarget.style.transform = "none";
+          }}
         >
-          <div className="mb-4 group-hover:scale-110 transition-transform">
-            <TeamLogoBadge code={team2Code} size={72} />
+          <div style={{ marginBottom: 28 }}>
+            <TeamBadge teamName={team2Code} size={90} />
           </div>
-          <h2 className="text-2xl font-extrabold uppercase group-hover:text-[#E36F47] transition-colors" style={{ fontWeight: 800, letterSpacing: "-0.01em" }}>
+          <h2 style={{ 
+            fontFamily: F.h, fontSize: 32, margin: 0, textTransform: "uppercase", 
+            letterSpacing: "0.01em", color: B.white 
+          }}>
             {team2Full}
           </h2>
-          <p className="text-zinc-600 text-xs mt-2 font-bold tracking-widest uppercase">{team2Code}</p>
+          <div style={{ 
+            fontSize: 12, fontWeight: 800, color: B.dim, 
+            letterSpacing: "0.2em", marginTop: 8 
+          }}>
+            {team2Code}
+          </div>
         </button>
       </div>
 
       <button
         onClick={() => navigate(-1)}
-        className="mt-12 text-zinc-600 text-[10px] font-extrabold tracking-wider uppercase hover:text-white transition-colors"
-        style={{ fontWeight: 800, letterSpacing: "0.1em" }}
+        style={{
+          marginTop: 60, background: "none", border: "none", color: B.dim,
+          fontSize: 11, fontWeight: 900, textTransform: "uppercase",
+          letterSpacing: "0.2em", cursor: "pointer", display: "flex", 
+          alignItems: "center", gap: 8, transition: "color 0.2s"
+        }}
+        onMouseEnter={(e) => e.currentTarget.style.color = B.white}
+        onMouseLeave={(e) => e.currentTarget.style.color = B.dim}
       >
-        ← Back to Scorecard
+        <span>←</span> Back to Scorecard
       </button>
     </div>
   );
 }
-
-export default TeamSelect;
