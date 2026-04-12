@@ -1,0 +1,4 @@
+PORT=4000
+CRICAPI_KEY_1=29a9da64-859a-456c-a4e4-3f162657583c
+CRICAPI_KEY_2=897ca91d-2e9f-4e47-acf0-c0441f07de41
+MONGO_URI=mongodb+srv://baldaati:Rj14zc1665@cluster0.o8dnnxm.mongodb.net/sledgd?retryWrites=true&w=majority
