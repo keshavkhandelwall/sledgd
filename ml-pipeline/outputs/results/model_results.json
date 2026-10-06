@@ -1,0 +1,42 @@
+{
+  "random_forest": {
+    "cv_accuracy": 0.6213,
+    "cv_std": 0.0161,
+    "train_accuracy": 0.9605,
+    "test_accuracy": 0.6474,
+    "test_roc_auc": 0.7187
+  },
+  "xgboost": {
+    "cv_accuracy": 0.6266,
+    "cv_std": 0.0096,
+    "train_accuracy": 0.9995,
+    "test_accuracy": 0.6474,
+    "test_roc_auc": 0.7163
+  },
+  "lightgbm": {
+    "cv_accuracy": 0.6255,
+    "cv_std": 0.0191,
+    "train_accuracy": 0.9957,
+    "test_accuracy": 0.656,
+    "test_roc_auc": 0.7268
+  },
+  "neural_network": {
+    "cv_accuracy": 0.5887,
+    "cv_std": 0.0161,
+    "train_accuracy": 1.0,
+    "test_accuracy": 0.5897,
+    "test_roc_auc": 0.6359
+  },
+  "extra_trees": {
+    "cv_accuracy": 0.6239,
+    "cv_std": 0.022,
+    "train_accuracy": 0.9909,
+    "test_accuracy": 0.6453,
+    "test_roc_auc": 0.7211
+  },
+  "ensemble": {
+    "train_accuracy": 0.9947,
+    "test_accuracy": 0.6389,
+    "test_roc_auc": 0.7183
+  }
+}

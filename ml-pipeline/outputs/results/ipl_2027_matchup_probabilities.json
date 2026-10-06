@@ -1,0 +1,3788 @@
+{
+  "season": 2027,
+  "generated_at": "2026-10-06T06:20:50+00:00",
+  "model": "stacking_ensemble",
+  "explainer": "lightgbm_tree_shap",
+  "matchups": [
+    {
+      "team1": "CSK",
+      "team1_name": "Chennai Super Kings",
+      "team2": "MI",
+      "team2_name": "Mumbai Indians",
+      "venue": "MA Chidambaram Stadium, Chepauk, Chennai",
+      "team1_win_prob_at_team1_home": 0.6381,
+      "team1_win_prob_neutral": 0.6034,
+      "team2_win_prob_neutral": 0.3966,
+      "shap_top_drivers": [
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": 0.65787,
+          "value": 0.75
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": 0.51567,
+          "value": 0.2857
+        },
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.24215,
+          "value": 0.375
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": -0.2041,
+          "value": 0.3571
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.17617,
+          "value": 0.7245
+        }
+      ]
+    },
+    {
+      "team1": "CSK",
+      "team1_name": "Chennai Super Kings",
+      "team2": "RCB",
+      "team2_name": "Royal Challengers Bengaluru",
+      "venue": "MA Chidambaram Stadium, Chepauk, Chennai",
+      "team1_win_prob_at_team1_home": 0.4782,
+      "team1_win_prob_neutral": 0.4059,
+      "team2_win_prob_neutral": 0.5941,
+      "shap_top_drivers": [
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.37291,
+          "value": -0.2583
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.18593,
+          "value": -0.3285
+        },
+        {
+          "feature": "last3yr_wr_diff",
+          "label": "Last 3 seasons win-rate gap",
+          "shap": -0.15449,
+          "value": -0.2303
+        },
+        {
+          "feature": "t1_alltime_wr",
+          "label": "All-time win rate",
+          "shap": -0.13732,
+          "value": 0.555
+        },
+        {
+          "feature": "t1_is_home",
+          "label": "Home advantage",
+          "shap": 0.12626,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "team1": "CSK",
+      "team1_name": "Chennai Super Kings",
+      "team2": "KKR",
+      "team2_name": "Kolkata Knight Riders",
+      "venue": "MA Chidambaram Stadium, Chepauk, Chennai",
+      "team1_win_prob_at_team1_home": 0.6112,
+      "team1_win_prob_neutral": 0.6625,
+      "team2_win_prob_neutral": 0.3375,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": 0.41792,
+          "value": 0.2857
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.15047,
+          "value": 0.7434
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.12345,
+          "value": 0.0417
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": 0.1165,
+          "value": 0.5417
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": -0.09652,
+          "value": 0.5714
+        }
+      ]
+    },
+    {
+      "team1": "CSK",
+      "team1_name": "Chennai Super Kings",
+      "team2": "DC",
+      "team2_name": "Delhi Capitals",
+      "venue": "MA Chidambaram Stadium, Chepauk, Chennai",
+      "team1_win_prob_at_team1_home": 0.5626,
+      "team1_win_prob_neutral": 0.5503,
+      "team2_win_prob_neutral": 0.4497,
+      "shap_top_drivers": [
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": 0.3376,
+          "value": 0.0742
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": -0.21308,
+          "value": 0.3571
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": 0.15425,
+          "value": 0.6715
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": 0.14681,
+          "value": 0.5417
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.13533,
+          "value": 0.0417
+        }
+      ]
+    },
+    {
+      "team1": "CSK",
+      "team1_name": "Chennai Super Kings",
+      "team2": "PBKS",
+      "team2_name": "Punjab Kings",
+      "venue": "MA Chidambaram Stadium, Chepauk, Chennai",
+      "team1_win_prob_at_team1_home": 0.3934,
+      "team1_win_prob_neutral": 0.2849,
+      "team2_win_prob_neutral": 0.7151,
+      "shap_top_drivers": [
+        {
+          "feature": "last3yr_wr_diff",
+          "label": "Last 3 seasons win-rate gap",
+          "shap": 0.35909,
+          "value": -0.1842
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": -0.31057,
+          "value": 0.9286
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.25316,
+          "value": -0.2917
+        },
+        {
+          "feature": "t1_alltime_wr",
+          "label": "All-time win rate",
+          "shap": -0.24416,
+          "value": 0.555
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.1931,
+          "value": -0.3016
+        }
+      ]
+    },
+    {
+      "team1": "CSK",
+      "team1_name": "Chennai Super Kings",
+      "team2": "RR",
+      "team2_name": "Rajasthan Royals",
+      "venue": "MA Chidambaram Stadium, Chepauk, Chennai",
+      "team1_win_prob_at_team1_home": 0.4917,
+      "team1_win_prob_neutral": 0.3786,
+      "team2_win_prob_neutral": 0.6214,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": -0.70345,
+          "value": 0.3333
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.26522,
+          "value": 0.8498
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": -0.16642,
+          "value": 0.1429
+        },
+        {
+          "feature": "t1_alltime_wr",
+          "label": "All-time win rate",
+          "shap": -0.1661,
+          "value": 0.555
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.15905,
+          "value": -0.1783
+        }
+      ]
+    },
+    {
+      "team1": "CSK",
+      "team1_name": "Chennai Super Kings",
+      "team2": "SRH",
+      "team2_name": "Sunrisers Hyderabad",
+      "venue": "MA Chidambaram Stadium, Chepauk, Chennai",
+      "team1_win_prob_at_team1_home": 0.5464,
+      "team1_win_prob_neutral": 0.3952,
+      "team2_win_prob_neutral": 0.6048,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": -0.694,
+          "value": 0.3333
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.35695,
+          "value": 0.7959
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": -0.12917,
+          "value": 0.4286
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": -0.12615,
+          "value": 0.3571
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.12133,
+          "value": -0.1245
+        }
+      ]
+    },
+    {
+      "team1": "CSK",
+      "team1_name": "Chennai Super Kings",
+      "team2": "LSG",
+      "team2_name": "Lucknow Super Giants",
+      "venue": "MA Chidambaram Stadium, Chepauk, Chennai",
+      "team1_win_prob_at_team1_home": 0.5559,
+      "team1_win_prob_neutral": 0.5398,
+      "team2_win_prob_neutral": 0.4602,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": 0.63166,
+          "value": 0.4713
+        },
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": -0.37468,
+          "value": 0.3333
+        },
+        {
+          "feature": "t2_alltime_wr",
+          "label": "Opponent all-time win rate",
+          "shap": 0.17132,
+          "value": 0.5071
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": 0.16897,
+          "value": 0.5417
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.15591,
+          "value": 0.2083
+        }
+      ]
+    },
+    {
+      "team1": "CSK",
+      "team1_name": "Chennai Super Kings",
+      "team2": "GT",
+      "team2_name": "Gujarat Titans",
+      "venue": "MA Chidambaram Stadium, Chepauk, Chennai",
+      "team1_win_prob_at_team1_home": 0.7563,
+      "team1_win_prob_neutral": 0.5872,
+      "team2_win_prob_neutral": 0.4128,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.93461,
+          "value": 0.0
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.63569,
+          "value": 0.5417
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": 0.34881,
+          "value": 0.0895
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": -0.30366,
+          "value": 0.3571
+        },
+        {
+          "feature": "t2_bowling_str",
+          "label": "Opponent bowling strength",
+          "shap": -0.26281,
+          "value": 0.4964
+        }
+      ]
+    },
+    {
+      "team1": "MI",
+      "team1_name": "Mumbai Indians",
+      "team2": "CSK",
+      "team2_name": "Chennai Super Kings",
+      "venue": "Wankhede Stadium, Mumbai",
+      "team1_win_prob_at_team1_home": 0.4313,
+      "team1_win_prob_neutral": 0.3966,
+      "team2_win_prob_neutral": 0.6034,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": -0.25647,
+          "value": 0.3571
+        },
+        {
+          "feature": "t1_bowling_str",
+          "label": "Bowling strength",
+          "shap": 0.22584,
+          "value": 0.4302
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.20913,
+          "value": 0.0531
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": -0.18759,
+          "value": 0.25
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.17422,
+          "value": -0.1557
+        }
+      ]
+    },
+    {
+      "team1": "MI",
+      "team1_name": "Mumbai Indians",
+      "team2": "RCB",
+      "team2_name": "Royal Challengers Bengaluru",
+      "venue": "Wankhede Stadium, Mumbai",
+      "team1_win_prob_at_team1_home": 0.4133,
+      "team1_win_prob_neutral": 0.3377,
+      "team2_win_prob_neutral": 0.6623,
+      "shap_top_drivers": [
+        {
+          "feature": "last3yr_wr_diff",
+          "label": "Last 3 seasons win-rate gap",
+          "shap": 0.38653,
+          "value": -0.2147
+        },
+        {
+          "feature": "t1_bowling_str",
+          "label": "Bowling strength",
+          "shap": 0.21703,
+          "value": 0.4302
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.17807,
+          "value": -0.1483
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": 0.15085,
+          "value": 0.3333
+        },
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": -0.13601,
+          "value": 0.7
+        }
+      ]
+    },
+    {
+      "team1": "MI",
+      "team1_name": "Mumbai Indians",
+      "team2": "KKR",
+      "team2_name": "Kolkata Knight Riders",
+      "venue": "Wankhede Stadium, Mumbai",
+      "team1_win_prob_at_team1_home": 0.5926,
+      "team1_win_prob_neutral": 0.4455,
+      "team2_win_prob_neutral": 0.5545,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.2448,
+          "value": 0.4
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": -0.23429,
+          "value": 0.4286
+        },
+        {
+          "feature": "t1_bowling_str",
+          "label": "Bowling strength",
+          "shap": 0.22936,
+          "value": 0.4302
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": 0.2214,
+          "value": 0.2857
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.12873,
+          "value": -0.1402
+        }
+      ]
+    },
+    {
+      "team1": "MI",
+      "team1_name": "Mumbai Indians",
+      "team2": "DC",
+      "team2_name": "Delhi Capitals",
+      "venue": "Wankhede Stadium, Mumbai",
+      "team1_win_prob_at_team1_home": 0.458,
+      "team1_win_prob_neutral": 0.4532,
+      "team2_win_prob_neutral": 0.5468,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": -0.38242,
+          "value": 0.3
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.27706,
+          "value": 0.2517
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.21108,
+          "value": 0.7911
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.17965,
+          "value": -0.0815
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": -0.14799,
+          "value": 0.625
+        }
+      ]
+    },
+    {
+      "team1": "MI",
+      "team1_name": "Mumbai Indians",
+      "team2": "PBKS",
+      "team2_name": "Punjab Kings",
+      "venue": "Wankhede Stadium, Mumbai",
+      "team1_win_prob_at_team1_home": 0.2891,
+      "team1_win_prob_neutral": 0.3696,
+      "team2_win_prob_neutral": 0.6304,
+      "shap_top_drivers": [
+        {
+          "feature": "last3yr_wr_diff",
+          "label": "Last 3 seasons win-rate gap",
+          "shap": 0.4048,
+          "value": -0.1687
+        },
+        {
+          "feature": "t1_bowling_str",
+          "label": "Bowling strength",
+          "shap": 0.20982,
+          "value": 0.4302
+        },
+        {
+          "feature": "t2_bowling_str",
+          "label": "Opponent bowling strength",
+          "shap": -0.20274,
+          "value": 0.4134
+        },
+        {
+          "feature": "t1_alltime_wr",
+          "label": "All-time win rate",
+          "shap": -0.19336,
+          "value": 0.5475
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.19016,
+          "value": -0.2485
+        }
+      ]
+    },
+    {
+      "team1": "MI",
+      "team1_name": "Mumbai Indians",
+      "team2": "RR",
+      "team2_name": "Rajasthan Royals",
+      "venue": "Wankhede Stadium, Mumbai",
+      "team1_win_prob_at_team1_home": 0.4064,
+      "team1_win_prob_neutral": 0.474,
+      "team2_win_prob_neutral": 0.526,
+      "shap_top_drivers": [
+        {
+          "feature": "t1_bowling_str",
+          "label": "Bowling strength",
+          "shap": 0.24157,
+          "value": 0.4302
+        },
+        {
+          "feature": "last3yr_wr_diff",
+          "label": "Last 3 seasons win-rate gap",
+          "shap": 0.15899,
+          "value": -0.0634
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.1449,
+          "value": -0.1252
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.12895,
+          "value": 0.8498
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": -0.1248,
+          "value": 0.2857
+        }
+      ]
+    },
+    {
+      "team1": "MI",
+      "team1_name": "Mumbai Indians",
+      "team2": "SRH",
+      "team2_name": "Sunrisers Hyderabad",
+      "venue": "Wankhede Stadium, Mumbai",
+      "team1_win_prob_at_team1_home": 0.5894,
+      "team1_win_prob_neutral": 0.4906,
+      "team2_win_prob_neutral": 0.5094,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": -0.55435,
+          "value": 0.1429
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.51325,
+          "value": 0.4089
+        },
+        {
+          "feature": "t1_bowling_str",
+          "label": "Bowling strength",
+          "shap": 0.17918,
+          "value": 0.4302
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.1731,
+          "value": 0.7959
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": -0.15532,
+          "value": 0.2857
+        }
+      ]
+    },
+    {
+      "team1": "MI",
+      "team1_name": "Mumbai Indians",
+      "team2": "LSG",
+      "team2_name": "Lucknow Super Giants",
+      "venue": "Wankhede Stadium, Mumbai",
+      "team1_win_prob_at_team1_home": 0.5148,
+      "team1_win_prob_neutral": 0.4102,
+      "team2_win_prob_neutral": 0.5898,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": 0.3658,
+          "value": 0.4713
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": -0.2484,
+          "value": 0.25
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.20282,
+          "value": 0.2532
+        },
+        {
+          "feature": "t1_bowling_str",
+          "label": "Bowling strength",
+          "shap": 0.17126,
+          "value": 0.4302
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": -0.14258,
+          "value": 0.3571
+        }
+      ]
+    },
+    {
+      "team1": "MI",
+      "team1_name": "Mumbai Indians",
+      "team2": "GT",
+      "team2_name": "Gujarat Titans",
+      "venue": "Wankhede Stadium, Mumbai",
+      "team1_win_prob_at_team1_home": 0.5758,
+      "team1_win_prob_neutral": 0.499,
+      "team2_win_prob_neutral": 0.501,
+      "shap_top_drivers": [
+        {
+          "feature": "t1_bowling_str",
+          "label": "Bowling strength",
+          "shap": 0.51627,
+          "value": 0.4302
+        },
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.32432,
+          "value": 0.6667
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": 0.18464,
+          "value": 0.5
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": -0.12816,
+          "value": 0.4444
+        },
+        {
+          "feature": "last3yr_wr_diff",
+          "label": "Last 3 seasons win-rate gap",
+          "shap": 0.11914,
+          "value": -0.1033
+        }
+      ]
+    },
+    {
+      "team1": "RCB",
+      "team1_name": "Royal Challengers Bengaluru",
+      "team2": "CSK",
+      "team2_name": "Chennai Super Kings",
+      "venue": "M Chinnaswamy Stadium, Bengaluru",
+      "team1_win_prob_at_team1_home": 0.6665,
+      "team1_win_prob_neutral": 0.5941,
+      "team2_win_prob_neutral": 0.4059,
+      "shap_top_drivers": [
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": 0.609,
+          "value": 0.097
+        },
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": -0.40172,
+          "value": 0.25
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.35774,
+          "value": 0.2917
+        },
+        {
+          "feature": "last3yr_wr_diff",
+          "label": "Last 3 seasons win-rate gap",
+          "shap": -0.25194,
+          "value": 0.2303
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.25059,
+          "value": 0.3285
+        }
+      ]
+    },
+    {
+      "team1": "RCB",
+      "team1_name": "Royal Challengers Bengaluru",
+      "team2": "MI",
+      "team2_name": "Mumbai Indians",
+      "venue": "M Chinnaswamy Stadium, Bengaluru",
+      "team1_win_prob_at_team1_home": 0.7379,
+      "team1_win_prob_neutral": 0.6623,
+      "team2_win_prob_neutral": 0.3377,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.7909,
+          "value": 0.0
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.51318,
+          "value": 0.5417
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": 0.50034,
+          "value": 0.2857
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.25941,
+          "value": 0.2755
+        },
+        {
+          "feature": "last3yr_wr_diff",
+          "label": "Last 3 seasons win-rate gap",
+          "shap": -0.20759,
+          "value": 0.2147
+        }
+      ]
+    },
+    {
+      "team1": "RCB",
+      "team1_name": "Royal Challengers Bengaluru",
+      "team2": "KKR",
+      "team2_name": "Kolkata Knight Riders",
+      "venue": "M Chinnaswamy Stadium, Bengaluru",
+      "team1_win_prob_at_team1_home": 0.5188,
+      "team1_win_prob_neutral": 0.5243,
+      "team2_win_prob_neutral": 0.4757,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": 0.37731,
+          "value": 0.2857
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.36183,
+          "value": 0.2566
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.29775,
+          "value": -0.4583
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": 0.28884,
+          "value": 1.0
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": 0.21667,
+          "value": 0.1125
+        }
+      ]
+    },
+    {
+      "team1": "RCB",
+      "team1_name": "Royal Challengers Bengaluru",
+      "team2": "DC",
+      "team2_name": "Delhi Capitals",
+      "venue": "M Chinnaswamy Stadium, Bengaluru",
+      "team1_win_prob_at_team1_home": 0.5079,
+      "team1_win_prob_neutral": 0.5558,
+      "team2_win_prob_neutral": 0.4442,
+      "shap_top_drivers": [
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": 0.34313,
+          "value": 0.1712
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.22857,
+          "value": 0.2089
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.14767,
+          "value": 0.7911
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": -0.12217,
+          "value": 0.7143
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": 0.12037,
+          "value": 0.5417
+        }
+      ]
+    },
+    {
+      "team1": "RCB",
+      "team1_name": "Royal Challengers Bengaluru",
+      "team2": "PBKS",
+      "team2_name": "Punjab Kings",
+      "venue": "M Chinnaswamy Stadium, Bengaluru",
+      "team1_win_prob_at_team1_home": 0.4336,
+      "team1_win_prob_neutral": 0.4721,
+      "team2_win_prob_neutral": 0.5279,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": -0.29324,
+          "value": 0.9286
+        },
+        {
+          "feature": "t2_bowling_str",
+          "label": "Opponent bowling strength",
+          "shap": -0.19687,
+          "value": 0.4134
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": 0.16775,
+          "value": 1.0
+        },
+        {
+          "feature": "t1_last3yr_wr",
+          "label": "Last 3 seasons win rate",
+          "shap": -0.10759,
+          "value": 0.625
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.0978,
+          "value": 0.9731
+        }
+      ]
+    },
+    {
+      "team1": "RCB",
+      "team1_name": "Royal Challengers Bengaluru",
+      "team2": "RR",
+      "team2_name": "Rajasthan Royals",
+      "venue": "M Chinnaswamy Stadium, Bengaluru",
+      "team1_win_prob_at_team1_home": 0.7404,
+      "team1_win_prob_neutral": 0.6195,
+      "team2_win_prob_neutral": 0.3805,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.83294,
+          "value": 0.0
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.57854,
+          "value": 0.5417
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": 0.56798,
+          "value": 0.0839
+        },
+        {
+          "feature": "t1_recent_form",
+          "label": "Recent form",
+          "shap": -0.17921,
+          "value": 0.8
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.17406,
+          "value": 0.1502
+        }
+      ]
+    },
+    {
+      "team1": "RCB",
+      "team1_name": "Royal Challengers Bengaluru",
+      "team2": "SRH",
+      "team2_name": "Sunrisers Hyderabad",
+      "venue": "M Chinnaswamy Stadium, Bengaluru",
+      "team1_win_prob_at_team1_home": 0.559,
+      "team1_win_prob_neutral": 0.6131,
+      "team2_win_prob_neutral": 0.3869,
+      "shap_top_drivers": [
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": 0.63479,
+          "value": 0.0809
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.25866,
+          "value": 0.2041
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.16161,
+          "value": 0.7959
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": 0.12497,
+          "value": 0.5417
+        },
+        {
+          "feature": "t2_bowling_str",
+          "label": "Opponent bowling strength",
+          "shap": 0.09836,
+          "value": 0.602
+        }
+      ]
+    },
+    {
+      "team1": "RCB",
+      "team1_name": "Royal Challengers Bengaluru",
+      "team2": "LSG",
+      "team2_name": "Lucknow Super Giants",
+      "venue": "M Chinnaswamy Stadium, Bengaluru",
+      "team1_win_prob_at_team1_home": 0.7101,
+      "team1_win_prob_neutral": 0.6498,
+      "team2_win_prob_neutral": 0.3502,
+      "shap_top_drivers": [
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.68351,
+          "value": 0.5287
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": -0.27183,
+          "value": 0.7143
+        },
+        {
+          "feature": "t1_is_home",
+          "label": "Home advantage",
+          "shap": 0.24719,
+          "value": 1.0
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": 0.22509,
+          "value": 0.4713
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.21995,
+          "value": -0.1178
+        }
+      ]
+    },
+    {
+      "team1": "RCB",
+      "team1_name": "Royal Challengers Bengaluru",
+      "team2": "GT",
+      "team2_name": "Gujarat Titans",
+      "venue": "M Chinnaswamy Stadium, Bengaluru",
+      "team1_win_prob_at_team1_home": 0.5853,
+      "team1_win_prob_neutral": 0.5458,
+      "team2_win_prob_neutral": 0.4542,
+      "shap_top_drivers": [
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.37054,
+          "value": 0.2565
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": 0.26456,
+          "value": 0.1865
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": 0.14866,
+          "value": 0.5417
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.10651,
+          "value": 0.7435
+        },
+        {
+          "feature": "t2_bowling_str",
+          "label": "Opponent bowling strength",
+          "shap": -0.08936,
+          "value": 0.4964
+        }
+      ]
+    },
+    {
+      "team1": "KKR",
+      "team1_name": "Kolkata Knight Riders",
+      "team2": "CSK",
+      "team2_name": "Chennai Super Kings",
+      "venue": "Eden Gardens, Kolkata",
+      "team1_win_prob_at_team1_home": 0.2862,
+      "team1_win_prob_neutral": 0.3375,
+      "team2_win_prob_neutral": 0.6625,
+      "shap_top_drivers": [
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.61806,
+          "value": -0.5652
+        },
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": -0.42935,
+          "value": 1.0
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": -0.31763,
+          "value": 0.3571
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": -0.28895,
+          "value": 0.2857
+        },
+        {
+          "feature": "t1_recent_form",
+          "label": "Recent form",
+          "shap": -0.1651,
+          "value": 0.2
+        }
+      ]
+    },
+    {
+      "team1": "KKR",
+      "team1_name": "Kolkata Knight Riders",
+      "team2": "MI",
+      "team2_name": "Mumbai Indians",
+      "venue": "Eden Gardens, Kolkata",
+      "team1_win_prob_at_team1_home": 0.7015,
+      "team1_win_prob_neutral": 0.5545,
+      "team2_win_prob_neutral": 0.4455,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.80892,
+          "value": 0.0
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.42381,
+          "value": 0.4348
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": 0.3477,
+          "value": 0.1402
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": -0.3474,
+          "value": 0.2857
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": 0.21128,
+          "value": 0.2857
+        }
+      ]
+    },
+    {
+      "team1": "KKR",
+      "team1_name": "Kolkata Knight Riders",
+      "team2": "RCB",
+      "team2_name": "Royal Challengers Bengaluru",
+      "venue": "Eden Gardens, Kolkata",
+      "team1_win_prob_at_team1_home": 0.4701,
+      "team1_win_prob_neutral": 0.4757,
+      "team2_win_prob_neutral": 0.5243,
+      "shap_top_drivers": [
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.19822,
+          "value": -0.1125
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": -0.16785,
+          "value": 0.2857
+        },
+        {
+          "feature": "t2_last3yr_wr",
+          "label": "Opponent last 3 seasons win rate",
+          "shap": 0.1548,
+          "value": 0.625
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.09103,
+          "value": -0.0652
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": -0.08129,
+          "value": 0.6667
+        }
+      ]
+    },
+    {
+      "team1": "KKR",
+      "team1_name": "Kolkata Knight Riders",
+      "team2": "DC",
+      "team2_name": "Delhi Capitals",
+      "venue": "Eden Gardens, Kolkata",
+      "team1_win_prob_at_team1_home": 0.7282,
+      "team1_win_prob_neutral": 0.6484,
+      "team2_win_prob_neutral": 0.3516,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 1.01687,
+          "value": 0.0
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.5623,
+          "value": 0.4348
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": 0.26354,
+          "value": 0.0587
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": -0.26216,
+          "value": 0.2857
+        },
+        {
+          "feature": "t1_alltime_wr",
+          "label": "All-time win rate",
+          "shap": -0.22185,
+          "value": 0.5186
+        }
+      ]
+    },
+    {
+      "team1": "KKR",
+      "team1_name": "Kolkata Knight Riders",
+      "team2": "PBKS",
+      "team2_name": "Punjab Kings",
+      "venue": "Eden Gardens, Kolkata",
+      "team1_win_prob_at_team1_home": 0.398,
+      "team1_win_prob_neutral": 0.294,
+      "team2_win_prob_neutral": 0.706,
+      "shap_top_drivers": [
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": 0.42163,
+          "value": 0.157
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": -0.23196,
+          "value": 0.2857
+        },
+        {
+          "feature": "t2_bowling_str",
+          "label": "Opponent bowling strength",
+          "shap": -0.21149,
+          "value": 0.4134
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": -0.20097,
+          "value": 0.9286
+        },
+        {
+          "feature": "venue_avg_score",
+          "label": "Venue scoring level",
+          "shap": 0.15165,
+          "value": 0.9452
+        }
+      ]
+    },
+    {
+      "team1": "KKR",
+      "team1_name": "Kolkata Knight Riders",
+      "team2": "RR",
+      "team2_name": "Rajasthan Royals",
+      "venue": "Eden Gardens, Kolkata",
+      "team1_win_prob_at_team1_home": 0.4824,
+      "team1_win_prob_neutral": 0.4729,
+      "team2_win_prob_neutral": 0.5271,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.3287,
+          "value": 0.4
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.20044,
+          "value": -0.1063
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.18269,
+          "value": 0.8498
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.16953,
+          "value": -0.0286
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": -0.16938,
+          "value": 0.2857
+        }
+      ]
+    },
+    {
+      "team1": "KKR",
+      "team1_name": "Kolkata Knight Riders",
+      "team2": "SRH",
+      "team2_name": "Sunrisers Hyderabad",
+      "venue": "Eden Gardens, Kolkata",
+      "team1_win_prob_at_team1_home": 0.4996,
+      "team1_win_prob_neutral": 0.5746,
+      "team2_win_prob_neutral": 0.4254,
+      "shap_top_drivers": [
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": -0.26519,
+          "value": 0.2857
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.22263,
+          "value": 0.7959
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.11817,
+          "value": -0.0525
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.11268,
+          "value": -0.0316
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": -0.09105,
+          "value": 0.6
+        }
+      ]
+    },
+    {
+      "team1": "KKR",
+      "team1_name": "Kolkata Knight Riders",
+      "team2": "LSG",
+      "team2_name": "Lucknow Super Giants",
+      "venue": "Eden Gardens, Kolkata",
+      "team1_win_prob_at_team1_home": 0.4661,
+      "team1_win_prob_neutral": 0.6169,
+      "team2_win_prob_neutral": 0.3831,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": -0.64156,
+          "value": 0.6
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": 0.30574,
+          "value": 0.4713
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": -0.28272,
+          "value": 0.3571
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.21477,
+          "value": -0.2303
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.1724,
+          "value": -0.1652
+        }
+      ]
+    },
+    {
+      "team1": "KKR",
+      "team1_name": "Kolkata Knight Riders",
+      "team2": "GT",
+      "team2_name": "Gujarat Titans",
+      "venue": "Eden Gardens, Kolkata",
+      "team1_win_prob_at_team1_home": 0.2967,
+      "team1_win_prob_neutral": 0.3895,
+      "team2_win_prob_neutral": 0.6105,
+      "shap_top_drivers": [
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.62407,
+          "value": -0.5652
+        },
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": -0.41202,
+          "value": 1.0
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": 0.38233,
+          "value": 0.074
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": -0.29494,
+          "value": 0.2857
+        },
+        {
+          "feature": "t2_bowling_str",
+          "label": "Opponent bowling strength",
+          "shap": -0.16875,
+          "value": 0.4964
+        }
+      ]
+    },
+    {
+      "team1": "DC",
+      "team1_name": "Delhi Capitals",
+      "team2": "CSK",
+      "team2_name": "Chennai Super Kings",
+      "venue": "Arun Jaitley Stadium, Delhi",
+      "team1_win_prob_at_team1_home": 0.4621,
+      "team1_win_prob_neutral": 0.4497,
+      "team2_win_prob_neutral": 0.5503,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": -0.28957,
+          "value": 0.3571
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.19159,
+          "value": -0.0742
+        },
+        {
+          "feature": "venue_avg_score",
+          "label": "Venue scoring level",
+          "shap": 0.16337,
+          "value": 0.9625
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.12018,
+          "value": 0.1196
+        },
+        {
+          "feature": "last3yr_wr_diff",
+          "label": "Last 3 seasons win-rate gap",
+          "shap": -0.07731,
+          "value": 0.0775
+        }
+      ]
+    },
+    {
+      "team1": "DC",
+      "team1_name": "Delhi Capitals",
+      "team2": "MI",
+      "team2_name": "Mumbai Indians",
+      "venue": "Arun Jaitley Stadium, Delhi",
+      "team1_win_prob_at_team1_home": 0.5517,
+      "team1_win_prob_neutral": 0.5468,
+      "team2_win_prob_neutral": 0.4532,
+      "shap_top_drivers": [
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": 0.54996,
+          "value": 0.0815
+        },
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.35621,
+          "value": 0.6667
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": 0.28367,
+          "value": 0.2857
+        },
+        {
+          "feature": "venue_avg_score",
+          "label": "Venue scoring level",
+          "shap": 0.20117,
+          "value": 0.9625
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.15203,
+          "value": -0.3167
+        }
+      ]
+    },
+    {
+      "team1": "DC",
+      "team1_name": "Delhi Capitals",
+      "team2": "RCB",
+      "team2_name": "Royal Challengers Bengaluru",
+      "venue": "Arun Jaitley Stadium, Delhi",
+      "team1_win_prob_at_team1_home": 0.3962,
+      "team1_win_prob_neutral": 0.4442,
+      "team2_win_prob_neutral": 0.5558,
+      "shap_top_drivers": [
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.21411,
+          "value": -0.3167
+        },
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.18967,
+          "value": 0.6667
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": -0.15207,
+          "value": 0.375
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.13242,
+          "value": -0.1712
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": -0.12948,
+          "value": 0.35
+        }
+      ]
+    },
+    {
+      "team1": "DC",
+      "team1_name": "Delhi Capitals",
+      "team2": "KKR",
+      "team2_name": "Kolkata Knight Riders",
+      "venue": "Arun Jaitley Stadium, Delhi",
+      "team1_win_prob_at_team1_home": 0.4314,
+      "team1_win_prob_neutral": 0.3516,
+      "team2_win_prob_neutral": 0.6484,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": -0.89775,
+          "value": 0.3333
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": -0.35107,
+          "value": 0.5
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.23772,
+          "value": -0.0587
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.23362,
+          "value": 0.7434
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": 0.15294,
+          "value": 0.2857
+        }
+      ]
+    },
+    {
+      "team1": "DC",
+      "team1_name": "Delhi Capitals",
+      "team2": "PBKS",
+      "team2_name": "Punjab Kings",
+      "venue": "Arun Jaitley Stadium, Delhi",
+      "team1_win_prob_at_team1_home": 0.2643,
+      "team1_win_prob_neutral": 0.2458,
+      "team2_win_prob_neutral": 0.7542,
+      "shap_top_drivers": [
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.65385,
+          "value": -0.65
+        },
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": -0.39852,
+          "value": 1.0
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": -0.34481,
+          "value": 0.4286
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.27923,
+          "value": -0.182
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": 0.20212,
+          "value": 0.0983
+        }
+      ]
+    },
+    {
+      "team1": "DC",
+      "team1_name": "Delhi Capitals",
+      "team2": "RR",
+      "team2_name": "Rajasthan Royals",
+      "venue": "Arun Jaitley Stadium, Delhi",
+      "team1_win_prob_at_team1_home": 0.4541,
+      "team1_win_prob_neutral": 0.4482,
+      "team2_win_prob_neutral": 0.5518,
+      "shap_top_drivers": [
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.23339,
+          "value": -0.0873
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": -0.15383,
+          "value": 0.4
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.15062,
+          "value": 0.8498
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": -0.12293,
+          "value": 0.35
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.09083,
+          "value": -0.0587
+        }
+      ]
+    },
+    {
+      "team1": "DC",
+      "team1_name": "Delhi Capitals",
+      "team2": "SRH",
+      "team2_name": "Sunrisers Hyderabad",
+      "venue": "Arun Jaitley Stadium, Delhi",
+      "team1_win_prob_at_team1_home": 0.4288,
+      "team1_win_prob_neutral": 0.4479,
+      "team2_win_prob_neutral": 0.5521,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": -0.57478,
+          "value": 0.6
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.33503,
+          "value": -0.0903
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.21045,
+          "value": 0.7959
+        },
+        {
+          "feature": "last3yr_wr_diff",
+          "label": "Last 3 seasons win-rate gap",
+          "shap": 0.16574,
+          "value": -0.0662
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.12926,
+          "value": -0.25
+        }
+      ]
+    },
+    {
+      "team1": "DC",
+      "team1_name": "Delhi Capitals",
+      "team2": "LSG",
+      "team2_name": "Lucknow Super Giants",
+      "venue": "Arun Jaitley Stadium, Delhi",
+      "team1_win_prob_at_team1_home": 0.7345,
+      "team1_win_prob_neutral": 0.6551,
+      "team2_win_prob_neutral": 0.3449,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.96638,
+          "value": 0.0
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.4749,
+          "value": 0.35
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": 0.3011,
+          "value": 0.4713
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.22092,
+          "value": -0.289
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": -0.16114,
+          "value": 0.3571
+        }
+      ]
+    },
+    {
+      "team1": "DC",
+      "team1_name": "Delhi Capitals",
+      "team2": "GT",
+      "team2_name": "Gujarat Titans",
+      "venue": "Arun Jaitley Stadium, Delhi",
+      "team1_win_prob_at_team1_home": 0.4105,
+      "team1_win_prob_neutral": 0.4533,
+      "team2_win_prob_neutral": 0.5467,
+      "shap_top_drivers": [
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.43,
+          "value": -0.4
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": 0.21008,
+          "value": 0.5
+        },
+        {
+          "feature": "t1_bowling_str",
+          "label": "Bowling strength",
+          "shap": 0.19548,
+          "value": 0.5117
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": -0.13258,
+          "value": 0.4286
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": -0.13108,
+          "value": 0.375
+        }
+      ]
+    },
+    {
+      "team1": "PBKS",
+      "team1_name": "Punjab Kings",
+      "team2": "CSK",
+      "team2_name": "Chennai Super Kings",
+      "venue": "Maharaja Yadavindra Singh International Cricket Stadium, Mullanpur",
+      "team1_win_prob_at_team1_home": 0.8236,
+      "team1_win_prob_neutral": 0.7151,
+      "team2_win_prob_neutral": 0.2849,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 1.06891,
+          "value": 0.0
+        },
+        {
+          "feature": "last3yr_wr_diff",
+          "label": "Last 3 seasons win-rate gap",
+          "shap": -0.46565,
+          "value": 0.1842
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.37769,
+          "value": 0.4615
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": -0.33166,
+          "value": 0.3571
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": 0.25066,
+          "value": 0.4615
+        }
+      ]
+    },
+    {
+      "team1": "PBKS",
+      "team1_name": "Punjab Kings",
+      "team2": "MI",
+      "team2_name": "Mumbai Indians",
+      "venue": "Maharaja Yadavindra Singh International Cricket Stadium, Mullanpur",
+      "team1_win_prob_at_team1_home": 0.5499,
+      "team1_win_prob_neutral": 0.6304,
+      "team2_win_prob_neutral": 0.3696,
+      "shap_top_drivers": [
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": 0.55297,
+          "value": 0.9286
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.40021,
+          "value": 0.2485
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": 0.39919,
+          "value": 0.9731
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": 0.29428,
+          "value": 0.2857
+        },
+        {
+          "feature": "t1_bowling_str",
+          "label": "Bowling strength",
+          "shap": 0.27472,
+          "value": 0.4134
+        }
+      ]
+    },
+    {
+      "team1": "PBKS",
+      "team1_name": "Punjab Kings",
+      "team2": "RCB",
+      "team2_name": "Royal Challengers Bengaluru",
+      "venue": "Maharaja Yadavindra Singh International Cricket Stadium, Mullanpur",
+      "team1_win_prob_at_team1_home": 0.4894,
+      "team1_win_prob_neutral": 0.5279,
+      "team2_win_prob_neutral": 0.4721,
+      "shap_top_drivers": [
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": 0.38354,
+          "value": 0.9286
+        },
+        {
+          "feature": "t1_bowling_str",
+          "label": "Bowling strength",
+          "shap": 0.37473,
+          "value": 0.4134
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": 0.28968,
+          "value": 0.9731
+        },
+        {
+          "feature": "t1_recent_form",
+          "label": "Recent form",
+          "shap": -0.22906,
+          "value": 1.0
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.19205,
+          "value": -0.2695
+        }
+      ]
+    },
+    {
+      "team1": "PBKS",
+      "team1_name": "Punjab Kings",
+      "team2": "KKR",
+      "team2_name": "Kolkata Knight Riders",
+      "venue": "Maharaja Yadavindra Singh International Cricket Stadium, Mullanpur",
+      "team1_win_prob_at_team1_home": 0.81,
+      "team1_win_prob_neutral": 0.706,
+      "team2_win_prob_neutral": 0.294,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.94517,
+          "value": 0.0
+        },
+        {
+          "feature": "form_diff",
+          "label": "Recent form gap",
+          "shap": -0.45596,
+          "value": 0.8
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": 0.33485,
+          "value": 0.2857
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.32613,
+          "value": 0.4615
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": 0.24406,
+          "value": 0.9731
+        }
+      ]
+    },
+    {
+      "team1": "PBKS",
+      "team1_name": "Punjab Kings",
+      "team2": "DC",
+      "team2_name": "Delhi Capitals",
+      "venue": "Maharaja Yadavindra Singh International Cricket Stadium, Mullanpur",
+      "team1_win_prob_at_team1_home": 0.7726,
+      "team1_win_prob_neutral": 0.7542,
+      "team2_win_prob_neutral": 0.2458,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.91268,
+          "value": 0.0
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.35099,
+          "value": 0.4615
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.23985,
+          "value": -0.0983
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": -0.23197,
+          "value": 0.4286
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.20794,
+          "value": 0.182
+        }
+      ]
+    },
+    {
+      "team1": "PBKS",
+      "team1_name": "Punjab Kings",
+      "team2": "RR",
+      "team2_name": "Rajasthan Royals",
+      "venue": "Maharaja Yadavindra Singh International Cricket Stadium, Mullanpur",
+      "team1_win_prob_at_team1_home": 0.4557,
+      "team1_win_prob_neutral": 0.484,
+      "team2_win_prob_neutral": 0.516,
+      "shap_top_drivers": [
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": 0.49256,
+          "value": 0.9286
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": 0.2916,
+          "value": 0.9731
+        },
+        {
+          "feature": "t1_bowling_str",
+          "label": "Bowling strength",
+          "shap": 0.24713,
+          "value": 0.4134
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.23714,
+          "value": 0.1233
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.18952,
+          "value": -0.5385
+        }
+      ]
+    },
+    {
+      "team1": "PBKS",
+      "team1_name": "Punjab Kings",
+      "team2": "SRH",
+      "team2_name": "Sunrisers Hyderabad",
+      "venue": "Maharaja Yadavindra Singh International Cricket Stadium, Mullanpur",
+      "team1_win_prob_at_team1_home": 0.6157,
+      "team1_win_prob_neutral": 0.4363,
+      "team2_win_prob_neutral": 0.5637,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.27622,
+          "value": 0.7959
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.26959,
+          "value": 0.1771
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.2692,
+          "value": -0.1886
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": 0.23331,
+          "value": 0.9731
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": -0.17272,
+          "value": 0.2857
+        }
+      ]
+    },
+    {
+      "team1": "PBKS",
+      "team1_name": "Punjab Kings",
+      "team2": "LSG",
+      "team2_name": "Lucknow Super Giants",
+      "venue": "Maharaja Yadavindra Singh International Cricket Stadium, Mullanpur",
+      "team1_win_prob_at_team1_home": 0.8615,
+      "team1_win_prob_neutral": 0.7516,
+      "team2_win_prob_neutral": 0.2484,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.84322,
+          "value": 0.0
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.63345,
+          "value": 0.5017
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.32292,
+          "value": 0.4615
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": 0.27762,
+          "value": 0.4713
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": -0.27734,
+          "value": 0.3571
+        }
+      ]
+    },
+    {
+      "team1": "PBKS",
+      "team1_name": "Punjab Kings",
+      "team2": "GT",
+      "team2_name": "Gujarat Titans",
+      "venue": "Maharaja Yadavindra Singh International Cricket Stadium, Mullanpur",
+      "team1_win_prob_at_team1_home": 0.5938,
+      "team1_win_prob_neutral": 0.5899,
+      "team2_win_prob_neutral": 0.4101,
+      "shap_top_drivers": [
+        {
+          "feature": "t1_bowling_str",
+          "label": "Bowling strength",
+          "shap": 0.39581,
+          "value": 0.4134
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.30843,
+          "value": 0.2296
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.29509,
+          "value": -0.0829
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.20405,
+          "value": 0.7435
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": 0.19601,
+          "value": 0.9286
+        }
+      ]
+    },
+    {
+      "team1": "RR",
+      "team1_name": "Rajasthan Royals",
+      "team2": "CSK",
+      "team2_name": "Chennai Super Kings",
+      "venue": "Sawai Mansingh Stadium, Jaipur",
+      "team1_win_prob_at_team1_home": 0.7345,
+      "team1_win_prob_neutral": 0.6214,
+      "team2_win_prob_neutral": 0.3786,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 1.1633,
+          "value": 0.0
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": 0.5231,
+          "value": 0.8571
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.42399,
+          "value": 0.375
+        },
+        {
+          "feature": "last3yr_wr_diff",
+          "label": "Last 3 seasons win-rate gap",
+          "shap": -0.26126,
+          "value": 0.0789
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": 0.19603,
+          "value": 0.8498
+        }
+      ]
+    },
+    {
+      "team1": "RR",
+      "team1_name": "Rajasthan Royals",
+      "team2": "MI",
+      "team2_name": "Mumbai Indians",
+      "venue": "Sawai Mansingh Stadium, Jaipur",
+      "team1_win_prob_at_team1_home": 0.4583,
+      "team1_win_prob_neutral": 0.526,
+      "team2_win_prob_neutral": 0.474,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": -0.82432,
+          "value": 0.3333
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": 0.4921,
+          "value": 0.2857
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": 0.33733,
+          "value": 0.8498
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": 0.31079,
+          "value": 0.1689
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.24327,
+          "value": 0.1252
+        }
+      ]
+    },
+    {
+      "team1": "RR",
+      "team1_name": "Rajasthan Royals",
+      "team2": "RCB",
+      "team2_name": "Royal Challengers Bengaluru",
+      "venue": "Sawai Mansingh Stadium, Jaipur",
+      "team1_win_prob_at_team1_home": 0.5014,
+      "team1_win_prob_neutral": 0.3805,
+      "team2_win_prob_neutral": 0.6195,
+      "shap_top_drivers": [
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": -0.25003,
+          "value": 0.375
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.21781,
+          "value": -0.1502
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.19248,
+          "value": -0.0839
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": 0.17991,
+          "value": 0.8498
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.17457,
+          "value": -0.2917
+        }
+      ]
+    },
+    {
+      "team1": "RR",
+      "team1_name": "Rajasthan Royals",
+      "team2": "KKR",
+      "team2_name": "Kolkata Knight Riders",
+      "venue": "Sawai Mansingh Stadium, Jaipur",
+      "team1_win_prob_at_team1_home": 0.5366,
+      "team1_win_prob_neutral": 0.5271,
+      "team2_win_prob_neutral": 0.4729,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": 0.36479,
+          "value": 0.2857
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": 0.31126,
+          "value": 0.8498
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": -0.25136,
+          "value": 0.4286
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": -0.22499,
+          "value": 0.375
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.21652,
+          "value": 0.1063
+        }
+      ]
+    },
+    {
+      "team1": "RR",
+      "team1_name": "Rajasthan Royals",
+      "team2": "DC",
+      "team2_name": "Delhi Capitals",
+      "venue": "Sawai Mansingh Stadium, Jaipur",
+      "team1_win_prob_at_team1_home": 0.5577,
+      "team1_win_prob_neutral": 0.5518,
+      "team2_win_prob_neutral": 0.4482,
+      "shap_top_drivers": [
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": 0.51853,
+          "value": 0.0873
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": 0.18808,
+          "value": 0.8498
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": -0.18328,
+          "value": 0.375
+        },
+        {
+          "feature": "venue_toss_impact",
+          "label": "Venue toss impact",
+          "shap": -0.16205,
+          "value": 0.6667
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": 0.1302,
+          "value": 0.5714
+        }
+      ]
+    },
+    {
+      "team1": "RR",
+      "team1_name": "Rajasthan Royals",
+      "team2": "PBKS",
+      "team2_name": "Punjab Kings",
+      "venue": "Sawai Mansingh Stadium, Jaipur",
+      "team1_win_prob_at_team1_home": 0.4878,
+      "team1_win_prob_neutral": 0.516,
+      "team2_win_prob_neutral": 0.484,
+      "shap_top_drivers": [
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": -0.29559,
+          "value": 0.375
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": -0.25878,
+          "value": 0.9286
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": 0.25138,
+          "value": 0.8498
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.17984,
+          "value": -0.1233
+        },
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.14531,
+          "value": 0.6667
+        }
+      ]
+    },
+    {
+      "team1": "RR",
+      "team1_name": "Rajasthan Royals",
+      "team2": "SRH",
+      "team2_name": "Sunrisers Hyderabad",
+      "venue": "Sawai Mansingh Stadium, Jaipur",
+      "team1_win_prob_at_team1_home": 0.3017,
+      "team1_win_prob_neutral": 0.3887,
+      "team2_win_prob_neutral": 0.6113,
+      "shap_top_drivers": [
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.49642,
+          "value": -0.625
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": -0.34325,
+          "value": 0.375
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": 0.30975,
+          "value": 0.8498
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": -0.17845,
+          "value": 0.25
+        },
+        {
+          "feature": "last3yr_wr_diff",
+          "label": "Last 3 seasons win-rate gap",
+          "shap": 0.17341,
+          "value": -0.0648
+        }
+      ]
+    },
+    {
+      "team1": "RR",
+      "team1_name": "Rajasthan Royals",
+      "team2": "LSG",
+      "team2_name": "Lucknow Super Giants",
+      "venue": "Sawai Mansingh Stadium, Jaipur",
+      "team1_win_prob_at_team1_home": 0.6055,
+      "team1_win_prob_neutral": 0.5764,
+      "team2_win_prob_neutral": 0.4236,
+      "shap_top_drivers": [
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.32732,
+          "value": 0.3784
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.24304,
+          "value": -0.2917
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": 0.22605,
+          "value": 0.8498
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.22565,
+          "value": -0.2017
+        },
+        {
+          "feature": "t1_is_home",
+          "label": "Home advantage",
+          "shap": 0.18805,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "team1": "RR",
+      "team1_name": "Rajasthan Royals",
+      "team2": "GT",
+      "team2_name": "Gujarat Titans",
+      "venue": "Sawai Mansingh Stadium, Jaipur",
+      "team1_win_prob_at_team1_home": 0.5951,
+      "team1_win_prob_neutral": 0.5604,
+      "team2_win_prob_neutral": 0.4396,
+      "shap_top_drivers": [
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": 0.58809,
+          "value": 0.1026
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.25447,
+          "value": 0.1063
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": 0.21147,
+          "value": 0.8498
+        },
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.19617,
+          "value": 0.6667
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": -0.1685,
+          "value": 0.375
+        }
+      ]
+    },
+    {
+      "team1": "SRH",
+      "team1_name": "Sunrisers Hyderabad",
+      "team2": "CSK",
+      "team2_name": "Chennai Super Kings",
+      "venue": "Rajiv Gandhi International Stadium, Uppal, Hyderabad",
+      "team1_win_prob_at_team1_home": 0.7559,
+      "team1_win_prob_neutral": 0.6048,
+      "team2_win_prob_neutral": 0.3952,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 1.07611,
+          "value": 0.0
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.45069,
+          "value": 0.5
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": 0.17341,
+          "value": 0.5714
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": -0.16751,
+          "value": 0.3571
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.15148,
+          "value": 0.1245
+        }
+      ]
+    },
+    {
+      "team1": "SRH",
+      "team1_name": "Sunrisers Hyderabad",
+      "team2": "MI",
+      "team2_name": "Mumbai Indians",
+      "venue": "Rajiv Gandhi International Stadium, Uppal, Hyderabad",
+      "team1_win_prob_at_team1_home": 0.6082,
+      "team1_win_prob_neutral": 0.5094,
+      "team2_win_prob_neutral": 0.4906,
+      "shap_top_drivers": [
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": 0.41863,
+          "value": 0.1718
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": 0.3621,
+          "value": 0.2857
+        },
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.29332,
+          "value": 0.6667
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": 0.22696,
+          "value": 0.5
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": 0.16058,
+          "value": 0.7959
+        }
+      ]
+    },
+    {
+      "team1": "SRH",
+      "team1_name": "Sunrisers Hyderabad",
+      "team2": "RCB",
+      "team2_name": "Royal Challengers Bengaluru",
+      "venue": "Rajiv Gandhi International Stadium, Uppal, Hyderabad",
+      "team1_win_prob_at_team1_home": 0.3327,
+      "team1_win_prob_neutral": 0.3869,
+      "team2_win_prob_neutral": 0.6131,
+      "shap_top_drivers": [
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.45546,
+          "value": -0.5
+        },
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": -0.35559,
+          "value": 1.0
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.21426,
+          "value": -0.2041
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": 0.20371,
+          "value": 0.7959
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.18465,
+          "value": -0.0809
+        }
+      ]
+    },
+    {
+      "team1": "SRH",
+      "team1_name": "Sunrisers Hyderabad",
+      "team2": "KKR",
+      "team2_name": "Kolkata Knight Riders",
+      "venue": "Rajiv Gandhi International Stadium, Uppal, Hyderabad",
+      "team1_win_prob_at_team1_home": 0.3505,
+      "team1_win_prob_neutral": 0.4254,
+      "team2_win_prob_neutral": 0.5746,
+      "shap_top_drivers": [
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.51543,
+          "value": -0.5
+        },
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": -0.26945,
+          "value": 1.0
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": 0.23372,
+          "value": 0.2857
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": -0.22293,
+          "value": 0.4
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": 0.18043,
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "team1": "SRH",
+      "team1_name": "Sunrisers Hyderabad",
+      "team2": "DC",
+      "team2_name": "Delhi Capitals",
+      "venue": "Rajiv Gandhi International Stadium, Uppal, Hyderabad",
+      "team1_win_prob_at_team1_home": 0.533,
+      "team1_win_prob_neutral": 0.5521,
+      "team2_win_prob_neutral": 0.4479,
+      "shap_top_drivers": [
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": 0.60739,
+          "value": 0.0903
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": 0.16976,
+          "value": 0.7959
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": 0.12342,
+          "value": 0.5714
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": 0.10825,
+          "value": 0.5
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.10255,
+          "value": 0.7911
+        }
+      ]
+    },
+    {
+      "team1": "SRH",
+      "team1_name": "Sunrisers Hyderabad",
+      "team2": "PBKS",
+      "team2_name": "Punjab Kings",
+      "venue": "Rajiv Gandhi International Stadium, Uppal, Hyderabad",
+      "team1_win_prob_at_team1_home": 0.7431,
+      "team1_win_prob_neutral": 0.5637,
+      "team2_win_prob_neutral": 0.4363,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 1.18358,
+          "value": 0.0
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.35663,
+          "value": 0.5
+        },
+        {
+          "feature": "t2_bowling_str",
+          "label": "Opponent bowling strength",
+          "shap": -0.2808,
+          "value": 0.4134
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": -0.21978,
+          "value": 0.9286
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.20843,
+          "value": -0.1771
+        }
+      ]
+    },
+    {
+      "team1": "SRH",
+      "team1_name": "Sunrisers Hyderabad",
+      "team2": "RR",
+      "team2_name": "Rajasthan Royals",
+      "venue": "Rajiv Gandhi International Stadium, Uppal, Hyderabad",
+      "team1_win_prob_at_team1_home": 0.5244,
+      "team1_win_prob_neutral": 0.6113,
+      "team2_win_prob_neutral": 0.3887,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": -0.4591,
+          "value": 0.25
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": 0.41488,
+          "value": 0.75
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.29016,
+          "value": 0.25
+        },
+        {
+          "feature": "t1_alltime_wr",
+          "label": "All-time win rate",
+          "shap": -0.23374,
+          "value": 0.4622
+        },
+        {
+          "feature": "t2_bowling_str",
+          "label": "Opponent bowling strength",
+          "shap": 0.19818,
+          "value": 0.599
+        }
+      ]
+    },
+    {
+      "team1": "SRH",
+      "team1_name": "Sunrisers Hyderabad",
+      "team2": "LSG",
+      "team2_name": "Lucknow Super Giants",
+      "venue": "Rajiv Gandhi International Stadium, Uppal, Hyderabad",
+      "team1_win_prob_at_team1_home": 0.47,
+      "team1_win_prob_neutral": 0.488,
+      "team2_win_prob_neutral": 0.512,
+      "shap_top_drivers": [
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.21715,
+          "value": -0.1987
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": 0.21305,
+          "value": 0.4713
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.20382,
+          "value": -0.25
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": 0.18459,
+          "value": 0.5
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": -0.17348,
+          "value": 0.3571
+        }
+      ]
+    },
+    {
+      "team1": "SRH",
+      "team1_name": "Sunrisers Hyderabad",
+      "team2": "GT",
+      "team2_name": "Gujarat Titans",
+      "venue": "Rajiv Gandhi International Stadium, Uppal, Hyderabad",
+      "team1_win_prob_at_team1_home": 0.3394,
+      "team1_win_prob_neutral": 0.3013,
+      "team2_win_prob_neutral": 0.6987,
+      "shap_top_drivers": [
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": 0.56971,
+          "value": 0.1056
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.51232,
+          "value": -0.5
+        },
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": -0.29937,
+          "value": 1.0
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": -0.2463,
+          "value": 0.1667
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": 0.16097,
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "team1": "LSG",
+      "team1_name": "Lucknow Super Giants",
+      "team2": "CSK",
+      "team2_name": "Chennai Super Kings",
+      "venue": "Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium, Lucknow",
+      "team1_win_prob_at_team1_home": 0.4763,
+      "team1_win_prob_neutral": 0.4602,
+      "team2_win_prob_neutral": 0.5398,
+      "shap_top_drivers": [
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.24897,
+          "value": -0.2001
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": -0.24747,
+          "value": 0.4713
+        },
+        {
+          "feature": "venue_toss_impact",
+          "label": "Venue toss impact",
+          "shap": -0.23421,
+          "value": 0.68
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": -0.18689,
+          "value": 0.4167
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.12204,
+          "value": -0.0833
+        }
+      ]
+    },
+    {
+      "team1": "LSG",
+      "team1_name": "Lucknow Super Giants",
+      "team2": "MI",
+      "team2_name": "Mumbai Indians",
+      "venue": "Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium, Lucknow",
+      "team1_win_prob_at_team1_home": 0.6944,
+      "team1_win_prob_neutral": 0.5898,
+      "team2_win_prob_neutral": 0.4102,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.65119,
+          "value": 0.0
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.63372,
+          "value": -0.2532
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": 0.59794,
+          "value": 0.75
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.4339,
+          "value": 0.4167
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": 0.3143,
+          "value": 0.2857
+        }
+      ]
+    },
+    {
+      "team1": "LSG",
+      "team1_name": "Lucknow Super Giants",
+      "team2": "RCB",
+      "team2_name": "Royal Challengers Bengaluru",
+      "venue": "Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium, Lucknow",
+      "team1_win_prob_at_team1_home": 0.4104,
+      "team1_win_prob_neutral": 0.3502,
+      "team2_win_prob_neutral": 0.6498,
+      "shap_top_drivers": [
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.93974,
+          "value": -0.5287
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": -0.38597,
+          "value": 0.4167
+        },
+        {
+          "feature": "last3yr_wr_diff",
+          "label": "Last 3 seasons win-rate gap",
+          "shap": 0.38118,
+          "value": -0.1776
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.33316,
+          "value": -0.25
+        },
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.20735,
+          "value": 0.6667
+        }
+      ]
+    },
+    {
+      "team1": "LSG",
+      "team1_name": "Lucknow Super Giants",
+      "team2": "KKR",
+      "team2_name": "Kolkata Knight Riders",
+      "venue": "Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium, Lucknow",
+      "team1_win_prob_at_team1_home": 0.2323,
+      "team1_win_prob_neutral": 0.3831,
+      "team2_win_prob_neutral": 0.6169,
+      "shap_top_drivers": [
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.66576,
+          "value": -0.5833
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.59544,
+          "value": -0.2721
+        },
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": -0.43912,
+          "value": 1.0
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": -0.30987,
+          "value": 0.4713
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": 0.24173,
+          "value": 0.2857
+        }
+      ]
+    },
+    {
+      "team1": "LSG",
+      "team1_name": "Lucknow Super Giants",
+      "team2": "DC",
+      "team2_name": "Delhi Capitals",
+      "venue": "Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium, Lucknow",
+      "team1_win_prob_at_team1_home": 0.4243,
+      "team1_win_prob_neutral": 0.3449,
+      "team2_win_prob_neutral": 0.6551,
+      "shap_top_drivers": [
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": -0.33918,
+          "value": 0.4713
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": -0.31567,
+          "value": 0.4167
+        },
+        {
+          "feature": "venue_toss_impact",
+          "label": "Venue toss impact",
+          "shap": -0.21958,
+          "value": 0.68
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.21591,
+          "value": -0.3333
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": -0.21231,
+          "value": 0.375
+        }
+      ]
+    },
+    {
+      "team1": "LSG",
+      "team1_name": "Lucknow Super Giants",
+      "team2": "PBKS",
+      "team2_name": "Punjab Kings",
+      "venue": "Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium, Lucknow",
+      "team1_win_prob_at_team1_home": 0.3583,
+      "team1_win_prob_neutral": 0.2484,
+      "team2_win_prob_neutral": 0.7516,
+      "shap_top_drivers": [
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.98902,
+          "value": -0.5017
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": -0.42187,
+          "value": 0.4167
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.35209,
+          "value": 0.3873
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": -0.35201,
+          "value": 0.4713
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.32136,
+          "value": -0.25
+        }
+      ]
+    },
+    {
+      "team1": "LSG",
+      "team1_name": "Lucknow Super Giants",
+      "team2": "RR",
+      "team2_name": "Rajasthan Royals",
+      "venue": "Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium, Lucknow",
+      "team1_win_prob_at_team1_home": 0.4527,
+      "team1_win_prob_neutral": 0.4236,
+      "team2_win_prob_neutral": 0.5764,
+      "shap_top_drivers": [
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.83527,
+          "value": -0.3784
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": -0.42706,
+          "value": 0.4167
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": -0.30876,
+          "value": 0.4713
+        },
+        {
+          "feature": "venue_toss_impact",
+          "label": "Venue toss impact",
+          "shap": -0.26127,
+          "value": 0.68
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.20775,
+          "value": -0.0833
+        }
+      ]
+    },
+    {
+      "team1": "LSG",
+      "team1_name": "Lucknow Super Giants",
+      "team2": "SRH",
+      "team2_name": "Sunrisers Hyderabad",
+      "venue": "Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium, Lucknow",
+      "team1_win_prob_at_team1_home": 0.494,
+      "team1_win_prob_neutral": 0.512,
+      "team2_win_prob_neutral": 0.488,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.32661,
+          "value": 0.6667
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": -0.32475,
+          "value": 0.4713
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": -0.21853,
+          "value": -0.25
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": -0.21434,
+          "value": 0.4167
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.18819,
+          "value": 0.1987
+        }
+      ]
+    },
+    {
+      "team1": "LSG",
+      "team1_name": "Lucknow Super Giants",
+      "team2": "GT",
+      "team2_name": "Gujarat Titans",
+      "venue": "Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium, Lucknow",
+      "team1_win_prob_at_team1_home": 0.4248,
+      "team1_win_prob_neutral": 0.4478,
+      "team2_win_prob_neutral": 0.5522,
+      "shap_top_drivers": [
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.32855,
+          "value": 0.3043
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.31689,
+          "value": -0.2721
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": -0.3047,
+          "value": 0.4713
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": -0.25585,
+          "value": 0.4167
+        },
+        {
+          "feature": "venue_toss_impact",
+          "label": "Venue toss impact",
+          "shap": -0.24994,
+          "value": 0.68
+        }
+      ]
+    },
+    {
+      "team1": "GT",
+      "team1_name": "Gujarat Titans",
+      "team2": "CSK",
+      "team2_name": "Chennai Super Kings",
+      "venue": "Narendra Modi Stadium, Ahmedabad",
+      "team1_win_prob_at_team1_home": 0.5819,
+      "team1_win_prob_neutral": 0.4128,
+      "team2_win_prob_neutral": 0.5872,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.43216,
+          "value": 0.4
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": -0.32356,
+          "value": 0.3571
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.28416,
+          "value": -0.0895
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": 0.14459,
+          "value": 0.5556
+        },
+        {
+          "feature": "t1_bowling_str",
+          "label": "Bowling strength",
+          "shap": 0.12089,
+          "value": 0.4964
+        }
+      ]
+    },
+    {
+      "team1": "GT",
+      "team1_name": "Gujarat Titans",
+      "team2": "MI",
+      "team2_name": "Mumbai Indians",
+      "venue": "Narendra Modi Stadium, Ahmedabad",
+      "team1_win_prob_at_team1_home": 0.5778,
+      "team1_win_prob_neutral": 0.501,
+      "team2_win_prob_neutral": 0.499,
+      "shap_top_drivers": [
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.47562,
+          "value": 0.3889
+        },
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": -0.40203,
+          "value": 0.1667
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": 0.21046,
+          "value": 0.2857
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.16299,
+          "value": 0.0662
+        },
+        {
+          "feature": "t1_bowling_str",
+          "label": "Bowling strength",
+          "shap": 0.12817,
+          "value": 0.4964
+        }
+      ]
+    },
+    {
+      "team1": "GT",
+      "team1_name": "Gujarat Titans",
+      "team2": "RCB",
+      "team2_name": "Royal Challengers Bengaluru",
+      "venue": "Narendra Modi Stadium, Ahmedabad",
+      "team1_win_prob_at_team1_home": 0.4936,
+      "team1_win_prob_neutral": 0.4542,
+      "team2_win_prob_neutral": 0.5458,
+      "shap_top_drivers": [
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.12791,
+          "value": -0.1865
+        },
+        {
+          "feature": "t1_bowling_str",
+          "label": "Bowling strength",
+          "shap": 0.11746,
+          "value": 0.4964
+        },
+        {
+          "feature": "t2_last3yr_wr",
+          "label": "Opponent last 3 seasons win rate",
+          "shap": 0.10936,
+          "value": 0.625
+        },
+        {
+          "feature": "venue_avg_score",
+          "label": "Venue scoring level",
+          "shap": -0.10393,
+          "value": 0.8328
+        },
+        {
+          "feature": "t1_alltime_wr",
+          "label": "All-time win rate",
+          "shap": -0.10288,
+          "value": 0.5539
+        }
+      ]
+    },
+    {
+      "team1": "GT",
+      "team1_name": "Gujarat Titans",
+      "team2": "KKR",
+      "team2_name": "Kolkata Knight Riders",
+      "venue": "Narendra Modi Stadium, Ahmedabad",
+      "team1_win_prob_at_team1_home": 0.5178,
+      "team1_win_prob_neutral": 0.6105,
+      "team2_win_prob_neutral": 0.3895,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": -0.68063,
+          "value": 0.6
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": 0.4646,
+          "value": 0.8
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": 0.39169,
+          "value": 0.2857
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.22408,
+          "value": -0.074
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": -0.1991,
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "team1": "GT",
+      "team1_name": "Gujarat Titans",
+      "team2": "DC",
+      "team2_name": "Delhi Capitals",
+      "venue": "Narendra Modi Stadium, Ahmedabad",
+      "team1_win_prob_at_team1_home": 0.5038,
+      "team1_win_prob_neutral": 0.5467,
+      "team2_win_prob_neutral": 0.4533,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.29458,
+          "value": 0.6667
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": -0.17752,
+          "value": 0.4286
+        },
+        {
+          "feature": "t1_is_home",
+          "label": "Home advantage",
+          "shap": 0.15617,
+          "value": 1.0
+        },
+        {
+          "feature": "t1_venue_wr",
+          "label": "Win rate at venue",
+          "shap": 0.13766,
+          "value": 0.5556
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.11905,
+          "value": 0.7911
+        }
+      ]
+    },
+    {
+      "team1": "GT",
+      "team1_name": "Gujarat Titans",
+      "team2": "PBKS",
+      "team2_name": "Punjab Kings",
+      "venue": "Narendra Modi Stadium, Ahmedabad",
+      "team1_win_prob_at_team1_home": 0.4141,
+      "team1_win_prob_neutral": 0.4101,
+      "team2_win_prob_neutral": 0.5899,
+      "shap_top_drivers": [
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": 0.26411,
+          "value": 0.0829
+        },
+        {
+          "feature": "t2_bowling_str",
+          "label": "Opponent bowling strength",
+          "shap": -0.2323,
+          "value": 0.4134
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": -0.18777,
+          "value": 0.9286
+        },
+        {
+          "feature": "t1_batting_str",
+          "label": "Batting strength",
+          "shap": 0.14824,
+          "value": 0.7435
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.14048,
+          "value": 0.9731
+        }
+      ]
+    },
+    {
+      "team1": "GT",
+      "team1_name": "Gujarat Titans",
+      "team2": "RR",
+      "team2_name": "Rajasthan Royals",
+      "venue": "Narendra Modi Stadium, Ahmedabad",
+      "team1_win_prob_at_team1_home": 0.4742,
+      "team1_win_prob_neutral": 0.4396,
+      "team2_win_prob_neutral": 0.5604,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 0.2727,
+          "value": 0.6667
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.22324,
+          "value": -0.1026
+        },
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": -0.14988,
+          "value": 0.8498
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": -0.13537,
+          "value": -0.1063
+        },
+        {
+          "feature": "t1_is_home",
+          "label": "Home advantage",
+          "shap": 0.11369,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "team1": "GT",
+      "team1_name": "Gujarat Titans",
+      "team2": "SRH",
+      "team2_name": "Sunrisers Hyderabad",
+      "venue": "Narendra Modi Stadium, Ahmedabad",
+      "team1_win_prob_at_team1_home": 0.7367,
+      "team1_win_prob_neutral": 0.6987,
+      "team2_win_prob_neutral": 0.3013,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_venue_wr",
+          "label": "Opponent win rate at venue",
+          "shap": 1.11082,
+          "value": 0.0
+        },
+        {
+          "feature": "h2h_t1_wr",
+          "label": "Head-to-head record",
+          "shap": 0.70846,
+          "value": 0.8333
+        },
+        {
+          "feature": "venue_wr_diff",
+          "label": "Venue win-rate gap",
+          "shap": 0.62269,
+          "value": 0.5556
+        },
+        {
+          "feature": "t1_season_form",
+          "label": "Current-season form",
+          "shap": -0.30643,
+          "value": 0.5
+        },
+        {
+          "feature": "t1_alltime_wr",
+          "label": "All-time win rate",
+          "shap": -0.2221,
+          "value": 0.5539
+        }
+      ]
+    },
+    {
+      "team1": "GT",
+      "team1_name": "Gujarat Titans",
+      "team2": "LSG",
+      "team2_name": "Lucknow Super Giants",
+      "venue": "Narendra Modi Stadium, Ahmedabad",
+      "team1_win_prob_at_team1_home": 0.5291,
+      "team1_win_prob_neutral": 0.5522,
+      "team2_win_prob_neutral": 0.4478,
+      "shap_top_drivers": [
+        {
+          "feature": "t2_batting_str",
+          "label": "Opponent batting strength",
+          "shap": 0.37464,
+          "value": 0.4713
+        },
+        {
+          "feature": "bowling_str_diff",
+          "label": "Bowling strength gap",
+          "shap": -0.23277,
+          "value": -0.3043
+        },
+        {
+          "feature": "t2_season_form",
+          "label": "Opponent current-season form",
+          "shap": -0.16412,
+          "value": 0.3571
+        },
+        {
+          "feature": "batting_str_diff",
+          "label": "Batting strength gap",
+          "shap": 0.13891,
+          "value": 0.2721
+        },
+        {
+          "feature": "t2_alltime_wr",
+          "label": "Opponent all-time win rate",
+          "shap": 0.12068,
+          "value": 0.5071
+        }
+      ]
+    }
+  ]
+}

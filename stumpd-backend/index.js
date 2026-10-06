@@ -109,7 +109,8 @@ function getNextSyncMs(lastSync) {
 // ============================================================
 // MONGODB
 // ============================================================
-const mongoURI = process.env.MONGO_URI || "mongodb+srv://baldaati:REMOVED_KEY@cluster0.o8dnnxm.mongodb.net/sledgd?retryWrites=true&w=majority";
+const mongoURI = process.env.MONGO_URI;
+if (!mongoURI) throw new Error("MONGO_URI is not set in stumpd-backend/.env");
 mongoose.connect(mongoURI)
     .then(() => {
         console.log("✅ MongoDB Connected!");

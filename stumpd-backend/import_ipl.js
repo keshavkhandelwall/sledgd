@@ -21,7 +21,8 @@ import dotenv from "dotenv";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, ".env") });
 
-const MONGO_URI = process.env.MONGO_URI || "mongodb+srv://baldaati:REMOVED_KEY@cluster0.o8dnnxm.mongodb.net/sledgd?retryWrites=true&w=majority";
+const MONGO_URI = process.env.MONGO_URI;
+if (!MONGO_URI) throw new Error("MONGO_URI is not set in stumpd-backend/.env");
 const CSV_PATH  = path.resolve(__dirname, "ipl_data.csv");
 
 // ── Schemas ───────────────────────────────────────────────────
