@@ -6,6 +6,7 @@ import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
 import fetch from "node-fetch";
+import { getMlPrediction } from "./services/mlPredictor.js";
 
 const app = express();
 const __filename = fileURLToPath(import.meta.url);
@@ -1223,8 +1224,9 @@ app.get("/api/ipl/leaderboard", async (req, res) => {
 });
 
 // ── GET /api/predict/:matchId ────────────────────────────────
-// SLEDGD AI Predictor — calculates win probability based on History
-// 50% Recent Form (Last 10) | 30% H2H | 20% Global All-Time
+// SLEDGD AI Predictor
+// IPL franchise matches: trained ML model (ml_predictions, see services/mlPredictor.js)
+// Other matches: fallback heuristic — 40% Recent Form (Last 10) | 40% H2H | 20% All-Time
 app.get("/api/predict/:id", async (req, res) => {
     try {
         const { id } = req.params;
@@ -1238,6 +1240,12 @@ app.get("/api/predict/:id", async (req, res) => {
         if (!mData) {
             return res.json({ success: true, prediction: { team1: "TBD", team2: "TBD", t1Prob: 50, t2Prob: 50, insights: ["Wait for match to be finalized for prediction."] } });
         }
+
+        const mlPrediction = await getMlPrediction(mData).catch(err => {
+            console.error("ML prediction lookup failed:", err.message);
+            return null;
+        });
+        if (mlPrediction) return res.json({ success: true, prediction: mlPrediction });
 
         const t1 = (mData.team1_full || mData.team1).toLowerCase().trim();
         const t2 = (mData.team2_full || mData.team2).toLowerCase().trim();
