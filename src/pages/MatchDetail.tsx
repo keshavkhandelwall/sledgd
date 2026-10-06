@@ -893,6 +893,9 @@ function SledgdAIPrediction({ matchId, t1, t2 }: { matchId: string, t1: string, 
 
   if (!prediction) return null;
 
+  const isModel = prediction.source === "ml_model";
+  const model = prediction.model;
+
   return (
     <div style={{ 
       background: "var(--bg-card-grad)", borderRadius: "var(--radius-xl)", padding: "24px", border: "2px solid var(--accent-border)", 
@@ -905,7 +908,7 @@ function SledgdAIPrediction({ matchId, t1, t2 }: { matchId: string, t1: string, 
         <p style={{ fontSize: "10px", fontWeight: 800, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--accent)", margin: 0 }}>
           SLEDGD AI PREDICTION
         </p>
-        <div style={{ background: "var(--accent-dim)", color: "var(--accent)", padding: "4px 10px", borderRadius: "100px", fontSize: "9px", fontWeight: 900, textTransform: "uppercase" }}>α Alpha</div>
+        <div style={{ background: "var(--accent-dim)", color: "var(--accent)", padding: "4px 10px", borderRadius: "100px", fontSize: "9px", fontWeight: 900, textTransform: "uppercase" }}>{isModel ? "ML Model" : "α Alpha"}</div>
       </div>
 
       <div style={{ position: "relative", zIndex: 1 }}>
@@ -924,14 +927,45 @@ function SledgdAIPrediction({ matchId, t1, t2 }: { matchId: string, t1: string, 
           <span style={{ color: prediction.t2Prob > prediction.t1Prob ? "var(--text-primary)" : "var(--text-muted)" }}>{t2}</span>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+        {isModel && prediction.drivers?.length > 0 && (
+          <div style={{ marginBottom: "16px" }}>
+            <p style={{ fontSize: "9px", fontWeight: 800, letterSpacing: "0.15em", textTransform: "uppercase", color: "var(--text-muted)", margin: "0 0 10px" }}>
+              Why the model thinks so · {prediction.venueContext}
+            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              {prediction.drivers.map((d: any, idx: number) => (
+                <div key={idx}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: "11px", fontWeight: 700, marginBottom: 4 }}>
+                    <span style={{ color: "rgba(255,255,255,0.7)" }}>{d.label}</span>
+                    <span style={{ color: "var(--accent)", flexShrink: 0 }}>→ {d.favours}</span>
+                  </div>
+                  <div style={{ height: "4px", background: "rgba(255,255,255,0.05)", borderRadius: "100px", overflow: "hidden" }}>
+                    <div style={{ width: `${Math.max(d.weight * 100, 6)}%`, height: "100%", background: "var(--accent)", opacity: 0.4 + d.weight * 0.6, borderRadius: "100px" }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {!isModel && <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
           {prediction.insights.map((insight: string, idx: number) => (
             <div key={idx} style={{ display: "flex", gap: "10px", alignItems: "start", background: "rgba(255,255,255,0.02)", padding: "12px 14px", borderRadius: "14px", border: "1px solid var(--border)" }}>
               <div style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--accent)", marginTop: 4, flexShrink: 0 }} />
               <span style={{ fontSize: "12px", color: "rgba(255,255,255,0.6)", fontWeight: 600, lineHeight: 1.4 }}>{insight}</span>
             </div>
           ))}
-        </div>
+        </div>}
+
+        {isModel && model && (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", marginTop: "16px", paddingTop: "14px", borderTop: "1px solid var(--border)", fontSize: "10px", fontWeight: 700, color: "var(--text-muted)" }}>
+            <span>{model.name}</span>
+            <span>Trained on IPL {model.trainingSeasons} ({model.trainingMatches} matches)</span>
+            {model.testAccuracy != null && <span>Test accuracy <b style={{ color: "var(--text-primary)" }}>{(model.testAccuracy * 100).toFixed(1)}%</b></span>}
+            {model.testRocAuc != null && <span>AUC <b style={{ color: "var(--text-primary)" }}>{model.testRocAuc.toFixed(2)}</b></span>}
+            <span>Explained with {model.explainer}</span>
+          </div>
+        )}
       </div>
     </div>
   );
