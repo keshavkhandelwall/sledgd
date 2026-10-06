@@ -573,10 +573,8 @@ export default function Home() {
         }
         const { live: l, upcoming, past } = classifyMatches(data);
         setLive(l);
-        setAllMatches([
-          ...past,
-          ...(upcoming.length ? upcoming : UPCOMING_FALLBACK),
-        ]);
+        // Only real matches here — the demo fixtures are for when the backend is unreachable
+        setAllMatches([...past, ...upcoming]);
       })
       .catch(() => {
         setAllMatches([...PAST_FALLBACK, ...UPCOMING_FALLBACK]);

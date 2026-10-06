@@ -285,8 +285,8 @@ function isT20WCMatch(name = "", seriesName = "", seriesId = "") {
 
 // Matches between national sides (incl. women's, A-team, U19, qualifiers).
 // Stored with category "international" and shown only in the Match Centre.
-const LEAGUE_KEYWORDS = /premier league|big bash|bbl|psl|super league|sa20|caribbean|cpl|the hundred|t20 blast|vitality|super smash|ilt20|major league|mlc|lanka premier|lpl|bangladesh premier|bpl|ranji|duleep|vijay hazare|syed mushtaq|county|sheffield shield|plunket|marsh cup|trophy.*domestic|t10/i;
-const INTERNATIONAL_KEYWORDS = /tour of|world cup|asia cup|tri-?series|quadrangular|t20is?|odis?|test series|champions trophy|icc|world test championship|bilateral/i;
+const LEAGUE_KEYWORDS = /premier league|big bash|\bbbl\b|\bpsl\b|super league|sa20|caribbean|\bcpl\b|the hundred|t20 blast|vitality|super smash|ilt20|major league|\bmlc\b|lanka premier|\blpl\b|bangladesh premier|\bbpl\b|ranji|duleep|vijay hazare|syed mushtaq|county|sheffield shield|plunket|marsh cup|trophy.*domestic|\bt10\b/i;
+const INTERNATIONAL_KEYWORDS = /tour of|world cup|asia cup|tri-?series|quadrangular|\bt20is?\b|\bodis?\b|test series|champions trophy|\bicc\b|world test championship|bilateral/i;
 
 function isInternationalMatch(name = "", seriesName = "") {
     const text = `${seriesName} ${name}`;
@@ -348,15 +348,22 @@ async function fetchFromAPIAndStore() {
                 inning: (inn.inning || "").toLowerCase(),
             }));
 
-            // Find which innings belong to which team
-            const t1Innings = innings.filter(i =>
+            // Find which innings belong to which team. CricAPI sometimes labels a chase
+            // "TeamA,TeamB Inning 1" — an innings naming both teams is never trusted.
+            const namesBoth = i => i.inning.includes(t1Lower.substring(0, 6)) && i.inning.includes(t2Lower.substring(0, 6));
+            const t1Innings = innings.filter(i => !namesBoth(i) && (
                 i.inning.startsWith(t1Lower.substring(0, 6)) ||
                 i.inning.includes(t1Lower.substring(0, 8))
-            );
-            const t2Innings = innings.filter(i =>
+            ));
+            const t2Innings = innings.filter(i => !namesBoth(i) && (
                 i.inning.startsWith(t2Lower.substring(0, 6)) ||
                 i.inning.includes(t2Lower.substring(0, 8))
-            );
+            ));
+            // Limited-overs: an ambiguous second innings belongs to whoever didn't bat first
+            if (innings.length === 2 && namesBoth(innings[1])) {
+                if (t1Innings.length && !t2Innings.length) t2Innings.push(innings[1]);
+                else if (t2Innings.length && !t1Innings.length) t1Innings.push(innings[1]);
+            }
 
             if (t1Innings.length > 0) score1 = t1Innings[t1Innings.length - 1].score;
             else if (s[0]) score1 = `${s[0].r}/${s[0].w} (${s[0].o} ov)`;
@@ -441,9 +448,9 @@ async function fetchFromAPIAndStore() {
             const parts = (m.name || "").split(",");
             if (!m.series && parts.length > 2) m.series = parts.slice(2).join(",").trim();
             const desc = (parts[1] || "").toLowerCase();
-            if (/test/.test(desc)) m.matchType = "test";
-            else if (/odi/.test(desc)) m.matchType = "odi";
-            else if (/warm-?up|days?/.test(desc) && m.matchType === "t20") m.matchType = "";
+            if (/\btest\b/.test(desc)) m.matchType = "test";
+            else if (/\bodi\b/.test(desc)) m.matchType = "odi";
+            else if (/warm-?up|days?\b/.test(desc) && m.matchType === "t20") m.matchType = "";
         }
         const relevant = merged.filter(m => m.category);
         const intlCount = relevant.filter(m => m.category === "international").length;

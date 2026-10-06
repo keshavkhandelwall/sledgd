@@ -62,6 +62,8 @@ async function cricapi(endpoint, params) {
     throw new Error("All CricAPI keys exhausted for today — re-run tomorrow to finish scores");
 }
 
+const CODE_FIX = { RCBW: "RCB" };
+
 const hasScores = m => [m.team1_score, m.team2_score].every(s => s && /\d+\/\d+/.test(s));
 
 const fmt = s => (s ? `${s.r}/${s.w} (${s.o} ov)` : "—");
@@ -90,7 +92,8 @@ async function main() {
     const needScores = new Set();
     for (const m of list) {
         const [n1, n2] = m.name.split(",")[0].split(" vs ").map(s => s.trim());
-        const code = Object.fromEntries((m.teamInfo || []).map(t => [t.name, t.shortname]));
+        // CricAPI's shortnames aren't always the usual codes (RCB comes back as "RCBW")
+        const code = Object.fromEntries((m.teamInfo || []).map(t => [t.name, CODE_FIX[t.shortname] || t.shortname]));
         const existing = await Match.findOne({ matchId: m.id }).lean();
 
         const doc = {
