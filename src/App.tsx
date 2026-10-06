@@ -10,6 +10,7 @@ import Onboarding from "./pages/Onboarding";  // ← NEW
 import PlayerProfile from "./pages/PlayerProfile";
 import Rankings from "./pages/Rankings";
 import Feed from "./pages/Feed";
+import MatchCentre from "./pages/MatchCentre";
 import ThemeHandler from "./components/ThemeHandler";
 
 function App() {
@@ -42,6 +43,7 @@ function App() {
         <Route path="/player/:name?" element={<PlayerProfile />} />
         <Route path="/rankings" element={<Rankings />} />
         <Route path="/feed" element={<Feed />} />
+        <Route path="/match-centre" element={<MatchCentre />} />
       </Routes>
     </BrowserRouter>
   );

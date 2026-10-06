@@ -129,6 +129,11 @@ const MatchSchema = new mongoose.Schema({
     team1_score: String, team2_score: String,
     status: String, series: String,
     matchType: String,
+    // "international" matches are only listed in the Match Centre, never on the home page.
+    // archiveOnly: back-filled IPL 2026 matches (import_ipl_2026_season.js) — Match Centre only.
+    category: String,
+    seriesId: String,
+    archiveOnly: Boolean,
     lastUpdated: { type: Date, default: Date.now }
 });
 const Match = mongoose.model("Match", MatchSchema);
@@ -219,7 +224,11 @@ function shortCode(name = "") {
         "lucknow super giants": "LSG", "gujarat titans": "GT",
     };
     const lower = name.toLowerCase().trim();
-    for (const [k, v] of Object.entries(map)) if (lower.includes(k)) return v;
+    // Exact names first, then franchises before countries — "mumbai indians" contains "india"
+    if (map[lower]) return map[lower];
+    const entries = Object.entries(map);
+    const franchises = entries.slice(entries.findIndex(([k]) => k === "mumbai indians"));
+    for (const [k, v] of [...franchises, ...entries]) if (lower.includes(k)) return v;
     return name.substring(0, 3).toUpperCase();
 }
 
@@ -272,6 +281,17 @@ function isT20WCMatch(name = "", seriesName = "", seriesId = "") {
     const blocked = ["qualifier", "sub regional", "sub-regional", "women", "u19", "under-19", "u-19", "emerging"];
     if (blocked.some(b => ls.includes(b) || ln.includes(b))) return false;
     return true;
+}
+
+// Matches between national sides (incl. women's, A-team, U19, qualifiers).
+// Stored with category "international" and shown only in the Match Centre.
+const LEAGUE_KEYWORDS = /premier league|big bash|bbl|psl|super league|sa20|caribbean|cpl|the hundred|t20 blast|vitality|super smash|ilt20|major league|mlc|lanka premier|lpl|bangladesh premier|bpl|ranji|duleep|vijay hazare|syed mushtaq|county|sheffield shield|plunket|marsh cup|trophy.*domestic|t10/i;
+const INTERNATIONAL_KEYWORDS = /tour of|world cup|asia cup|tri-?series|quadrangular|t20is?|odis?|test series|champions trophy|icc|world test championship|bilateral/i;
+
+function isInternationalMatch(name = "", seriesName = "") {
+    const text = `${seriesName} ${name}`;
+    if (LEAGUE_KEYWORDS.test(text)) return false;
+    return INTERNATIONAL_KEYWORDS.test(text);
 }
 
 function isRelevantMatch(name = "", type = "", seriesName = "", seriesId = "") {
@@ -410,8 +430,24 @@ async function fetchFromAPIAndStore() {
             merged.push(m);
         }
 
-        const relevant = merged.filter(m => isRelevantMatch(m.name, m.matchType, m.series, m.seriesId));
-        console.log(`📊 ${merged.length} merged → ${relevant.length} IPL/ICC matches`);
+        for (const m of merged) {
+            m.category = isIPLMatch(m.name, m.series, m.seriesId) ? "ipl"
+                : isRelevantMatch(m.name, m.matchType, m.series, m.seriesId) ? "worldcup"
+                : isInternationalMatch(m.name, m.series) ? "international" : null;
+        }
+        for (const m of merged) {
+            if (m.category !== "international") continue;
+            // cricScore rows carry no series / real format: "A vs B, 3rd ODI, West Indies tour of India, 2026"
+            const parts = (m.name || "").split(",");
+            if (!m.series && parts.length > 2) m.series = parts.slice(2).join(",").trim();
+            const desc = (parts[1] || "").toLowerCase();
+            if (/test/.test(desc)) m.matchType = "test";
+            else if (/odi/.test(desc)) m.matchType = "odi";
+            else if (/warm-?up|days?/.test(desc) && m.matchType === "t20") m.matchType = "";
+        }
+        const relevant = merged.filter(m => m.category);
+        const intlCount = relevant.filter(m => m.category === "international").length;
+        console.log(`📊 ${merged.length} merged → ${relevant.length - intlCount} IPL/ICC + ${intlCount} international matches`);
 
         for (const m of relevant) {
             await Match.findOneAndUpdate(
@@ -428,12 +464,20 @@ async function fetchFromAPIAndStore() {
                     team2_score: m.score2,
                     status: m.status || (m.isLive ? "In Progress" : m.isDone ? "Completed" : "Upcoming"),
                     series: m.series || "IPL/ICC Tournament",
-                    matchType: m.matchType || "T20",
+                    matchType: m.matchType ?? "T20",
+                    category: m.category,
+                    ...(m.seriesId ? { seriesId: m.seriesId } : {}),
                     lastUpdated: new Date()
                 },
                 { upsert: true, new: true }
             );
         }
+
+        // International matches that drop out of the API feed mid-game would stay "live" forever
+        await Match.updateMany(
+            { category: "international", is_live: true, lastUpdated: { $lt: new Date(Date.now() - 6 * 60 * 60 * 1000) } },
+            { $set: { is_live: false } }
+        );
 
         const keyIndex = API_KEYS.indexOf(key);
         await SyncLog.findOneAndUpdate(
@@ -552,10 +596,45 @@ app.post("/api/auth/login", async (req, res) => {
 // ============================================================
 // ROUTES — MATCHES
 // ============================================================
+// Home page: IPL / World Cup only. International matches and the back-filled
+// IPL 2026 archive are listed in the Match Centre (/api/match-centre/*).
+const HOME_MATCH_FILTER = { category: { $ne: "international" }, archiveOnly: { $ne: true } };
+
+function toMatchCard(m) {
+    return {
+        id: m.matchId, name: m.name, team1: m.team1, team2: m.team2,
+        team1_full: m.team1_full, team2_full: m.team2_full,
+        venue: m.venue, date: m.date, is_live: m.is_live,
+        team1_score: m.team1_score, team2_score: m.team2_score,
+        status: m.status, series: m.series, matchType: m.matchType,
+    };
+}
+
+app.get("/api/match-centre/international", async (req, res) => {
+    try {
+        syncMatchesIfStale().catch(console.error);
+        const matches = await Match.find({ category: "international" }).lean();
+        res.json({ success: true, matches: matches.map(toMatchCard) });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+app.get("/api/match-centre/ipl-2026", async (req, res) => {
+    try {
+        const matches = await Match.find({
+            $or: [{ seriesId: IPL_SERIES_ID }, { name: /Indian Premier League 2026/i }],
+        }).lean();
+        res.json({ success: true, matches: matches.map(toMatchCard) });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
 app.get("/api/world-cup-matches", async (req, res) => {
     try {
         syncMatchesIfStale().catch(console.error);
-        const matches = await Match.find({}, { _id: 0, __v: 0 }).sort({ is_live: -1, rawDate: -1, lastUpdated: -1 });
+        const matches = await Match.find(HOME_MATCH_FILTER, { _id: 0, __v: 0 }).sort({ is_live: -1, rawDate: -1, lastUpdated: -1 });
         if (matches.length > 0) {
             return res.json(matches.map(m => ({
                 id: m.matchId, team1: m.team1, team2: m.team2,
@@ -566,7 +645,7 @@ app.get("/api/world-cup-matches", async (req, res) => {
             })));
         }
         await fetchFromAPIAndStore();
-        const retry = await Match.find({}, { _id: 0, __v: 0 });
+        const retry = await Match.find(HOME_MATCH_FILTER, { _id: 0, __v: 0 });
         res.json(retry.length > 0 ? retry.map(m => ({ id: m.matchId, ...m.toObject() })) : FALLBACK);
     } catch (err) {
         console.error("❌", err.message);

@@ -49,19 +49,6 @@ const HIGHLIGHTS = [
   { name: "S. Broad", team: "ENG", role: "Bowler", stat: "3/22", detail: "4 overs · Econ 5.5" },
 ];
 
-const IPL_STANDINGS = [
-  { rank: 1, team: "RCB", p: 2, w: 2, l: 0, nr: 0, nrr: "2.501", last5: ["W", "W"], pts: 4 },
-  { rank: 2, team: "RR", p: 2, w: 2, l: 0, nr: 0, nrr: "2.233", last5: ["W", "W"], pts: 4 },
-  { rank: 3, team: "DC", p: 2, w: 2, l: 0, nr: 0, nrr: "1.170", last5: ["W", "W"], pts: 4 },
-  { rank: 4, team: "PBKS", p: 2, w: 2, l: 0, nr: 0, nrr: "0.637", last5: ["W", "W"], pts: 4 },
-  { rank: 5, team: "SRH", p: 3, w: 1, l: 2, nr: 0, nrr: "0.275", last5: ["L", "W", "L"], pts: 2 },
-  { rank: 6, team: "MI", p: 2, w: 1, l: 1, nr: 0, nrr: "-0.206", last5: ["W", "L"], pts: 2 },
-  { rank: 7, team: "LSG", p: 2, w: 1, l: 1, nr: 0, nrr: "-0.542", last5: ["L", "W"], pts: 2 },
-  { rank: 8, team: "GT", p: 2, w: 0, l: 2, nr: 0, nrr: "-0.424", last5: ["L", "L"], pts: 0 },
-  { rank: 9, team: "KKR", p: 2, w: 0, l: 2, nr: 0, nrr: "-1.964", last5: ["L", "L"], pts: 0 },
-  { rank: 10, team: "CSK", p: 3, w: 0, l: 3, nr: 0, nrr: "-2.517", last5: ["L", "L", "L"], pts: 0 },
-];
-
 // ── Helpers ──────────────────────────────────────────────────
 function sortByDateDesc(matches: Match[]): Match[] {
   return [...matches].sort((a, b) => {
@@ -187,9 +174,13 @@ function NavBar() {
           padding: "2px 7px", borderRadius: "100px"
         }}>BETA</span>
       </div>
-      <span style={{ fontSize: "9px", fontWeight: 800, letterSpacing: "0.25em", color: "rgba(255,255,255,0.15)", textTransform: "uppercase" }}>
-        T20 WC 2026
-      </span>
+      <button onClick={() => navigate("/match-centre")} style={{
+        fontSize: "9px", fontWeight: 800, letterSpacing: "0.2em", color: "var(--accent)", textTransform: "uppercase",
+        background: "var(--accent-dim)", border: "1px solid var(--accent-border)", borderRadius: "100px",
+        padding: "6px 12px", cursor: "pointer"
+      }}>
+        Match Centre →
+      </button>
       <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
         <button style={iconBtn}>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.35-4.35" /></svg>
@@ -654,25 +645,6 @@ export default function Home() {
           </div>
         )}
       </div>
-
-      {/* IPL Standings Section */}
-      <div style={{ margin: "24px 24px 0", background: "#0F1014", borderRadius: "20px", padding: "20px", border: "1px solid rgba(255,255,255,0.05)" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            <div style={{ width: 32, height: 32, borderRadius: "50%", background: "linear-gradient(45deg,#1c2d5e,#244ba0)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 12px rgba(36,75,160,0.3)" }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 2L1 21h22L12 2zm0 3.4L20.1 19H3.9L12 5.4zM11 10v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg> 
-            </div>
-            <div style={{ fontFamily: "var(--font-display)", fontSize: "22px", letterSpacing: "0.03em", color: "#fff" }}>Indian Premier League</div>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-             <div style={{ width: 36, height: 28, background: "rgba(255,255,255,0.05)", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
-               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="2"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6" /></svg>
-             </div>
-             <button style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", padding: "6px 12px", color: "rgba(255,255,255,0.7)", fontSize: "9px", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.05em", cursor: "pointer" }}>VIEW FULL TABLE</button>
-          </div>
-        </div>
-
-        <div style={{ overflowX: "auto" }}>
           <div style={{ 
             display: "grid", 
             gridTemplateColumns: "36px 1fr 28px 28px 28px 28px 58px 110px 40px", 
@@ -688,51 +660,7 @@ export default function Home() {
             ))}
           </div>
           
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            {IPL_STANDINGS.map((t, i) => (
-              <div key={t.team} style={{ 
-                display: "grid", 
-                gridTemplateColumns: "36px 1fr 28px 28px 28px 28px 58px 110px 40px", 
-                padding: "13px 0",
-                background: t.rank === 4 ? "rgba(99,102,241,0.1)" : t.rank === 9 ? "rgba(74,222,128,0.08)" : t.rank === 10 ? "rgba(239,68,68,0.08)" : "transparent",
-                borderRadius: "8px",
-                marginBottom: "4px"
-              }}>
-                <span style={{ fontSize: "14px", fontWeight: 900, color: "#fff", textAlign: "center" }}>{t.rank}</span>
-                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <TeamBadge teamName={t.team} size={24} />
-                  <span style={{ fontSize: "13px", fontWeight: 800, color: "rgba(255,255,255,0.9)" }}>{t.team}</span>
-                </div>
-                {[t.p, t.w, t.l, t.nr].map((v, vi) => (
-                  <span key={vi} style={{ fontSize: "13px", fontWeight: 600, color: "rgba(255,255,255,0.7)", textAlign: "center" }}>{v}</span>
-                ))}
-                <span style={{ fontSize: "13px", fontWeight: 700, color: "rgba(255,255,255,0.7)", textAlign: "center" }}>{t.nrr}</span>
-                
-                {/* Last 5 Dots */}
-                <div style={{ display: "flex", gap: "4px", justifyContent: "center" }}>
-                  {t.last5.map((res, ri) => (
-                    <div key={ri} style={{ 
-                      width: "18px", height: "18px", borderRadius: "4px", 
-                      background: res === "W" ? "#50a373" : "#ca5d4c",
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                      fontSize: "10px", fontWeight: 900, color: "rgba(255,255,255,0.9)"
-                    }}>{res}</div>
-                  ))}
-                  {Array(5 - t.last5.length).fill(0).map((_, ri) => (
-                    <div key={ri} style={{ width: "18px", height: "18px", borderRadius: "4px", background: "rgba(255,255,255,0.05)" }} />
-                  ))}
-                </div>
-
-                <span style={{ fontSize: "14px", fontWeight: 900, color: "#fff", textAlign: "center" }}>{t.pts}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Leagues & Teams Search */}
-      <LeaguesSection allMatches={allMatches} onCardClick={m => navigate(`/rate/${m.id}`, { state: { match: m } })} />
-
+         
       <BottomNav active="home" />
     </div>
   );
