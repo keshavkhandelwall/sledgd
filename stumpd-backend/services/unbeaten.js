@@ -1,8 +1,10 @@
 /**
  * "14-0 Unbeaten" game mode.
  *
- * The user drafts an XI from one real IPL season and we simulate a 14-match
- * league season for it against that season's franchises.
+ * The user builds an XI one pick at a time: each pick spins a random IPL
+ * season + franchise (e.g. 2013 KKR) and the user takes one player from that
+ * squad, with their stats from that season. The XI then plays a 14-match
+ * league season against the franchises of a randomly drawn league season.
  *
  * Win probabilities come from the trained stacking ensemble, precomputed by
  * ml-pipeline/src/prediction/unbeaten_grid.py as grids over the XI's batting
@@ -61,6 +63,38 @@ export async function listSeasons() {
     return [...seasons.values()]
         .sort((a, b) => a.season - b.season)
         .map(s => ({ season: s.season, teams: teamsOf(s), playerCount: s.players.length }));
+}
+
+const pick = xs => xs[Math.floor(Math.random() * xs.length)];
+
+/**
+ * Identity key for one person across seasons. 2008-2025 data uses initials
+ * ("V Kohli") and 2026 uses full names ("Virat Kohli"), so compare on first
+ * initial + surname to stop the same player being drafted twice.
+ */
+function playerKey(name) {
+    const parts = String(name).trim().toLowerCase().split(/\s+/);
+    return parts.length < 2 ? parts[0] : `${parts[0][0]} ${parts.at(-1)}`;
+}
+
+/**
+ * One draft spin: a random season + franchise and that squad's players.
+ * `excludeNames` (already drafted) are dropped from the squad; a spin is
+ * re-drawn if that leaves nothing to pick.
+ */
+export async function spin(excludeNames = []) {
+    const seasons = [...(await loadSeasons()).values()];
+    if (!seasons.length) return null;
+    const taken = new Set(excludeNames.map(playerKey));
+    for (let attempt = 0; attempt < 20; attempt++) {
+        const s = pick(seasons);
+        const team = pick(s.opponents);
+        const squad = s.players.filter(p => p.team === team.team && !taken.has(playerKey(p.name)));
+        if (squad.length) {
+            return { season: s.season, team: team.team, teamName: team.teamName, players: squad };
+        }
+    }
+    return null;
 }
 
 /** season: a year, or "random". Returns null when the season isn't loaded. */
@@ -138,21 +172,30 @@ const expectedWins = probs => probs.reduce((s, p) => s + p, 0);
 
 export class UnbeatenError extends Error {}
 
+/**
+ * season:  the league season the XI plays in (its franchises are the opponents)
+ * players: [{ name, season }] — each pick with the season its stats come from
+ */
 export async function simulate({ season, players, sims = DEFAULT_SIMS }) {
     const seasons = await loadSeasons();
     const s = seasons.get(Number(season));
     if (!s) throw new UnbeatenError(`Season ${season} is not available`);
     if (!s.opponents.length) throw new UnbeatenError(`No model grids loaded for ${season}`);
 
-    const names = [...new Set(Array.isArray(players) ? players : [])];
-    if (names.length !== XI_SIZE) throw new UnbeatenError(`Pick exactly ${XI_SIZE} different players`);
-    const byName = new Map(s.players.map(p => [p.name, p]));
-    const missing = names.filter(n => !byName.has(n));
-    if (missing.length) throw new UnbeatenError(`Not in the IPL ${s.season} pool: ${missing.join(", ")}`);
-    const xi = names.map(n => byName.get(n));
+    const picks = Array.isArray(players) ? players : [];
+    const keys = new Set(picks.map(p => playerKey(p?.name)));
+    if (picks.length !== XI_SIZE || keys.size !== XI_SIZE) {
+        throw new UnbeatenError(`Pick exactly ${XI_SIZE} different players`);
+    }
+    const xi = [];
+    for (const { name, season: from } of picks) {
+        const player = seasons.get(Number(from))?.players.find(p => p.name === name);
+        if (!player) throw new UnbeatenError(`${name} isn't in the IPL ${from} player pool`);
+        xi.push({ ...player, season: Number(from) });
+    }
     const bowlingOptions = xi.filter(p => p.wickets > 0).length;
     if (bowlingOptions < MIN_BOWLERS) {
-        throw new UnbeatenError(`Your XI needs at least ${MIN_BOWLERS} bowling options (players who took a wicket in ${s.season}); it has ${bowlingOptions}`);
+        throw new UnbeatenError(`Your XI needs at least ${MIN_BOWLERS} bowling options (players who took a wicket that season); it has ${bowlingOptions}`);
     }
 
     const nSims = Math.max(1000, Math.min(MAX_SIMS, Math.round(Number(sims) || DEFAULT_SIMS)));

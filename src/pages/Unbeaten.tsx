@@ -2,9 +2,9 @@ import { useState, useEffect, useMemo, useCallback, type ReactNode } from "react
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "../components/Navigation";
 import {
-  type SeasonPlayer, type SeasonData, type SimResult,
-  fetchSeason, simulateSeason, isBowlingOption, shortTeam,
-  ROLE_LABELS, ROLE_COLORS, XI_SIZE, MIN_BOWLERS, SIMULATIONS,
+  type SeasonPlayer, type SeasonData, type SimResult, type Spin, type DraftPick,
+  fetchSeason, fetchSpin, simulateSeason, isBowlingOption, shortTeam,
+  ROLE_LABELS, ROLE_COLORS, XI_SIZE, MIN_BOWLERS, SIMULATIONS, RESPINS,
 } from "../services/unbeatenApi";
 import { getTeamLogo } from "../components/cricket";
 
@@ -90,18 +90,18 @@ function OnboardingModal({ onClose }: { onClose: () => void }) {
   const steps = [
     {
       icon: "🎲",
-      title: "Random Season",
-      desc: "A random IPL season from 2008 to 2026 is drawn. You'll draft from that year's real player pool and stats."
+      title: "Spin a Squad",
+      desc: "Every pick spins a random IPL season and franchise, like 2013 KKR. Take one player from that squad, with their real stats from that season."
     },
     {
       icon: "📋",
       title: "Draft Your XI",
-      desc: `Pick 11 players. Sort by runs, average, strike rate, wickets or economy. You need at least ${MIN_BOWLERS} bowling options to get through 20 overs.`
+      desc: `Build an XI over 11 spins, with ${RESPINS} re-spins to use when a squad has nothing you want. You need at least ${MIN_BOWLERS} bowling options to get through 20 overs.`
     },
     {
       icon: "🤖",
       title: "AI Simulates",
-      desc: "Your XI's batting and bowling are turned into the trained model's strength features, and the model gives a win probability for each of your 14 fixtures against that season's real franchises."
+      desc: "Your XI's batting and bowling are turned into the trained model's strength features, and the model gives a win probability for each of your 14 fixtures against the franchises of a random league season."
     },
     {
       icon: "🏆",
@@ -173,7 +173,7 @@ function OnboardingModal({ onClose }: { onClose: () => void }) {
 function XISlot({
   index, player, onRemove,
 }: {
-  index: number; player: SeasonPlayer | null; onRemove: () => void;
+  index: number; player: DraftPick | null; onRemove: () => void;
 }) {
   return (
     <div style={{
@@ -201,6 +201,9 @@ function XISlot({
             }}>{player.name}</div>
             <div style={{ display: "flex", gap: "4px", marginTop: "2px" }}>
               <RoleTag role={player.role} />
+              <span style={{ fontSize: "8px", fontWeight: 800, color: "rgba(255,255,255,0.35)" }}>
+                {shortTeam(player.team)} '{String(player.season).slice(2)}
+              </span>
               {isBowlingOption(player) && player.role === "Bat" && (
                 <span style={{
                   fontSize: "7px", fontWeight: 800, color: "#38bdf8",
@@ -261,7 +264,7 @@ function StrengthBar({ label, value, players, detail }: {
 function ResultsScreen({
   result, squad, onRedraft, onNewSeason,
 }: {
-  result: SimResult; squad: SeasonPlayer[]; onRedraft: () => void; onNewSeason: () => void;
+  result: SimResult; squad: DraftPick[]; onRedraft: () => void; onNewSeason: () => void;
 }) {
   const maxFreq = Math.max(...result.distribution);
   const { xi, sensitivity } = result;
@@ -278,7 +281,7 @@ function ResultsScreen({
         border: "1px solid var(--accent-border)",
       }}>
         <div style={{ fontSize: "10px", fontWeight: 800, color: "var(--accent)", letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: "16px" }}>
-          {result.totalSims.toLocaleString()} SIMULATED SEASONS · IPL {result.season}
+          {result.totalSims.toLocaleString()} SIMULATED SEASONS · IPL {result.season} LEAGUE
         </div>
         <div style={{
           fontSize: "72px", fontWeight: 900, fontFamily: "var(--font-display)",
@@ -423,6 +426,7 @@ function ResultsScreen({
             }}>
               <SmallTeamBadge team={p.team} />
               <span style={{ fontSize: "10px", fontWeight: 700, color: "rgba(255,255,255,0.7)" }}>{p.name}</span>
+              <span style={{ fontSize: "9px", fontWeight: 700, color: "rgba(255,255,255,0.3)" }}>'{String(p.season).slice(2)}</span>
             </div>
           ))}
         </div>
@@ -472,50 +476,58 @@ export default function Unbeaten() {
   const [showOnboarding, setShowOnboarding] = useState(() => {
     try { return !localStorage.getItem("sledgd_unbeaten_seen"); } catch { return false; }
   });
-  const [season, setSeason] = useState<SeasonData | null>(null);
+  // The league season: its franchises are the XI's 14 opponents
+  const [league, setLeague] = useState<SeasonData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [squad, setSquad] = useState<(SeasonPlayer | null)[]>(new Array(XI_SIZE).fill(null));
+  // The current pick: a random season + franchise squad
+  const [spin, setSpin] = useState<Spin | null>(null);
+  const [spinning, setSpinning] = useState(false);
+  const [respinsLeft, setRespinsLeft] = useState(RESPINS);
+  const [squad, setSquad] = useState<(DraftPick | null)[]>(new Array(XI_SIZE).fill(null));
   const [sortKey, setSortKey] = useState<SortKey>("runs");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
-  const [roleFilter, setRoleFilter] = useState<string>("ALL_ROLES");
-  const [teamFilter, setTeamFilter] = useState<string>("ALL_TEAMS");
-  const [searchQuery, setSearchQuery] = useState("");
   const [simResult, setSimResult] = useState<SimResult | null>(null);
   const [simulating, setSimulating] = useState(false);
   const [simError, setSimError] = useState<string | null>(null);
 
-  const pickedNames = useMemo(() => new Set(squad.filter(Boolean).map(p => p!.name)), [squad]);
-  const bowlerCount = useMemo(() => squad.filter(p => p && isBowlingOption(p)).length, [squad]);
-  const filledCount = useMemo(() => squad.filter(Boolean).length, [squad]);
-  // Slots still open after keeping enough room for the bowlers the XI needs
+  const picks = useMemo(() => squad.filter(Boolean) as DraftPick[], [squad]);
+  const bowlerCount = useMemo(() => picks.filter(isBowlingOption).length, [picks]);
+  const filledCount = picks.length;
+  // Open slots that must go to bowlers for the XI to reach the minimum
   const bowlersNeeded = Math.max(0, MIN_BOWLERS - bowlerCount);
   const canSimulate = filledCount === XI_SIZE && bowlersNeeded === 0;
 
-  const loadSeason = useCallback(async () => {
-    setSeason(null);
-    setLoadError(null);
+  const spinNext = useCallback(async (taken: string[]) => {
+    setSpinning(true);
     try {
-      setSeason(await fetchSeason("random"));
+      setSpin(await fetchSpin(taken));
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : "Couldn't load a season");
+      setLoadError(err instanceof Error ? err.message : "Couldn't spin a squad");
+    } finally {
+      setSpinning(false);
     }
   }, []);
 
-  useEffect(() => { loadSeason(); }, [loadSeason]);
-
-  // Sort players
-  const sortedPlayers = useMemo(() => {
-    if (!season) return [];
-    let list = season.players.filter(p => !pickedNames.has(p.name));
-
-    // Apply filters
-    if (roleFilter !== "ALL_ROLES") list = list.filter(p => p.role === roleFilter);
-    if (teamFilter !== "ALL_TEAMS") list = list.filter(p => p.team === teamFilter);
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      list = list.filter(p => p.name.toLowerCase().includes(q) || p.team.toLowerCase().includes(q));
+  const startDraft = useCallback(async () => {
+    setLeague(null);
+    setSpin(null);
+    setLoadError(null);
+    setRespinsLeft(RESPINS);
+    try {
+      const [l, s] = await Promise.all([fetchSeason("random"), fetchSpin()]);
+      setLeague(l);
+      setSpin(s);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : "Couldn't start a draft");
     }
+  }, []);
 
+  useEffect(() => { startDraft(); }, [startDraft]);
+
+  // Sort the spun squad
+  const sortedPlayers = useMemo(() => {
+    if (!spin) return [];
+    const list = [...spin.players];
     list.sort((a, b) => {
       let va: number, vb: number;
       switch (sortKey) {
@@ -528,9 +540,8 @@ export default function Unbeaten() {
       }
       return sortDir === "asc" ? va - vb : vb - va;
     });
-
     return list;
-  }, [season, sortKey, sortDir, roleFilter, teamFilter, searchQuery, pickedNames]);
+  }, [spin, sortKey, sortDir]);
 
   // A non-bowler can't take a slot the XI needs for its minimum bowlers
   const canAddPlayer = useCallback((player: SeasonPlayer) => {
@@ -540,24 +551,30 @@ export default function Unbeaten() {
   }, [filledCount, bowlersNeeded]);
 
   const addPlayer = useCallback((player: SeasonPlayer) => {
-    if (!canAddPlayer(player)) return;
-    setSquad(prev => {
-      const next = [...prev];
-      const idx = next.findIndex(s => s === null);
-      if (idx !== -1) next[idx] = player;
-      return next;
-    });
-  }, [canAddPlayer]);
+    if (!spin || !canAddPlayer(player)) return;
+    const pick: DraftPick = { ...player, season: spin.season, teamName: spin.teamName };
+    const next = [...squad];
+    next[next.findIndex(s => s === null)] = pick;
+    setSquad(next);
+    const taken = next.filter(Boolean).map(p => p!.name);
+    if (taken.length < XI_SIZE) spinNext(taken);
+    else setSpin(null);
+  }, [spin, squad, canAddPlayer, spinNext]);
 
   const removePlayer = useCallback((index: number) => {
-    setSquad(prev => {
-      const next = [...prev];
-      next[index] = null;
-      // Compact: shift non-null up
-      const filled = next.filter(Boolean);
-      return [...filled, ...new Array(XI_SIZE - filled.length).fill(null)];
-    });
-  }, []);
+    const next = [...squad];
+    next[index] = null;
+    // Compact: shift non-null up
+    const filled = next.filter(Boolean) as DraftPick[];
+    setSquad([...filled, ...new Array(XI_SIZE - filled.length).fill(null)]);
+    if (!spin) spinNext(filled.map(p => p.name));
+  }, [squad, spin, spinNext]);
+
+  const handleRespin = useCallback(() => {
+    if (respinsLeft <= 0 || spinning) return;
+    setRespinsLeft(n => n - 1);
+    spinNext(picks.map(p => p.name));
+  }, [respinsLeft, spinning, picks, spinNext]);
 
   const handleSort = useCallback((key: SortKey) => {
     if (sortKey === key) {
@@ -569,36 +586,29 @@ export default function Unbeaten() {
   }, [sortKey]);
 
   const handleSimulate = useCallback(async () => {
-    const filled = squad.filter(Boolean) as SeasonPlayer[];
-    if (!season || filled.length < XI_SIZE) return;
+    if (!league || picks.length < XI_SIZE) return;
     setSimulating(true);
     setSimError(null);
     try {
-      setSimResult(await simulateSeason(season.season, filled.map(p => p.name)));
+      setSimResult(await simulateSeason(league.season, picks));
     } catch (err) {
       setSimError(err instanceof Error ? err.message : "Simulation failed");
     } finally {
       setSimulating(false);
     }
-  }, [squad, season]);
+  }, [picks, league]);
 
-  const handleNewSeason = useCallback(() => {
+  const handleNewDraft = useCallback(() => {
     setSquad(new Array(XI_SIZE).fill(null));
     setSimResult(null);
     setSimError(null);
-    setSearchQuery("");
-    setRoleFilter("ALL_ROLES");
-    setTeamFilter("ALL_TEAMS");
-    loadSeason();
-  }, [loadSeason]);
+    startDraft();
+  }, [startDraft]);
 
   const handleCloseOnboarding = useCallback(() => {
     try { localStorage.setItem("sledgd_unbeaten_seen", "1"); } catch { /* private mode */ }
     setShowOnboarding(false);
   }, []);
-
-  const roles = useMemo(() => ["ALL_ROLES", ...new Set(season?.players.map(p => p.role) ?? [])], [season]);
-  const teams = useMemo(() => ["ALL_TEAMS", ...(season?.teams.map(t => t.team) ?? [])], [season]);
 
   // ── Simulating overlay ──
   if (simulating) {
@@ -626,30 +636,30 @@ export default function Unbeaten() {
       <div style={{ minHeight: "100vh", background: "var(--bg-base)", color: "#fff", fontFamily: "'DM Sans', sans-serif" }}>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;700;800&display=swap" />
         <NavBar />
-        <ResultsScreen result={simResult} squad={squad.filter(Boolean) as SeasonPlayer[]}
-          onRedraft={() => setSimResult(null)} onNewSeason={handleNewSeason} />
+        <ResultsScreen result={simResult} squad={picks}
+          onRedraft={() => setSimResult(null)} onNewSeason={handleNewDraft} />
         <BottomNav active="" />
       </div>
     );
   }
 
   // ── Loading / error ──
-  if (!season) {
+  if (!league || (!spin && filledCount < XI_SIZE && !loadError)) {
     return (
       <div style={{ minHeight: "100vh", background: "var(--bg-base)", color: "#fff", fontFamily: "'DM Sans', sans-serif" }}>
         <NavBar />
         <div style={{ padding: "80px 24px", textAlign: "center" }}>
           {loadError ? (
             <>
-              <p style={{ fontSize: "13px", color: "#f87171", fontWeight: 700, margin: "0 0 6px" }}>Couldn't load a season</p>
+              <p style={{ fontSize: "13px", color: "#f87171", fontWeight: 700, margin: "0 0 6px" }}>Couldn't start the draft</p>
               <p style={{ fontSize: "11px", color: "rgba(255,255,255,0.35)", margin: "0 0 20px" }}>{loadError}</p>
-              <button onClick={loadSeason} style={{
+              <button onClick={handleNewDraft} style={{
                 padding: "10px 18px", borderRadius: "12px", background: "var(--accent)", border: "none",
                 color: "#fff", fontSize: "12px", fontWeight: 800, cursor: "pointer",
               }}>Try again</button>
             </>
           ) : (
-            <p style={{ fontSize: "12px", color: "rgba(255,255,255,0.35)" }}>Drawing a season…</p>
+            <p style={{ fontSize: "12px", color: "rgba(255,255,255,0.35)" }}>Spinning a squad…</p>
           )}
         </div>
       </div>
@@ -679,22 +689,22 @@ export default function Unbeaten() {
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div>
             <div style={{ fontSize: "9px", fontWeight: 800, color: "var(--accent)", letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: "6px" }}>
-              DRAFT FROM
+              YOUR LEAGUE
             </div>
             <div style={{
               fontSize: "36px", fontWeight: 900, fontFamily: "var(--font-display)",
               color: "#fff", letterSpacing: "0.05em", lineHeight: 1,
-            }}>IPL {season.season}</div>
+            }}>IPL {league.season}</div>
             <div style={{ fontSize: "11px", color: "rgba(255,255,255,0.3)", marginTop: "4px" }}>
-              {season.players.length} players · {season.teams.length} teams
+              Your XI plays 14 matches against its {league.teams.length} franchises
             </div>
           </div>
-          <button onClick={handleNewSeason} style={{
+          <button onClick={handleNewDraft} style={{
             padding: "10px 16px", borderRadius: "12px",
             background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
             color: "rgba(255,255,255,0.5)", fontSize: "11px", fontWeight: 700,
             cursor: "pointer", display: "flex", alignItems: "center", gap: "6px",
-          }}>🎲 Reroll</button>
+          }}>New draft</button>
         </div>
       </div>
 
@@ -749,61 +759,50 @@ export default function Unbeaten() {
         )}
       </div>
 
-      {/* Filters */}
-      <div style={{ margin: "20px 20px 0", display: "flex", flexDirection: "column", gap: "10px" }}>
-        {/* Search */}
-        <div style={{ position: "relative" }}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="2.5" strokeLinecap="round"
-            style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)" }}>
-            <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
-          </svg>
-          <input
-            type="text" placeholder="Search players..."
-            value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
-            style={{
-              width: "100%", padding: "10px 12px 10px 36px", borderRadius: "12px",
-              background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)",
-              color: "#fff", fontSize: "12px", outline: "none", boxSizing: "border-box",
-            }}
-          />
+      {/* Spin card: the squad to pick the next player from */}
+      {filledCount < XI_SIZE && (
+        <div style={{
+          margin: "20px 20px 0", padding: "16px 18px", borderRadius: "18px",
+          background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)",
+          display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px",
+          opacity: spinning ? 0.5 : 1, transition: "opacity 0.2s",
+        }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0 }}>
+            {spin && <SmallTeamBadge team={spin.team} />}
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: "9px", fontWeight: 800, color: "var(--accent)", letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: "4px" }}>
+                PICK {filledCount + 1} OF {XI_SIZE} · FROM
+              </div>
+              <div style={{
+                fontSize: "24px", fontWeight: 900, fontFamily: "var(--font-display)",
+                color: "#fff", letterSpacing: "0.04em", lineHeight: 1,
+              }}>{spin ? `IPL ${spin.season} · ${spin.teamName}` : "Spinning…"}</div>
+              {bowlersNeeded >= XI_SIZE - filledCount && (
+                <div style={{ fontSize: "10px", color: "#38bdf8", fontWeight: 700, marginTop: "6px" }}>
+                  Only bowling options can be picked now
+                </div>
+              )}
+            </div>
+          </div>
+          <button onClick={handleRespin} disabled={respinsLeft === 0 || spinning} style={{
+            padding: "10px 14px", borderRadius: "12px", flexShrink: 0,
+            background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
+            color: respinsLeft ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.15)",
+            fontSize: "11px", fontWeight: 700,
+            cursor: respinsLeft && !spinning ? "pointer" : "default",
+          }}>🎲 Re-spin ({respinsLeft})</button>
         </div>
+      )}
 
-        {/* Filter pills */}
-        <div style={{ display: "flex", gap: "6px", overflowX: "auto", paddingBottom: "4px" }}>
-          {roles.map(r => (
-            <button key={r} onClick={() => setRoleFilter(r)} style={{
-              padding: "5px 12px", borderRadius: "100px", whiteSpace: "nowrap",
-              background: roleFilter === r ? "var(--accent)" : "rgba(255,255,255,0.03)",
-              border: `1px solid ${roleFilter === r ? "transparent" : "rgba(255,255,255,0.06)"}`,
-              color: roleFilter === r ? "#fff" : "rgba(255,255,255,0.35)",
-              fontSize: "9px", fontWeight: 800, cursor: "pointer",
-              letterSpacing: "0.08em", textTransform: "uppercase",
-            }}>{r === "ALL_ROLES" ? "All Roles" : ROLE_LABELS[r] || r}</button>
-          ))}
-        </div>
-        <div style={{ display: "flex", gap: "6px", overflowX: "auto", paddingBottom: "4px" }}>
-          {teams.map(t => (
-            <button key={t} onClick={() => setTeamFilter(t)} style={{
-              padding: "5px 12px", borderRadius: "100px", whiteSpace: "nowrap",
-              background: teamFilter === t ? "var(--accent)" : "rgba(255,255,255,0.03)",
-              border: `1px solid ${teamFilter === t ? "transparent" : "rgba(255,255,255,0.06)"}`,
-              color: teamFilter === t ? "#fff" : "rgba(255,255,255,0.35)",
-              fontSize: "9px", fontWeight: 800, cursor: "pointer",
-              letterSpacing: "0.08em",
-            }}>{t === "ALL_TEAMS" ? "All Teams" : shortTeam(t)}</button>
-          ))}
-        </div>
-      </div>
-
-      {/* Player Table */}
-      <div style={{ margin: "16px 20px 0" }}>
+      {/* Squad table */}
+      {spin && filledCount < XI_SIZE && <div style={{ margin: "16px 20px 0" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "10px" }}>
           <div style={{ width: "2px", height: "12px", background: "var(--accent)" }} />
           <h3 style={{ fontSize: "12px", fontWeight: 900, color: "#fff", textTransform: "uppercase", letterSpacing: "0.12em", margin: 0 }}>
-            Player Pool
+            Squad
           </h3>
           <span style={{ fontSize: "10px", color: "rgba(255,255,255,0.2)", fontWeight: 700 }}>
-            {sortedPlayers.length} available
+            {sortedPlayers.length} players · stats from IPL {spin.season}
           </span>
         </div>
 
@@ -921,11 +920,11 @@ export default function Unbeaten() {
 
           {sortedPlayers.length === 0 && (
             <div style={{ padding: "32px", textAlign: "center", color: "rgba(255,255,255,0.2)", fontSize: "12px" }}>
-              No players match your filters
+              Everyone in this squad is already in your XI
             </div>
           )}
         </div>
-      </div>
+      </div>}
 
       <BottomNav active="" />
     </div>
