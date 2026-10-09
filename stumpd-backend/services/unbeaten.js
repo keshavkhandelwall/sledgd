@@ -1,9 +1,12 @@
 /**
  * "14-0 Unbeaten" game mode.
  *
- * The user is handed one random franchise season (e.g. KKR 2014), picks an XI
- * from that squad, and the XI plays a 14-match league season against the
- * other franchises of that same season.
+ * The user builds a playing 12 (XI + impact player) one pick at a time: every
+ * pick spins a random franchise season (e.g. KKR 2014, SRH 2026) and the user
+ * takes one player from that squad, with that season's stats. Squad rules:
+ * 4+ bowlers (bowlers or bowling all-rounders), 1+ wicketkeeper, 2+ openers,
+ * 2+ middle-order batters, max 4 overseas. The 12 then plays a 14-match
+ * league season against the franchises of a randomly drawn league season.
  *
  * Win probabilities come from the trained stacking ensemble, precomputed by
  * ml-pipeline/src/prediction/unbeaten_grid.py as grids over the XI's batting
@@ -12,11 +15,14 @@
  * trained on, read each fixture's probability off the grid, then run a Monte
  * Carlo simulation over the 14 fixtures.
  */
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 import MlPrediction from "../models/MlPrediction.js";
 
 const MATCHES = 14;
-const XI_SIZE = 11;
-const MIN_BOWLERS = 5;          // 20 overs, max 4 per bowler
+const SQUAD_SIZE = 12;          // playing XI + impact player
+export const RULES = { minBowlers: 4, minKeepers: 1, minOpeners: 2, minMiddle: 2, maxOverseas: 4 };
 const DEFAULT_SIMS = 10000;
 const MAX_SIMS = 50000;
 
@@ -31,12 +37,37 @@ const mean = xs => xs.reduce((s, x) => s + x, 0) / xs.length;
 let cache = { at: 0, seasons: null };
 const CACHE_MS = 10 * 60 * 1000;
 
+const RESULTS_JSON = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
+    "..", "..", "ml-pipeline", "outputs", "results", "unbeaten_grids.json");
+
+/** Same shapes as the Mongo docs, read straight from the pipeline output */
+function docsFromFile() {
+    if (!fs.existsSync(RESULTS_JSON)) return null;
+    const data = JSON.parse(fs.readFileSync(RESULTS_JSON, "utf8"));
+    const pools = [], grids = [];
+    for (const s of data.seasons) {
+        pools.push({ season: s.season, players: s.players, modelVersion: data.generated_at });
+        for (const o of s.opponents) {
+            grids.push({ season: s.season, team2: o.team, team2Name: o.teamName, venue: o.homeVenue,
+                battingStr: o.battingStr, bowlingStr: o.bowlingStr, gridHome: o.gridHome, gridAway: o.gridAway });
+        }
+    }
+    return [pools, grids];
+}
+
 async function loadSeasons() {
     if (cache.seasons && Date.now() - cache.at < CACHE_MS) return cache.seasons;
-    const [pools, grids] = await Promise.all([
-        MlPrediction.find({ kind: "season_pool" }).lean(),
-        MlPrediction.find({ kind: "unbeaten_grid" }).lean(),
-    ]);
+    let pools, grids;
+    try {
+        [pools, grids] = await Promise.all([
+            MlPrediction.find({ kind: "season_pool" }).lean().maxTimeMS(8000),
+            MlPrediction.find({ kind: "unbeaten_grid" }).lean().maxTimeMS(8000),
+        ]);
+    } catch (err) {
+        console.warn("Unbeaten: MongoDB unavailable, reading pipeline output instead:", err.message);
+    }
+    // Fall back to the pipeline's JSON when MongoDB is unreachable or not loaded yet
+    if (!pools?.length) [pools, grids] = docsFromFile() || [[], []];
     const seasons = new Map();
     for (const p of pools) {
         seasons.set(p.season, { season: p.season, players: p.players, opponents: [], modelVersion: p.modelVersion });
@@ -67,21 +98,52 @@ export async function listSeasons() {
 const pick = xs => xs[Math.floor(Math.random() * xs.length)];
 
 /**
- * A random franchise season to draft from (e.g. KKR 2014): the squad's players
- * with that season's stats. Only squads with enough players for an XI and
- * enough bowlers are drawn.
+ * Identity key for one person across seasons. 2008-2025 data uses initials
+ * ("V Kohli") and 2026 uses full names ("Virat Kohli"), so compare on first
+ * initial + surname to stop the same player being drafted twice.
  */
-export async function randomTeam() {
-    const squads = [];
-    for (const s of (await loadSeasons()).values()) {
-        for (const o of s.opponents) {
-            const players = s.players.filter(p => p.team === o.team);
-            if (players.length >= XI_SIZE && players.filter(p => p.wickets > 0).length >= MIN_BOWLERS) {
-                squads.push({ season: s.season, team: o.team, teamName: o.teamName, players });
-            }
-        }
+function playerKey(name) {
+    const parts = String(name).trim().toLowerCase().split(/\s+/);
+    return parts.length < 2 ? parts[0] : `${parts[0][0]} ${parts.at(-1)}`;
+}
+
+/**
+ * One draft spin: a random franchise season (e.g. KKR 2014) and its squad,
+ * minus anyone already drafted (`excludeNames`).
+ */
+export async function spin(excludeNames = []) {
+    const seasons = [...(await loadSeasons()).values()];
+    if (!seasons.length) return null;
+    const taken = new Set(excludeNames.map(playerKey));
+    for (let attempt = 0; attempt < 20; attempt++) {
+        const s = pick(seasons);
+        const team = pick(s.opponents);
+        const squad = s.players.filter(p => p.team === team.team && !taken.has(playerKey(p.name)));
+        if (squad.length) return { season: s.season, team: team.team, teamName: team.teamName, players: squad };
     }
-    return squads.length ? pick(squads) : null;
+    return null;
+}
+
+const isBowler = p => p.role === "Bowl" || (p.role === "All" && p.wickets > 0);
+// Openers and middle order count only batters and all-rounders, not tail-enders
+const isBatter = p => p.role !== "Bowl";
+
+/** Rule counts for a squad, and the rules it breaks */
+export function checkRules(squad) {
+    const counts = {
+        bowlers: squad.filter(isBowler).length,
+        keepers: squad.filter(p => p.isKeeper).length,
+        openers: squad.filter(p => isBatter(p) && p.position === "opener").length,
+        middle: squad.filter(p => isBatter(p) && p.position === "middle").length,
+        overseas: squad.filter(p => p.isOverseas).length,
+    };
+    const broken = [];
+    if (counts.bowlers < RULES.minBowlers) broken.push(`at least ${RULES.minBowlers} bowlers or bowling all-rounders (has ${counts.bowlers})`);
+    if (counts.keepers < RULES.minKeepers) broken.push("a wicketkeeper");
+    if (counts.openers < RULES.minOpeners) broken.push(`at least ${RULES.minOpeners} openers (has ${counts.openers})`);
+    if (counts.middle < RULES.minMiddle) broken.push(`at least ${RULES.minMiddle} middle-order batters (has ${counts.middle})`);
+    if (counts.overseas > RULES.maxOverseas) broken.push(`at most ${RULES.maxOverseas} overseas players (has ${counts.overseas})`);
+    return { counts, broken };
 }
 
 /** season: a year, or "random". Returns null when the season isn't loaded. */
@@ -160,28 +222,27 @@ const expectedWins = probs => probs.reduce((s, p) => s + p, 0);
 export class UnbeatenError extends Error {}
 
 /**
- * season, team: the franchise season the XI is drafted from (e.g. 2014, KKR);
- *               the other franchises of that season are the opponents
- * players:      the 11 player names picked from that squad
+ * season:  the league season (its franchises are the 14 opponents)
+ * players: [{ name, season }] - the playing 12, each with the season their stats come from
  */
-export async function simulate({ season, team, players, sims = DEFAULT_SIMS }) {
+export async function simulate({ season, players, sims = DEFAULT_SIMS }) {
     const seasons = await loadSeasons();
     const s = seasons.get(Number(season));
     if (!s) throw new UnbeatenError(`Season ${season} is not available`);
-    const own = s.opponents.find(o => o.team === team);
-    if (!own) throw new UnbeatenError(`${team} didn't play in IPL ${s.season}`);
-    const opponents = s.opponents.filter(o => o.team !== team);
+    const opponents = s.opponents;
 
-    const names = [...new Set(Array.isArray(players) ? players : [])];
-    if (names.length !== XI_SIZE) throw new UnbeatenError(`Pick exactly ${XI_SIZE} different players`);
-    const byName = new Map(s.players.filter(p => p.team === team).map(p => [p.name, p]));
-    const missing = names.filter(n => !byName.has(n));
-    if (missing.length) throw new UnbeatenError(`Not in the ${own.teamName} ${s.season} squad: ${missing.join(", ")}`);
-    const xi = names.map(n => byName.get(n));
-    const bowlingOptions = xi.filter(p => p.wickets > 0).length;
-    if (bowlingOptions < MIN_BOWLERS) {
-        throw new UnbeatenError(`Your XI needs at least ${MIN_BOWLERS} bowling options (players who took a wicket in ${s.season}); it has ${bowlingOptions}`);
+    const picks = Array.isArray(players) ? players : [];
+    if (picks.length !== SQUAD_SIZE || new Set(picks.map(p => playerKey(p?.name))).size !== SQUAD_SIZE) {
+        throw new UnbeatenError(`Pick exactly ${SQUAD_SIZE} different players`);
     }
+    const xi = [];
+    for (const { name, season: from } of picks) {
+        const player = seasons.get(Number(from))?.players.find(p => p.name === name);
+        if (!player) throw new UnbeatenError(`${name} isn't in the IPL ${from} player pool`);
+        xi.push({ ...player, season: Number(from) });
+    }
+    const { broken } = checkRules(xi);
+    if (broken.length) throw new UnbeatenError(`Your 12 needs ${broken.join(", ")}`);
 
     const nSims = Math.max(1000, Math.min(MAX_SIMS, Math.round(Number(sims) || DEFAULT_SIMS)));
     const strength = xiStrength(xi);
@@ -210,8 +271,6 @@ export async function simulate({ season, team, players, sims = DEFAULT_SIMS }) {
 
     return {
         season: s.season,
-        team: own.team,
-        teamName: own.teamName,
         totalSims: nSims,
         unbeatenPct: +(distribution[MATCHES] / nSims * 100).toFixed(3),
         exactUnbeatenPct: +(exact[MATCHES] * 100).toFixed(4),
