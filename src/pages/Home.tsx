@@ -174,13 +174,22 @@ function NavBar() {
           padding: "2px 7px", borderRadius: "100px"
         }}>BETA</span>
       </div>
-      <button onClick={() => navigate("/match-centre")} style={{
-        fontSize: "9px", fontWeight: 800, letterSpacing: "0.2em", color: "var(--accent)", textTransform: "uppercase",
-        background: "var(--accent-dim)", border: "1px solid var(--accent-border)", borderRadius: "100px",
-        padding: "6px 12px", cursor: "pointer"
-      }}>
-        Match Centre →
-      </button>
+      <div style={{ display: "flex", gap: "6px" }}>
+        <button onClick={() => navigate("/match-centre")} style={{
+          fontSize: "9px", fontWeight: 800, letterSpacing: "0.2em", color: "var(--accent)", textTransform: "uppercase",
+          background: "var(--accent-dim)", border: "1px solid var(--accent-border)", borderRadius: "100px",
+          padding: "6px 12px", cursor: "pointer"
+        }}>
+          Match Centre →
+        </button>
+        <button onClick={() => navigate("/unbeaten")} style={{
+          fontSize: "9px", fontWeight: 800, letterSpacing: "0.2em", color: "var(--accent)", textTransform: "uppercase",
+          background: "var(--accent-dim)", border: "1px solid var(--accent-border)", borderRadius: "100px",
+          padding: "6px 12px", cursor: "pointer"
+        }}>
+          14-0 →
+        </button>
+      </div>
       <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
         <button style={iconBtn}>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.35-4.35" /></svg>

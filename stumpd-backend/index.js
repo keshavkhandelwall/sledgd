@@ -7,6 +7,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import fetch from "node-fetch";
 import { getMlPrediction } from "./services/mlPredictor.js";
+import { listSeasons, getSeason, simulate, UnbeatenError } from "./services/unbeaten.js";
 
 const app = express();
 const __filename = fileURLToPath(import.meta.url);
@@ -1306,6 +1307,36 @@ app.get("/api/ipl/leaderboard", async (req, res) => {
         res.json({ success: true, leaderboard: ranked });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// ── 14-0 UNBEATEN ────────────────────────────────────────────
+// Draft an XI from a real IPL season, simulate 14-match seasons with the
+// trained model's win probabilities (services/unbeaten.js)
+app.get("/api/unbeaten/seasons", async (req, res) => {
+    try {
+        res.json({ success: true, seasons: await listSeasons() });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+app.get("/api/unbeaten/season/:season", async (req, res) => {
+    try {
+        const season = await getSeason(req.params.season);
+        if (!season) return res.status(404).json({ success: false, error: "Season not loaded. Run: node load_ml_predictions.js" });
+        res.json({ success: true, season });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+app.post("/api/unbeaten/simulate", async (req, res) => {
+    try {
+        const { season, players, sims } = req.body || {};
+        res.json({ success: true, result: await simulate({ season, players, sims }) });
+    } catch (err) {
+        res.status(err instanceof UnbeatenError ? 400 : 500).json({ success: false, error: err.message });
     }
 });
 

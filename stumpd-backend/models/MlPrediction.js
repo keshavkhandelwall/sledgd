@@ -11,6 +11,14 @@
  *   kind = "matchup"            90 docs   — P(team1 beats team2) + SHAP drivers
  *   kind = "shap_global"        one doc   — global SHAP feature importance
  *
+ * "14-0 Unbeaten" mode (ml-pipeline/src/prediction/unbeaten_grid.py), keyed by
+ * the real season the XI is drafted from (2008-2026):
+ *
+ *   kind = "unbeaten_grid"  one doc per season x opponent (team1 = "XI")
+ *                           — P(drafted XI beats that franchise) on a grid of
+ *                             XI batting x bowling strength, home and away
+ *   kind = "season_pool"    one doc per season — the draftable player pool
+ *
  * team1 / team2 are franchise abbreviations (CSK, MI, RCB, ...) and are "" for
  * non-matchup kinds so the compound unique index stays well-defined.
  */
@@ -48,12 +56,25 @@ const RankingSchema = new mongoose.Schema({
     },
 }, { _id: false });
 
+const PoolPlayerSchema = new mongoose.Schema({
+    name: String,
+    team: String,             // franchise code that season (incl. retired: DC_OLD, GL, ...)
+    role: String,             // Bat | Bowl | All
+    battingAvg: Number,
+    strikeRate: Number,
+    runs: Number,
+    wickets: Number,
+    bowlingAvg: Number,
+    economy: Number,
+}, { _id: false });
+
 const MlPredictionSchema = new mongoose.Schema({
     kind: {
         type: String, required: true,
-        enum: ["model_metrics", "tournament_winner", "matchup", "shap_global"],
+        enum: ["model_metrics", "tournament_winner", "matchup", "shap_global",
+            "unbeaten_grid", "season_pool"],
     },
-    season: { type: Number, required: true },          // predicted season (2027)
+    season: { type: Number, required: true },          // predicted season (2027), or draft season for unbeaten kinds
     team1: { type: String, default: "" },
     team2: { type: String, default: "" },
 
@@ -88,6 +109,17 @@ const MlPredictionSchema = new mongoose.Schema({
         type: [{ feature: String, label: String, meanAbsShap: Number, _id: false }],
         default: undefined,
     },
+
+    // kind = "unbeaten_grid"  (team2 = opponent code, team2Name/venue as above)
+    // gridHome[i][j] / gridAway[i][j] = P(XI wins) at XI battingStr = i/(n-1),
+    // bowlingStr = j/(n-1); home = at the XI's ground, away = at team2's ground
+    battingStr: Number,                                // opponent's batting strength
+    bowlingStr: Number,                                // opponent's bowling strength
+    gridHome: { type: [[Number]], default: undefined },
+    gridAway: { type: [[Number]], default: undefined },
+
+    // kind = "season_pool"
+    players: { type: [PoolPlayerSchema], default: undefined },
 
     loadedAt: { type: Date, default: Date.now },
 }, { collection: "ml_predictions" });

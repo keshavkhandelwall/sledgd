@@ -10,6 +10,7 @@ Usage:
   python main.py --mode predict    # Predict 2027 winner
   python main.py --mode all        # Run full pipeline end-to-end
   python main.py --mode visualize  # Generate charts (needs predict to run first)
+  python main.py --mode unbeaten   # "14-0 Unbeaten" XI win-probability grids (needs train)
 """
 import argparse
 import logging
@@ -100,10 +101,21 @@ def mode_visualize():
     generate_all_charts()
 
 
+def mode_unbeaten():
+    logger.info("=== UNBEATEN: XI win-probability grids for the 14-0 Unbeaten mode ===")
+    t0 = time.time()
+
+    from src.prediction.unbeaten_grid import run_unbeaten_grids
+    run_unbeaten_grids()
+
+    logger.info(f"Unbeaten grids complete in {time.time()-t0:.1f}s")
+
+
 def mode_all():
     mode_setup()
     mode_train()
     rankings = mode_predict()
+    mode_unbeaten()
     try:
         mode_visualize()
     except Exception as e:
@@ -119,7 +131,7 @@ def parse_args():
     )
     parser.add_argument(
         "--mode",
-        choices=["setup", "train", "predict", "visualize", "all"],
+        choices=["setup", "train", "predict", "unbeaten", "visualize", "all"],
         default="all",
         help="Pipeline mode to run (default: all)",
     )
@@ -136,6 +148,8 @@ if __name__ == "__main__":
         mode_train()
     elif args.mode == "predict":
         mode_predict()
+    elif args.mode == "unbeaten":
+        mode_unbeaten()
     elif args.mode == "visualize":
         mode_visualize()
     elif args.mode == "all":
