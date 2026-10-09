@@ -11,6 +11,7 @@ import PlayerProfile from "./pages/PlayerProfile";
 import Rankings from "./pages/Rankings";
 import Feed from "./pages/Feed";
 import MatchCentre from "./pages/MatchCentre";
+import Unbeaten from "./pages/Unbeaten";
 import ThemeHandler from "./components/ThemeHandler";
 
 function App() {
@@ -44,6 +45,7 @@ function App() {
         <Route path="/rankings" element={<Rankings />} />
         <Route path="/feed" element={<Feed />} />
         <Route path="/match-centre" element={<MatchCentre />} />
+        <Route path="/unbeaten" element={<Unbeaten />} />
       </Routes>
     </BrowserRouter>
   );

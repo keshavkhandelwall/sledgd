@@ -2,7 +2,8 @@
  * ML Predictions Loader
  * ─────────────────────
  * Loads the offline Python pipeline outputs (../ml-pipeline/outputs/results/*.json,
- * trained on IPL 2008-2026, predicting IPL 2027) into the `ml_predictions`
+ * trained on IPL 2008-2026, predicting IPL 2027, plus the "14-0 Unbeaten" grids
+ * from unbeaten_grids.json) into the `ml_predictions`
  * MongoDB collection. See models/MlPrediction.js for the document shapes.
  *
  * Run after the pipeline (python main.py --mode all):
@@ -27,9 +28,15 @@ const RESULTS_DIR = process.env.ML_RESULTS_DIR
     || path.resolve(__dirname, "..", "ml-pipeline", "outputs", "results");
 const DRY_RUN = process.argv.includes("--dry-run");
 
-function readJson(name) {
+const UNBEATEN_KINDS = ["unbeaten_grid", "season_pool"];
+
+function readJson(name, { optional = false } = {}) {
     const file = path.join(RESULTS_DIR, name);
     if (!fs.existsSync(file)) {
+        if (optional) {
+            console.warn(`⚠️  ${name} not found, skipping (python main.py --mode unbeaten)`);
+            return null;
+        }
         throw new Error(`Missing ${file}\nRun the pipeline first: cd ml-pipeline && python main.py --mode all`);
     }
     return JSON.parse(fs.readFileSync(file, "utf8"));
@@ -109,7 +116,34 @@ function buildDocs() {
         })),
     });
 
+    docs.push(...buildUnbeatenDocs());
+
     return docs.map(d => ({ team1: "", team2: "", ...d }));
+}
+
+// "14-0 Unbeaten": per-season XI win-probability grids + draftable player pools
+function buildUnbeatenDocs() {
+    const data = readJson("unbeaten_grids.json", { optional: true });
+    if (!data) return [];
+    const provenance = {
+        modelVersion: data.generated_at,
+        model: data.model,
+        trainingSeasons: "2008-2026",
+    };
+    const docs = [];
+    for (const s of data.seasons) {
+        docs.push({ ...provenance, kind: "season_pool", season: s.season, players: s.players });
+        for (const o of s.opponents) {
+            docs.push({
+                ...provenance, kind: "unbeaten_grid", season: s.season,
+                team1: "XI", team2: o.team, team2Name: o.teamName,
+                venue: o.homeVenue,
+                battingStr: o.battingStr, bowlingStr: o.bowlingStr,
+                gridHome: o.gridHome, gridAway: o.gridAway,
+            });
+        }
+    }
+    return docs;
 }
 
 async function main() {
@@ -127,6 +161,8 @@ async function main() {
     if (DRY_RUN) {
         const winner = docs.find(d => d.kind === "tournament_winner").rankings[0];
         console.log(`✅ Dry run OK. Predicted IPL ${docs[0].season} winner: ${winner.teamName} (${winner.winProbability}%)`);
+        const pools = docs.filter(d => d.kind === "season_pool");
+        if (pools.length) console.log(`✅ Unbeaten: ${pools.length} draft seasons (${pools[0].season}-${pools.at(-1).season})`);
         return;
     }
 
@@ -147,9 +183,18 @@ async function main() {
 
     // Drop matchup docs for this season left over from an older pipeline run
     const stale = await MlPrediction.deleteMany({
-        season: docs[0].season, modelVersion: { $ne: docs[0].modelVersion },
+        season: docs[0].season, kind: { $nin: UNBEATEN_KINDS },
+        modelVersion: { $ne: docs[0].modelVersion },
     });
     if (stale.deletedCount) console.log(`🧹 Removed ${stale.deletedCount} stale docs from older runs`);
+
+    const unbeaten = docs.find(d => UNBEATEN_KINDS.includes(d.kind));
+    if (unbeaten) {
+        const staleUnbeaten = await MlPrediction.deleteMany({
+            kind: { $in: UNBEATEN_KINDS }, modelVersion: { $ne: unbeaten.modelVersion },
+        });
+        if (staleUnbeaten.deletedCount) console.log(`🧹 Removed ${staleUnbeaten.deletedCount} stale Unbeaten docs`);
+    }
 }
 
 main()
