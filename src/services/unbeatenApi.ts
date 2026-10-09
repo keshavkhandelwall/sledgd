@@ -25,6 +25,20 @@ export interface SeasonData {
   players: SeasonPlayer[];
 }
 
+/** One draft spin: a random season + franchise and its squad */
+export interface Spin {
+  season: number;
+  team: string;
+  teamName: string;
+  players: SeasonPlayer[];
+}
+
+/** A drafted player, with the season their stats come from */
+export interface DraftPick extends SeasonPlayer {
+  season: number;
+  teamName: string;
+}
+
 export interface Fixture {
   match: number;
   opponent: string;
@@ -63,6 +77,7 @@ export interface SimResult {
 export const XI_SIZE = 11;
 export const MIN_BOWLERS = 5;
 export const SIMULATIONS = 10000;
+export const RESPINS = 3;
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API}${path}`, init);
@@ -76,11 +91,22 @@ export async function fetchSeason(season: number | "random" = "random"): Promise
   return (await request<{ season: SeasonData }>(`/api/unbeaten/season/${season}`)).season;
 }
 
-export async function simulateSeason(season: number, players: string[], sims = SIMULATIONS): Promise<SimResult> {
+/** A random season + franchise to pick the next player from */
+export async function fetchSpin(excludeNames: string[] = []): Promise<Spin> {
+  const q = excludeNames.length ? `?exclude=${encodeURIComponent(excludeNames.join(","))}` : "";
+  return (await request<{ spin: Spin }>(`/api/unbeaten/spin${q}`)).spin;
+}
+
+/** leagueSeason: the season whose franchises the XI plays against */
+export async function simulateSeason(leagueSeason: number, picks: DraftPick[], sims = SIMULATIONS): Promise<SimResult> {
   return (await request<{ result: SimResult }>("/api/unbeaten/simulate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ season, players, sims }),
+    body: JSON.stringify({
+      season: leagueSeason,
+      players: picks.map(p => ({ name: p.name, season: p.season })),
+      sims,
+    }),
   })).result;
 }
 
