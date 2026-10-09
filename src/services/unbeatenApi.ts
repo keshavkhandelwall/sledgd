@@ -6,6 +6,7 @@
 const API = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
 
 export type PoolRole = "Bat" | "Bowl" | "All";
+export type BattingGroup = "opener" | "top" | "middle" | "lower";
 
 export interface SeasonPlayer {
   name: string;
@@ -17,14 +18,30 @@ export interface SeasonPlayer {
   wickets: number;
   bowlingAvg: number;
   economy: number;
+  battingPosition: number | null;   // most common position that season
+  position: BattingGroup | null;
+  isKeeper: boolean;
+  isOverseas: boolean;
 }
 
-/** A franchise season to draft from, e.g. KKR 2014 */
-export interface Squad {
+export interface SeasonData {
+  season: number;
+  teams: { team: string; teamName: string }[];
+  players: SeasonPlayer[];
+}
+
+/** One draft spin: a random franchise season (e.g. KKR 2014) and its squad */
+export interface Spin {
   season: number;
   team: string;
   teamName: string;
   players: SeasonPlayer[];
+}
+
+/** A drafted player, with the season their stats come from */
+export interface DraftPick extends SeasonPlayer {
+  season: number;
+  teamName: string;
 }
 
 export interface Fixture {
@@ -41,8 +58,6 @@ export interface Fixture {
 
 export interface SimResult {
   season: number;
-  team: string;
-  teamName: string;
   totalSims: number;
   unbeatenPct: number;          // Monte Carlo
   exactUnbeatenPct: number;     // product of fixture probabilities
@@ -64,9 +79,11 @@ export interface SimResult {
   model: { name: string; trainingSeasons: string; version: string };
 }
 
-export const XI_SIZE = 11;
-export const MIN_BOWLERS = 5;
+export const SQUAD_SIZE = 12;           // playing XI + impact player
+export const SKIPS = 1;
 export const SIMULATIONS = 10000;
+// Same rules as the backend (services/unbeaten.js)
+export const RULES = { minBowlers: 4, minKeepers: 1, minOpeners: 2, minMiddle: 2, maxOverseas: 4 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API}${path}`, init);
@@ -75,25 +92,70 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-/** A random franchise season to draft from */
-export async function fetchRandomTeam(): Promise<Squad> {
-  return (await request<{ squad: Squad }>("/api/unbeaten/team/random")).squad;
+/** season: a year, or "random" */
+export async function fetchSeason(season: number | "random" = "random"): Promise<SeasonData> {
+  return (await request<{ season: SeasonData }>(`/api/unbeaten/season/${season}`)).season;
 }
 
-/** Simulate the XI picked from `squad` against that season's other franchises */
-export async function simulateSeason(squad: Squad, players: string[], sims = SIMULATIONS): Promise<SimResult> {
+/** A random franchise season to pick the next player from */
+export async function fetchSpin(excludeNames: string[] = []): Promise<Spin> {
+  const q = excludeNames.length ? `?exclude=${encodeURIComponent(excludeNames.join(","))}` : "";
+  return (await request<{ spin: Spin }>(`/api/unbeaten/spin${q}`)).spin;
+}
+
+/** leagueSeason: the season whose franchises the 12 plays against */
+export async function simulateSeason(leagueSeason: number, picks: DraftPick[], sims = SIMULATIONS): Promise<SimResult> {
   return (await request<{ result: SimResult }>("/api/unbeaten/simulate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ season: squad.season, team: squad.team, players, sims }),
+    body: JSON.stringify({
+      season: leagueSeason,
+      players: picks.map(p => ({ name: p.name, season: p.season })),
+      sims,
+    }),
   })).result;
 }
 
-export const isBowlingOption = (p: SeasonPlayer) => p.wickets > 0;
+// ── Squad rules ──
+export const isBowler = (p: SeasonPlayer) => p.role === "Bowl" || (p.role === "All" && p.wickets > 0);
+// Openers and middle order count only batters and all-rounders, not tail-enders
+export const isBatter = (p: SeasonPlayer) => p.role !== "Bowl";
+
+export function ruleCounts(squad: SeasonPlayer[]) {
+  return {
+    bowlers: squad.filter(isBowler).length,
+    keepers: squad.filter(p => p.isKeeper).length,
+    openers: squad.filter(p => isBatter(p) && p.position === "opener").length,
+    middle: squad.filter(p => isBatter(p) && p.position === "middle").length,
+    overseas: squad.filter(p => p.isOverseas).length,
+  };
+}
+
+/** Slots still owed to unmet minimums */
+export function slotsNeeded(squad: SeasonPlayer[]) {
+  const c = ruleCounts(squad);
+  return Math.max(0, RULES.minBowlers - c.bowlers) + Math.max(0, RULES.minKeepers - c.keepers)
+    + Math.max(0, RULES.minOpeners - c.openers) + Math.max(0, RULES.minMiddle - c.middle);
+}
+
+/**
+ * Can `player` join `squad`? Overseas cap, and after the pick the unmet
+ * minimums must still fit in the slots that are left.
+ */
+export function canPick(squad: SeasonPlayer[], player: SeasonPlayer) {
+  if (squad.length >= SQUAD_SIZE) return false;
+  if (player.isOverseas && ruleCounts(squad).overseas >= RULES.maxOverseas) return false;
+  const after = [...squad, player];
+  return slotsNeeded(after) <= SQUAD_SIZE - after.length;
+}
 
 // Display codes for franchises that no longer exist (the data keeps their pipeline codes)
 const RETIRED_SHORT: Record<string, string> = { DC_OLD: "DEC", PW: "PWI", KTK: "KTK", RPS: "RPS", GL: "GL" };
 export const shortTeam = (team: string) => RETIRED_SHORT[team] ?? team;
+
+export const POSITION_LABELS: Record<BattingGroup, string> = {
+  opener: "Opener", top: "No. 3", middle: "Middle", lower: "Lower",
+};
 
 export const ROLE_LABELS: Record<string, string> = {
   Bat: "Batter",

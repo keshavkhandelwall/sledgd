@@ -37,7 +37,10 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
-from config import FIRST_SEASON, LAST_KNOWN_SEASON, PROCESSED_MATCHES_CSV, RESULTS_DIR, SQLITE_DB_PATH
+from config import (
+    COMBINED_BALL_BY_BALL_CSV, DATA_DIR, FIRST_SEASON, IPL_2026_DIR, LAST_KNOWN_SEASON,
+    PROCESSED_MATCHES_CSV, RESULTS_DIR, SQLITE_DB_PATH,
+)
 from src.models.base_model import FEATURE_COLS
 from src.features.engineer import is_home_ground
 from src.features.team_strength import get_team_strength_features
@@ -49,6 +52,8 @@ GRID_STEPS = 21                                   # 0.00, 0.05, ..., 1.00
 GRID = np.linspace(0.0, 1.0, GRID_STEPS)
 NEUTRAL_VENUE = ""                                # falls back to IPL-wide venue averages
 OUTPUT_JSON = os.path.join(RESULTS_DIR, "unbeaten_grids.json")
+OVERSEAS_TXT = os.path.join(DATA_DIR, "overseas_players.txt")
+SQUADS_2026_CSV = os.path.join(IPL_2026_DIR, "squads.csv")
 
 NEUTRAL_HISTORY = {
     "t1_alltime_wr": 0.5, "t2_alltime_wr": 0.5, "wr_diff": 0.0,
@@ -120,13 +125,63 @@ def _monotone(p: np.ndarray) -> np.ndarray:
     return (upper + lower) / 2
 
 
-def _season_pool(conn, season: int) -> list:
+def _position_group(pos):
+    if pos is None:
+        return None
+    return "opener" if pos <= 2 else "top" if pos == 3 else "middle" if pos <= 7 else "lower"
+
+
+def _player_tags() -> dict:
+    """Draft-rule tags from the ball-by-ball data and the 2026 squad list.
+
+    Returns {"position": {(season, name): modal batting position},
+             "keepers": set of names, "overseas": set of names}
+      - batting position = order of first appearance (striker or non-striker)
+        in each innings, then the player's most common position that season
+      - keepers = anyone who has effected a stumping, plus 2026 squad keepers
+      - overseas = data/overseas_players.txt (2008-2025, curated) plus 2026
+        squads.csv nationality
+    """
+    df = pd.read_csv(COMBINED_BALL_BY_BALL_CSV, low_memory=False,
+                     usecols=["match_id", "innings", "year", "batter", "non_striker",
+                              "wicket_kind", "fielders"])
+    order = []
+    for (_, _, year), inns in df.groupby(["match_id", "innings", "year"], sort=False):
+        seen = []
+        for b, ns in zip(inns["batter"], inns["non_striker"]):
+            for name in (b, ns):
+                if isinstance(name, str) and name not in seen:
+                    seen.append(name)
+        order.extend((int(year), name, pos + 1) for pos, name in enumerate(seen))
+    pos_df = pd.DataFrame(order, columns=["season", "name", "pos"])
+    modal = pos_df.groupby(["season", "name"])["pos"].agg(lambda s: int(s.mode().min()))
+    position = {k: int(v) for k, v in modal.items()}
+
+    keepers = set(df.loc[df["wicket_kind"] == "stumped", "fielders"].dropna().astype(str).str.strip())
+    with open(OVERSEAS_TXT, encoding="utf-8") as f:
+        overseas = {ln.strip() for ln in f if ln.strip() and not ln.startswith("#")}
+    if os.path.exists(SQUADS_2026_CSV):
+        squads = pd.read_csv(SQUADS_2026_CSV)
+        squads["player"] = squads["player"].str.strip()
+        overseas |= set(squads.loc[squads["nationality"] == "Overseas", "player"])
+        keepers |= set(squads.loc[squads["role"].str.contains("Keeper", case=False, na=False), "player"])
+    return {"position": position, "keepers": keepers, "overseas": overseas}
+
+
+def _season_pool(conn, season: int, tags: dict) -> list:
     df = pd.read_sql_query(
         "SELECT player_name, team, role, batting_avg, batting_sr, runs_scored, "
         "       wickets, bowling_avg, economy FROM player_stats WHERE season = ? "
         "ORDER BY runs_scored DESC", conn, params=(season,))
+    def pos(name):
+        return tags["position"].get((season, name))
+
     return [{
         "name": r.player_name, "team": r.team, "role": r.role,
+        "battingPosition": pos(r.player_name),
+        "position": _position_group(pos(r.player_name)),
+        "isKeeper": r.player_name in tags["keepers"],
+        "isOverseas": r.player_name in tags["overseas"],
         "battingAvg": round(float(r.batting_avg), 2), "strikeRate": round(float(r.batting_sr), 2),
         "runs": int(r.runs_scored), "wickets": int(r.wickets),
         "bowlingAvg": round(float(r.bowling_avg), 2), "economy": round(float(r.economy), 2),
@@ -141,6 +196,7 @@ def build_unbeaten_grids(model, model_name: str) -> dict:
     team_names = {t: name for t, name, _ in team_rows}
     team_home = {t: venue for t, _, venue in team_rows}
 
+    tags = _player_tags()
     seasons = []
     for season in range(FIRST_SEASON, LAST_KNOWN_SEASON + 1):
         teams = [t for (t,) in conn.execute(
@@ -163,7 +219,7 @@ def build_unbeaten_grids(model, model_name: str) -> dict:
                 "gridHome": np.round(at_xi_home, 4).tolist(),
                 "gridAway": np.round(at_opp_home, 4).tolist(),
             })
-        seasons.append({"season": season, "opponents": opponents, "players": _season_pool(conn, season)})
+        seasons.append({"season": season, "opponents": opponents, "players": _season_pool(conn, season, tags)})
         print(f"  {season}: {len(opponents)} opponents, {len(seasons[-1]['players'])} players")
     conn.close()
 

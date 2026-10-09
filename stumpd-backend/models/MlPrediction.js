@@ -60,6 +60,10 @@ const PoolPlayerSchema = new mongoose.Schema({
     name: String,
     team: String,             // franchise code that season (incl. retired: DC_OLD, GL, ...)
     role: String,             // Bat | Bowl | All
+    battingPosition: Number,  // most common batting position that season (1 = opener)
+    position: String,         // opener | top | middle | lower (null if they didn't bat)
+    isKeeper: Boolean,
+    isOverseas: Boolean,
     battingAvg: Number,
     strikeRate: Number,
     runs: Number,

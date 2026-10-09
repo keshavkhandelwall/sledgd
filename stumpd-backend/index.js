@@ -7,7 +7,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import fetch from "node-fetch";
 import { getMlPrediction } from "./services/mlPredictor.js";
-import { listSeasons, getSeason, randomTeam, simulate, UnbeatenError } from "./services/unbeaten.js";
+import { listSeasons, getSeason, spin, simulate, RULES, UnbeatenError } from "./services/unbeaten.js";
 
 const app = express();
 const __filename = fileURLToPath(import.meta.url);
@@ -1311,13 +1311,15 @@ app.get("/api/ipl/leaderboard", async (req, res) => {
 });
 
 // ── 14-0 UNBEATEN ────────────────────────────────────────────
-// Draft an XI from a random franchise season (e.g. KKR 2014), then simulate
-// 14-match seasons with the trained model's win probabilities (services/unbeaten.js)
-app.get("/api/unbeaten/team/random", async (req, res) => {
+// Build a playing 12 one random franchise season at a time (e.g. KKR 2014),
+// then simulate 14-match seasons with the trained model's win probabilities
+// (services/unbeaten.js)
+app.get("/api/unbeaten/spin", async (req, res) => {
     try {
-        const squad = await randomTeam();
-        if (!squad) return res.status(404).json({ success: false, error: "No squads loaded. Run: node load_ml_predictions.js" });
-        res.json({ success: true, squad });
+        const exclude = String(req.query.exclude || "").split(",").map(s => s.trim()).filter(Boolean);
+        const result = await spin(exclude);
+        if (!result) return res.status(404).json({ success: false, error: "No squads loaded. Run: node load_ml_predictions.js" });
+        res.json({ success: true, spin: result, rules: RULES });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
     }
@@ -1343,8 +1345,8 @@ app.get("/api/unbeaten/season/:season", async (req, res) => {
 
 app.post("/api/unbeaten/simulate", async (req, res) => {
     try {
-        const { season, team, players, sims } = req.body || {};
-        res.json({ success: true, result: await simulate({ season, team, players, sims }) });
+        const { season, players, sims } = req.body || {};
+        res.json({ success: true, result: await simulate({ season, players, sims }) });
     } catch (err) {
         res.status(err instanceof UnbeatenError ? 400 : 500).json({ success: false, error: err.message });
     }
