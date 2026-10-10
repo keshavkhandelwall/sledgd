@@ -12,7 +12,7 @@
  * Win probabilities come live from the trained squad model (a logistic
  * regression on squad strength, venue and toss, trained on the same matches as
  * the main ensemble; see ml-pipeline/src/models/squad_model.py): this module
- * keeps ml-pipeline/unbeaten_worker.py running and sends it each drafted 12.
+ * sends each drafted 12 to the live ML worker (ml-pipeline/ml_worker.py).
  * The worker turns the 12 into the model's squad-strength features (batting
  * average and strike rate weighted by batting order, with an out-of-position
  * penalty; bowling economy and strike rate) and returns P(win) against each
@@ -20,10 +20,8 @@
  */
 import fs from "fs";
 import path from "path";
-import readline from "readline";
-import { spawn } from "child_process";
-import { fileURLToPath } from "url";
 import MlPrediction from "../models/MlPrediction.js";
+import { mlRequest, PIPELINE_DIR } from "./mlWorker.js";
 
 const MATCHES = 14;
 const SQUAD_SIZE = 12;             // playing XI + impact player (slot 12)
@@ -32,8 +30,6 @@ export const RULES = { minBowlers: 4, minKeepers: 1, minOpeners: 2, minMiddle: 2
 const DEFAULT_SIMS = 10000;
 const MAX_SIMS = 50000;
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PIPELINE_DIR = path.resolve(__dirname, "..", "..", "ml-pipeline");
 const POOLS_JSON = path.join(PIPELINE_DIR, "outputs", "results", "unbeaten_pools.json");
 
 // ── Draft pools (cached: the docs only change when the loader is re-run) ──
@@ -132,66 +128,8 @@ export function checkRules(squad) {
     return { counts, broken };
 }
 
-// ── Live model scoring (ml-pipeline/unbeaten_worker.py) ──
-function pythonBin() {
-    if (process.env.PYTHON_BIN) return process.env.PYTHON_BIN;
-    const venv = process.platform === "win32"
-        ? path.join(PIPELINE_DIR, ".venv", "Scripts", "python.exe")
-        : path.join(PIPELINE_DIR, ".venv", "bin", "python");
-    return fs.existsSync(venv) ? venv : "python";
-}
-
-let worker = null;   // { proc, ready: Promise, pending: Map<id, {resolve, reject}> }
-let nextId = 1;
-
-function startWorker() {
-    const proc = spawn(pythonBin(), ["unbeaten_worker.py"], { cwd: PIPELINE_DIR, stdio: ["pipe", "pipe", "pipe"] });
-    const pending = new Map();
-    let markReady, failReady;
-    const ready = new Promise((res, rej) => { markReady = res; failReady = rej; });
-    ready.catch(() => {});
-    proc.stderr.on("data", () => {});   // model loading progress; ignored
-    readline.createInterface({ input: proc.stdout }).on("line", line => {
-        let msg;
-        try { msg = JSON.parse(line); } catch { return; }
-        if (msg.ready) return markReady();
-        const req = pending.get(msg.id);
-        if (!req) return;
-        pending.delete(msg.id);
-        if (msg.error) req.reject(new Error(msg.error));
-        else req.resolve(msg);
-    });
-    const fail = err => {
-        failReady(err);
-        for (const req of pending.values()) req.reject(err);
-        pending.clear();
-        if (worker?.proc === proc) worker = null;
-    };
-    proc.on("error", err => fail(new Error(`Couldn't start the model worker (${err.message})`)));
-    proc.on("exit", code => fail(new Error(`Model worker exited (code ${code})`)));
-    return { proc, ready, pending };
-}
-
-async function scoreSquad(picks) {
-    if (!worker) worker = startWorker();
-    const w = worker;
-    await w.ready;
-    const id = nextId++;
-    return new Promise((resolve, reject) => {
-        const timer = setTimeout(() => { w.pending.delete(id); reject(new Error("Model worker timed out")); }, 30000);
-        w.pending.set(id, {
-            resolve: v => { clearTimeout(timer); resolve(v); },
-            reject: e => { clearTimeout(timer); reject(e); },
-        });
-        w.proc.stdin.write(JSON.stringify({ id, picks }) + "\n");
-    });
-}
-
-/** Start the model worker in the background so the first simulation is quick. */
-export function warmUp() {
-    if (!worker) worker = startWorker();
-    worker.ready.catch(err => console.warn("Unbeaten model worker:", err.message));
-}
+// ── Live model scoring (ml-pipeline/ml_worker.py, task "unbeaten") ──
+const scoreSquad = picks => mlRequest({ task: "unbeaten", picks });
 
 // ── Season simulation ──
 const strengthOf = o => o.batting_strength + o.batting_sr_strength + o.bowling_strength + o.bowling_sr_strength;

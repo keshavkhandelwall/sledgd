@@ -1,0 +1,274 @@
+{
+  "generated_at": "2026-10-10T06:29:29+00:00",
+  "dataset": {
+    "file": "data/sentiment/cricket_comments_labelled.csv",
+    "sizes": {
+      "dev": 80,
+      "test": 66
+    },
+    "labels": {
+      "dev": {
+        "negative": 30,
+        "neutral": 18,
+        "positive": 32
+      },
+      "test": {
+        "negative": 25,
+        "neutral": 16,
+        "positive": 25
+      }
+    }
+  },
+  "analyzers": {
+    "vader": {
+      "name": "Stock VADER (baseline)",
+      "dev": {
+        "accuracy": 0.4875,
+        "macro_f1": 0.4874,
+        "per_class_f1": {
+          "negative": 0.5532,
+          "neutral": 0.4923,
+          "positive": 0.4167
+        },
+        "confusion_matrix": {
+          "labels": [
+            "negative",
+            "neutral",
+            "positive"
+          ],
+          "rows_true_cols_pred": [
+            [
+              13,
+              13,
+              4
+            ],
+            [
+              0,
+              16,
+              2
+            ],
+            [
+              4,
+              18,
+              10
+            ]
+          ]
+        }
+      },
+      "test": {
+        "accuracy": 0.5758,
+        "macro_f1": 0.5764,
+        "per_class_f1": {
+          "negative": 0.5854,
+          "neutral": 0.5217,
+          "positive": 0.6222
+        },
+        "confusion_matrix": {
+          "labels": [
+            "negative",
+            "neutral",
+            "positive"
+          ],
+          "rows_true_cols_pred": [
+            [
+              12,
+              9,
+              4
+            ],
+            [
+              2,
+              12,
+              2
+            ],
+            [
+              2,
+              9,
+              14
+            ]
+          ]
+        }
+      }
+    },
+    "cricket": {
+      "name": "VADER + cricket lexicon",
+      "dev": {
+        "accuracy": 0.875,
+        "macro_f1": 0.8641,
+        "per_class_f1": {
+          "negative": 0.8814,
+          "neutral": 0.8125,
+          "positive": 0.8986
+        },
+        "confusion_matrix": {
+          "labels": [
+            "negative",
+            "neutral",
+            "positive"
+          ],
+          "rows_true_cols_pred": [
+            [
+              26,
+              1,
+              3
+            ],
+            [
+              2,
+              13,
+              3
+            ],
+            [
+              1,
+              0,
+              31
+            ]
+          ]
+        }
+      },
+      "test": {
+        "accuracy": 0.6667,
+        "macro_f1": 0.6558,
+        "per_class_f1": {
+          "negative": 0.6818,
+          "neutral": 0.5405,
+          "positive": 0.7451
+        },
+        "confusion_matrix": {
+          "labels": [
+            "negative",
+            "neutral",
+            "positive"
+          ],
+          "rows_true_cols_pred": [
+            [
+              15,
+              5,
+              5
+            ],
+            [
+              4,
+              10,
+              2
+            ],
+            [
+              0,
+              6,
+              19
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "test_errors_cricket": [
+    {
+      "text": "Umpiring today was a joke",
+      "label": "negative",
+      "predicted": "positive"
+    },
+    {
+      "text": "Lineups are out for tonight",
+      "label": "neutral",
+      "predicted": "negative"
+    },
+    {
+      "text": "Rain delay of 30 minutes",
+      "label": "neutral",
+      "predicted": "negative"
+    },
+    {
+      "text": "Our bowlers went for plenty again",
+      "label": "negative",
+      "predicted": "neutral"
+    },
+    {
+      "text": "Russell muscle at its finest",
+      "label": "positive",
+      "predicted": "neutral"
+    },
+    {
+      "text": "The captain made some baffling calls",
+      "label": "negative",
+      "predicted": "neutral"
+    },
+    {
+      "text": "Hardik finished it in style 💪",
+      "label": "positive",
+      "predicted": "neutral"
+    },
+    {
+      "text": "Nobody could read the googly",
+      "label": "positive",
+      "predicted": "neutral"
+    },
+    {
+      "text": "Our fans deserve better than this",
+      "label": "negative",
+      "predicted": "positive"
+    },
+    {
+      "text": "Third umpire checking for a no-ball",
+      "label": "neutral",
+      "predicted": "negative"
+    },
+    {
+      "text": "Five-wicket haul for Varun",
+      "label": "positive",
+      "predicted": "neutral"
+    },
+    {
+      "text": "The keeper has dropped another easy one",
+      "label": "negative",
+      "predicted": "positive"
+    },
+    {
+      "text": "They just gave up after the first ten overs",
+      "label": "negative",
+      "predicted": "neutral"
+    },
+    {
+      "text": "Stadium is half empty today",
+      "label": "neutral",
+      "predicted": "negative"
+    },
+    {
+      "text": "Bowling unit looks sharp",
+      "label": "positive",
+      "predicted": "neutral"
+    },
+    {
+      "text": "Season is over for us now",
+      "label": "negative",
+      "predicted": "neutral"
+    },
+    {
+      "text": "Dew could play a role later",
+      "label": "neutral",
+      "predicted": "positive"
+    },
+    {
+      "text": "Can someone teach them to field",
+      "label": "negative",
+      "predicted": "neutral"
+    },
+    {
+      "text": "Siraj steaming in with real pace",
+      "label": "positive",
+      "predicted": "neutral"
+    },
+    {
+      "text": "Weather looks clear for tonight",
+      "label": "neutral",
+      "predicted": "positive"
+    },
+    {
+      "text": "That was the slowest fifty of the season",
+      "label": "negative",
+      "predicted": "positive"
+    },
+    {
+      "text": "Ab de Villiers would have won this",
+      "label": "negative",
+      "predicted": "positive"
+    }
+  ]
+}

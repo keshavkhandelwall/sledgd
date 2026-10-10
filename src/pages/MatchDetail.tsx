@@ -5,6 +5,7 @@ import { getTeamLogo, TeamBadge, ratingColor, CardBubble } from "../components/c
 import { SQUADS, getSquadKey, type Player } from "../data/squads";
 import { TEAM_MAP } from "../data/teams";
 import MatchMomentum from "../components/MatchMomentum";
+import MatchReviews from "../components/MatchReviews";
 
 
 // ── Fan Meter Component ──────────────────────────────────────
@@ -393,11 +394,10 @@ function MatchShareModal({ match, stars, review, onClose }: { match: any; stars:
 }
 
 // ── Match Rating Component ───────────────────────────────────
-function MatchRating({ matchId, review, setReview, onAddComment }: { 
-  matchId: string; 
+function MatchRating({ matchId, review, setReview }: {
+  matchId: string;
   review: string;
   setReview: (t: string) => void;
-  onAddComment: (txt: string) => void 
 }) {
   const location = useLocation();
   const match = location.state?.match;
@@ -419,9 +419,6 @@ function MatchRating({ matchId, review, setReview, onAddComment }: {
   const handleSubmit = () => {
     localStorage.setItem(`match_rating_${matchId}`, JSON.stringify({ stars: selected, review: review.trim() }));
     setSubmitted(true);
-    if (review.trim()) {
-      onAddComment(review.trim());
-    }
   };
 
   const handleStarClick = (i: number) => {
@@ -796,82 +793,6 @@ function PitchRatingModal({ matchId, t1, t2, t1Full, t2Full, onClose }: {
   );
 }
 
-// ── Match Comments Component ───────────────────────────────
-function MatchComments({ comments, newComment, setNewComment, onPost }: { 
-  comments: any[]; 
-  newComment: string;
-  setNewComment: (t: string) => void;
-  onPost: (txt: string) => void;
-}) {
-  const handlePost = () => {
-    if (!newComment.trim()) return;
-    onPost(newComment.trim());
-    setNewComment("");
-  };
-
-  return (
-    <div style={{ background: "var(--bg-card-grad)", borderRadius: "var(--radius-xl)", padding: "24px", border: "1px solid var(--border)", marginBottom: "20px", boxShadow: "var(--shadow-card)" }}>
-      <p style={{ fontSize: "10px", fontWeight: 800, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--text-muted)", margin: "0 0 20px" }}>
-        Fan Discussion
-      </p>
-
-      {/* Input */}
-      <div style={{ position: "relative", marginBottom: "32px" }}>
-        <textarea
-          value={newComment}
-          onChange={(e) => setNewComment(e.target.value)}
-          placeholder="Share your thoughts on the match..."
-          style={{
-            width: "100%", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)",
-            borderRadius: "16px", padding: "16px", color: "var(--text-primary)", fontSize: "14px",
-            fontFamily: "var(--font-main)", minHeight: "80px", outline: "none", resize: "none", transition: "all 0.2s"
-          }}
-          onFocus={(e) => e.currentTarget.style.borderColor = "var(--accent)"}
-          onBlur={(e) => e.currentTarget.style.borderColor = "var(--border)"}
-        />
-        <button
-          onClick={handlePost}
-          disabled={!newComment.trim()}
-          style={{
-            position: "absolute", bottom: "12px", right: "12px",
-            background: newComment.trim() ? "var(--accent)" : "rgba(255,255,255,0.05)",
-            color: newComment.trim() ? "var(--text-primary)" : "var(--text-muted)", border: "none",
-            borderRadius: "100px", padding: "8px 16px", fontSize: "11px", fontWeight: 800,
-            textTransform: "uppercase", cursor: newComment.trim() ? "pointer" : "default",
-            transition: "all 0.2s"
-          }}
-        >
-          Post
-        </button>
-      </div>
-
-      {/* List */}
-      <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-        {comments.length === 0 ? (
-          <div style={{ textAlign: "center", padding: "20px 0", color: "rgba(255,255,255,0.15)", fontSize: "13px" }}>
-            No comments yet. Be the first to talk!
-          </div>
-        ) : (
-          comments.map((c: any) => (
-            <div key={c.id} style={{ display: "flex", gap: "12px" }}>
-              <div style={{ width: "32px", height: "32px", borderRadius: "50%", background: "var(--bg-surface)", border: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                <span style={{ fontSize: "10px", fontWeight: 900, color: "var(--text-muted)" }}>{c.user[0].toUpperCase()}</span>
-              </div>
-              <div style={{ flex: 1 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}>
-                  <span style={{ fontSize: "12px", fontWeight: 800, color: "var(--text-primary)" }}>@{c.user}</span>
-                  <span style={{ fontSize: "10px", color: "rgba(255,255,255,0.15)", fontWeight: 700 }}>{c.time}</span>
-                </div>
-                <p style={{ fontSize: "13px", color: "rgba(255,255,255,0.5)", margin: 0, lineHeight: 1.6 }}>{c.text}</p>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
-    </div>
-  );
-}
-
 // ── SLEDGD AI Prediction Component ───────────────────────────
 function SledgdAIPrediction({ matchId, t1, t2 }: { matchId: string, t1: string, t2: string }) {
   const [prediction, setPrediction] = useState<any>(null);
@@ -979,10 +900,7 @@ export default function MatchDetail() {
   const [match, setMatch] = useState<any>(location.state?.match || null);
   const [loading, setLoading] = useState(!location.state?.match);
   const [showRatingModal, setShowRatingModal] = useState(false);
-  const [comments, setComments] = useState<any[]>([]);
   const [activeComment, setActiveComment] = useState("");
-
-  const username = localStorage.getItem("sledgd_username") || "Guest";
 
   useEffect(() => {
     if (location.state?.match) return;
@@ -992,24 +910,6 @@ export default function MatchDetail() {
       .catch(() => setLoading(false));
   }, [id]);
 
-  useEffect(() => {
-    if (id) {
-      const saved = localStorage.getItem(`match_comments_${id}`);
-      if (saved) setComments(JSON.parse(saved));
-    }
-  }, [id]);
-
-  const handleAddComment = (text: string) => {
-    const item = {
-      id: Date.now(),
-      user: username,
-      text: text,
-      time: "Just now"
-    };
-    const updated = [item, ...comments];
-    setComments(updated);
-    localStorage.setItem(`match_comments_${id}`, JSON.stringify(updated));
-  };
 
   if (loading) return (
     <div style={{ minHeight: "100vh", background: "var(--bg-base)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--font-main)" }}>
@@ -1128,20 +1028,16 @@ export default function MatchDetail() {
         <SledgdAIPrediction matchId={id || ""} t1={match.team1_full || match.team1} t2={match.team2_full || match.team2} />
 
         {/* Match Rating */}
-        <MatchRating 
-          matchId={id || ""} 
+        <MatchRating
+          matchId={id || ""}
           review={activeComment}
           setReview={setActiveComment}
-          onAddComment={handleAddComment} 
         />
 
-        {/* Community Discussion */}
-        <MatchComments 
-          comments={comments} 
-          newComment={activeComment}
-          setNewComment={setActiveComment}
-          onPost={handleAddComment} 
-        />
+        {/* Community Discussion: shared reviews with the AI community mood */}
+        <div style={{ background: "var(--bg-card-grad)", borderRadius: "var(--radius-xl)", padding: "0 24px 8px", border: "1px solid var(--border)", marginBottom: "20px", boxShadow: "var(--shadow-card)", overflow: "hidden" }}>
+          <MatchReviews matchId={id || ""} />
+        </div>
 
         {/* Rate Players Button */}
         <button

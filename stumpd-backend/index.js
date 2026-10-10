@@ -7,7 +7,9 @@ import path from "path";
 import { fileURLToPath } from "url";
 import fetch from "node-fetch";
 import { getMlPrediction } from "./services/mlPredictor.js";
-import { listSeasons, getSeason, spin, simulate, warmUp, RULES, UnbeatenError } from "./services/unbeaten.js";
+import { listSeasons, getSeason, spin, simulate, RULES, UnbeatenError } from "./services/unbeaten.js";
+import { warmUp } from "./services/mlWorker.js";
+import { scoreTexts, communityMood } from "./services/sentiment.js";
 
 const app = express();
 const __filename = fileURLToPath(import.meta.url);
@@ -171,6 +173,11 @@ const ReviewSchema = new mongoose.Schema({
     likes: { type: [String], default: [] },
     dislikes: { type: [String], default: [] },
     createdAt: { type: Date, default: Date.now },
+    // Comment sentiment from the cricket-adapted VADER model (services/sentiment.js)
+    sentiment: {
+        type: { label: String, compound: Number, pos: Number, neu: Number, neg: Number, model: String, _id: false },
+        default: undefined,
+    },
 });
 const Review = mongoose.model("Review", ReviewSchema);
 const IplMatch = mongoose.model("IplMatch", new mongoose.Schema({
@@ -702,7 +709,21 @@ app.get("/api/reviews/:matchId", async (req, res) => {
             { $addFields: { likesCount: { $size: "$likes" }, dislikesCount: { $size: "$dislikes" } } },
             { $sort: sort === "recent" ? { createdAt: -1 } : { likesCount: -1, createdAt: -1 } },
         ]);
-        res.json({ success: true, reviews, total: reviews.length });
+
+        // Score comments on read (VADER is fast), so reviews written before sentiment existed,
+        // or while the worker was down, or before a lexicon update, all get current labels
+        const commented = reviews.filter(r => r.comment?.trim());
+        const scores = await scoreTexts(commented.map(r => r.comment));
+        if (scores) {
+            const changed = commented.filter((r, i) => {
+                const was = r.sentiment;
+                r.sentiment = scores[i];
+                return was?.label !== r.sentiment.label || was?.compound !== r.sentiment.compound;
+            });
+            await Promise.all(changed.map(r => Review.updateOne({ _id: r._id }, { $set: { sentiment: r.sentiment } })));
+        }
+
+        res.json({ success: true, reviews, total: reviews.length, mood: communityMood(reviews) });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
     }
@@ -716,17 +737,21 @@ app.post("/api/reviews/:matchId", async (req, res) => {
         if (!username || !rating) return res.status(400).json({ success: false, error: "username and rating required" });
         if (rating < 1 || rating > 10) return res.status(400).json({ success: false, error: "rating must be 1-10" });
 
+        const text = (comment || "").trim();
+        const [sentiment] = text ? (await scoreTexts([text])) || [] : [];
+
         const existing = await Review.findOne({ matchId, username });
         if (existing) {
             existing.rating = rating;
             existing.comment = comment || "";
             existing.team = team || "";
+            existing.sentiment = sentiment;
             existing.createdAt = new Date();
             await existing.save();
             return res.json({ success: true, review: existing, updated: true });
         }
 
-        const review = await new Review({ matchId, username, rating, comment: comment || "", team: team || "" }).save();
+        const review = await new Review({ matchId, username, rating, comment: comment || "", team: team || "", sentiment }).save();
         res.json({ success: true, review, updated: false });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
@@ -882,7 +907,7 @@ app.get("/api/debug-raw", async (req, res) => {
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
     console.log(`🚀 Server on http://localhost:${PORT}`);
-    warmUp();   // load the 14-0 Unbeaten model in the background
+    warmUp();   // start the ML worker (Unbeaten + review sentiment) in the background
 });
 
 // ============================================================

@@ -11,6 +11,7 @@ Usage:
   python main.py --mode all        # Run full pipeline end-to-end
   python main.py --mode visualize  # Generate charts (needs predict to run first)
   python main.py --mode unbeaten   # "14-0 Unbeaten" draft player pools
+  python main.py --mode sentiment  # Evaluate review sentiment (stock vs cricket VADER)
 """
 import argparse
 import logging
@@ -111,11 +112,18 @@ def mode_unbeaten():
     logger.info(f"Unbeaten pools complete in {time.time()-t0:.1f}s")
 
 
+def mode_sentiment():
+    logger.info("=== SENTIMENT: evaluating review sentiment analyzers ===")
+    from src.nlp.evaluate import run_sentiment_evaluation
+    run_sentiment_evaluation()
+
+
 def mode_all():
     mode_setup()
     mode_train()
     rankings = mode_predict()
     mode_unbeaten()
+    mode_sentiment()
     try:
         mode_visualize()
     except Exception as e:
@@ -131,7 +139,7 @@ def parse_args():
     )
     parser.add_argument(
         "--mode",
-        choices=["setup", "train", "predict", "unbeaten", "visualize", "all"],
+        choices=["setup", "train", "predict", "unbeaten", "sentiment", "visualize", "all"],
         default="all",
         help="Pipeline mode to run (default: all)",
     )
@@ -150,6 +158,8 @@ if __name__ == "__main__":
         mode_predict()
     elif args.mode == "unbeaten":
         mode_unbeaten()
+    elif args.mode == "sentiment":
+        mode_sentiment()
     elif args.mode == "visualize":
         mode_visualize()
     elif args.mode == "all":
