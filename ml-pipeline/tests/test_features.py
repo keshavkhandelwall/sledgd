@@ -119,7 +119,9 @@ class TestFeatureColumns(unittest.TestCase):
         self.assertIn("venue_avg_score", FEATURE_COLS)
         self.assertIn("t1_batting_str", FEATURE_COLS)
         self.assertIn("t1_bowling_str", FEATURE_COLS)
-        self.assertEqual(len(FEATURE_COLS), 31)
+        self.assertIn("t1_batting_sr", FEATURE_COLS)
+        self.assertIn("t1_bowling_sr", FEATURE_COLS)
+        self.assertEqual(len(FEATURE_COLS), 37)
 
 
 if __name__ == "__main__":

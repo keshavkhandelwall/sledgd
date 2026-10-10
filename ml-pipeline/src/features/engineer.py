@@ -10,7 +10,8 @@ Features generated per match row (team1 vs team2):
  - Season form
  - Venue win rate for each team
  - Venue pitch features
- - Team batting/bowling strength (from real player stats)
+ - Team batting/bowling strength (from real player stats): batting average and
+   strike rate weighted by batting order, bowling economy and bowling strike rate
 """
 import os
 import sys
@@ -263,6 +264,12 @@ def build_features(matches_csv: str = PROCESSED_MATCHES_CSV) -> pd.DataFrame:
         f["t1_bowling_str"] = t1_str["bowling_strength"]
         f["t2_bowling_str"] = t2_str["bowling_strength"]
         f["bowling_str_diff"] = t1_str["bowling_strength"] - t2_str["bowling_strength"]
+        f["t1_batting_sr"] = t1_str["batting_sr_strength"]
+        f["t2_batting_sr"] = t2_str["batting_sr_strength"]
+        f["batting_sr_diff"] = t1_str["batting_sr_strength"] - t2_str["batting_sr_strength"]
+        f["t1_bowling_sr"] = t1_str["bowling_sr_strength"]
+        f["t2_bowling_sr"] = t2_str["bowling_sr_strength"]
+        f["bowling_sr_diff"] = t1_str["bowling_sr_strength"] - t2_str["bowling_sr_strength"]
 
         # Target
         f["team1_won"] = int(row["team1_won"])

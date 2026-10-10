@@ -2,8 +2,8 @@
  * ML Predictions Loader
  * ─────────────────────
  * Loads the offline Python pipeline outputs (../ml-pipeline/outputs/results/*.json,
- * trained on IPL 2008-2026, predicting IPL 2027, plus the "14-0 Unbeaten" grids
- * from unbeaten_grids.json) into the `ml_predictions`
+ * trained on IPL 2008-2026, predicting IPL 2027, plus the "14-0 Unbeaten" draft
+ * pools from unbeaten_pools.json) into the `ml_predictions`
  * MongoDB collection. See models/MlPrediction.js for the document shapes.
  *
  * Run after the pipeline (python main.py --mode all):
@@ -121,29 +121,14 @@ function buildDocs() {
     return docs.map(d => ({ team1: "", team2: "", ...d }));
 }
 
-// "14-0 Unbeaten": per-season XI win-probability grids + draftable player pools
+// "14-0 Unbeaten": draftable player pools per season (win probabilities are scored live)
 function buildUnbeatenDocs() {
-    const data = readJson("unbeaten_grids.json", { optional: true });
+    const data = readJson("unbeaten_pools.json", { optional: true });
     if (!data) return [];
-    const provenance = {
-        modelVersion: data.generated_at,
-        model: data.model,
-        trainingSeasons: "2008-2026",
-    };
-    const docs = [];
-    for (const s of data.seasons) {
-        docs.push({ ...provenance, kind: "season_pool", season: s.season, players: s.players });
-        for (const o of s.opponents) {
-            docs.push({
-                ...provenance, kind: "unbeaten_grid", season: s.season,
-                team1: "XI", team2: o.team, team2Name: o.teamName,
-                venue: o.homeVenue,
-                battingStr: o.battingStr, bowlingStr: o.bowlingStr,
-                gridHome: o.gridHome, gridAway: o.gridAway,
-            });
-        }
-    }
-    return docs;
+    return data.seasons.map(s => ({
+        modelVersion: data.generated_at, trainingSeasons: "2008-2026",
+        kind: "season_pool", season: s.season, teams: s.teams, players: s.players,
+    }));
 }
 
 async function main() {

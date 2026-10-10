@@ -7,7 +7,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import fetch from "node-fetch";
 import { getMlPrediction } from "./services/mlPredictor.js";
-import { listSeasons, getSeason, spin, simulate, RULES, UnbeatenError } from "./services/unbeaten.js";
+import { listSeasons, getSeason, spin, simulate, warmUp, RULES, UnbeatenError } from "./services/unbeaten.js";
 
 const app = express();
 const __filename = fileURLToPath(import.meta.url);
@@ -880,7 +880,10 @@ app.get("/api/debug-raw", async (req, res) => {
 // START
 // ============================================================
 const PORT = process.env.PORT || 4000;
-app.listen(PORT, () => console.log(`🚀 Server on http://localhost:${PORT}`));
+app.listen(PORT, () => {
+    console.log(`🚀 Server on http://localhost:${PORT}`);
+    warmUp();   // load the 14-0 Unbeaten model in the background
+});
 
 // ============================================================
 // ROUTES — FEED
@@ -1345,8 +1348,8 @@ app.get("/api/unbeaten/season/:season", async (req, res) => {
 
 app.post("/api/unbeaten/simulate", async (req, res) => {
     try {
-        const { season, players, sims } = req.body || {};
-        res.json({ success: true, result: await simulate({ season, players, sims }) });
+        const { players, sims } = req.body || {};
+        res.json({ success: true, result: await simulate({ players, sims }) });
     } catch (err) {
         res.status(err instanceof UnbeatenError ? 400 : 500).json({ success: false, error: err.message });
     }

@@ -1,162 +1,192 @@
 {
   "season": 2027,
-  "generated_at": "2026-10-06T06:20:50+00:00",
+  "generated_at": "2026-10-10T06:02:08+00:00",
   "explainer": "lightgbm_tree_shap",
   "features": [
     {
       "feature": "venue_wr_diff",
       "label": "Venue win-rate gap",
-      "mean_abs_shap": 0.43077
+      "mean_abs_shap": 0.41835
     },
     {
       "feature": "t1_venue_wr",
       "label": "Win rate at venue",
-      "mean_abs_shap": 0.33592
+      "mean_abs_shap": 0.31518
     },
     {
       "feature": "t2_venue_wr",
       "label": "Opponent win rate at venue",
-      "mean_abs_shap": 0.32092
-    },
-    {
-      "feature": "h2h_t1_wr",
-      "label": "Head-to-head record",
-      "mean_abs_shap": 0.22004
+      "mean_abs_shap": 0.294
     },
     {
       "feature": "bowling_str_diff",
       "label": "Bowling strength gap",
-      "mean_abs_shap": 0.17125
-    },
-    {
-      "feature": "t2_season_form",
-      "label": "Opponent current-season form",
-      "mean_abs_shap": 0.16814
+      "mean_abs_shap": 0.23406
     },
     {
       "feature": "batting_str_diff",
       "label": "Batting strength gap",
-      "mean_abs_shap": 0.1611
+      "mean_abs_shap": 0.21052
     },
     {
-      "feature": "t1_season_form",
-      "label": "Current-season form",
-      "mean_abs_shap": 0.14336
+      "feature": "h2h_t1_wr",
+      "label": "Head-to-head record",
+      "mean_abs_shap": 0.18973
     },
     {
-      "feature": "toss_won_by_team1",
-      "label": "Won the toss",
-      "mean_abs_shap": 0.13797
+      "feature": "t2_season_form",
+      "label": "Opponent current-season form",
+      "mean_abs_shap": 0.18065
+    },
+    {
+      "feature": "bowling_sr_diff",
+      "label": "Bowling strike-rate gap",
+      "mean_abs_shap": 0.14114
     },
     {
       "feature": "t1_batting_str",
       "label": "Batting strength",
-      "mean_abs_shap": 0.12471
+      "mean_abs_shap": 0.11645
+    },
+    {
+      "feature": "t1_season_form",
+      "label": "Current-season form",
+      "mean_abs_shap": 0.11401
     },
     {
       "feature": "last3yr_wr_diff",
       "label": "Last 3 seasons win-rate gap",
-      "mean_abs_shap": 0.11831
-    },
-    {
-      "feature": "t2_batting_str",
-      "label": "Opponent batting strength",
-      "mean_abs_shap": 0.11385
-    },
-    {
-      "feature": "t1_alltime_wr",
-      "label": "All-time win rate",
-      "mean_abs_shap": 0.10053
+      "mean_abs_shap": 0.11014
     },
     {
       "feature": "t2_alltime_wr",
       "label": "Opponent all-time win rate",
-      "mean_abs_shap": 0.09843
+      "mean_abs_shap": 0.10734
     },
     {
       "feature": "t2_bowling_str",
       "label": "Opponent bowling strength",
-      "mean_abs_shap": 0.07956
+      "mean_abs_shap": 0.10445
     },
     {
-      "feature": "t1_bowling_str",
-      "label": "Bowling strength",
-      "mean_abs_shap": 0.07841
+      "feature": "batting_sr_diff",
+      "label": "Batting strike-rate gap",
+      "mean_abs_shap": 0.09914
+    },
+    {
+      "feature": "toss_won_by_team1",
+      "label": "Won the toss",
+      "mean_abs_shap": 0.09804
+    },
+    {
+      "feature": "t1_alltime_wr",
+      "label": "All-time win rate",
+      "mean_abs_shap": 0.0951
+    },
+    {
+      "feature": "t2_batting_str",
+      "label": "Opponent batting strength",
+      "mean_abs_shap": 0.08538
     },
     {
       "feature": "t1_last3yr_wr",
       "label": "Last 3 seasons win rate",
-      "mean_abs_shap": 0.07117
-    },
-    {
-      "feature": "venue_avg_score",
-      "label": "Venue scoring level",
-      "mean_abs_shap": 0.06819
-    },
-    {
-      "feature": "venue_toss_impact",
-      "label": "Venue toss impact",
-      "mean_abs_shap": 0.06753
+      "mean_abs_shap": 0.0844
     },
     {
       "feature": "t1_recent_form",
       "label": "Recent form",
-      "mean_abs_shap": 0.06723
+      "mean_abs_shap": 0.07123
     },
     {
-      "feature": "toss_decision_bat",
-      "label": "Chose to bat",
-      "mean_abs_shap": 0.06471
+      "feature": "t2_bowling_sr",
+      "label": "Opponent bowling strike rate",
+      "mean_abs_shap": 0.0698
     },
     {
-      "feature": "t2_last3yr_wr",
-      "label": "Opponent last 3 seasons win rate",
-      "mean_abs_shap": 0.06384
+      "feature": "t1_bowling_sr",
+      "label": "Bowling strike rate",
+      "mean_abs_shap": 0.06867
     },
     {
       "feature": "wr_diff",
       "label": "All-time win-rate gap",
-      "mean_abs_shap": 0.0537
+      "mean_abs_shap": 0.06647
+    },
+    {
+      "feature": "t2_last3yr_wr",
+      "label": "Opponent last 3 seasons win rate",
+      "mean_abs_shap": 0.06408
+    },
+    {
+      "feature": "t1_batting_sr",
+      "label": "Batting strike rate",
+      "mean_abs_shap": 0.06345
+    },
+    {
+      "feature": "venue_avg_score",
+      "label": "Venue scoring level",
+      "mean_abs_shap": 0.06057
+    },
+    {
+      "feature": "venue_toss_impact",
+      "label": "Venue toss impact",
+      "mean_abs_shap": 0.05299
+    },
+    {
+      "feature": "t1_bowling_str",
+      "label": "Bowling strength",
+      "mean_abs_shap": 0.04965
+    },
+    {
+      "feature": "t2_batting_sr",
+      "label": "Opponent batting strike rate",
+      "mean_abs_shap": 0.04554
     },
     {
       "feature": "t1_is_home",
       "label": "Home advantage",
-      "mean_abs_shap": 0.04376
+      "mean_abs_shap": 0.04011
     },
     {
       "feature": "form_diff",
       "label": "Recent form gap",
-      "mean_abs_shap": 0.03293
+      "mean_abs_shap": 0.03679
     },
     {
       "feature": "t2_is_home",
       "label": "Opponent home advantage",
-      "mean_abs_shap": 0.03097
+      "mean_abs_shap": 0.03263
     },
     {
       "feature": "venue_size",
       "label": "Ground size",
-      "mean_abs_shap": 0.02452
+      "mean_abs_shap": 0.03091
     },
     {
-      "feature": "recent_title_diff",
-      "label": "Recent titles gap",
-      "mean_abs_shap": 0.01711
+      "feature": "toss_decision_bat",
+      "label": "Chose to bat",
+      "mean_abs_shap": 0.02902
     },
     {
       "feature": "t2_recent_form",
       "label": "Opponent recent form",
-      "mean_abs_shap": 0.01628
+      "mean_abs_shap": 0.01609
     },
     {
-      "feature": "t2_recent_titles",
-      "label": "Opponent recent titles",
-      "mean_abs_shap": 0.01038
+      "feature": "recent_title_diff",
+      "label": "Recent titles gap",
+      "mean_abs_shap": 0.01358
     },
     {
       "feature": "t1_recent_titles",
       "label": "Recent titles",
-      "mean_abs_shap": 0.00571
+      "mean_abs_shap": 0.00828
+    },
+    {
+      "feature": "t2_recent_titles",
+      "label": "Opponent recent titles",
+      "mean_abs_shap": 0.00663
     }
   ]
 }

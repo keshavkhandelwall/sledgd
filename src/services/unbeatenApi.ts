@@ -24,12 +24,6 @@ export interface SeasonPlayer {
   isOverseas: boolean;
 }
 
-export interface SeasonData {
-  season: number;
-  teams: { team: string; teamName: string }[];
-  players: SeasonPlayer[];
-}
-
 /** One draft spin: a random franchise season (e.g. KKR 2014) and its squad */
 export interface Spin {
   season: number;
@@ -52,8 +46,6 @@ export interface Fixture {
   home: boolean;
   winProb: number;       // %
   sampleWon: boolean;
-  opponentBattingStr: number;
-  opponentBowlingStr: number;
 }
 
 export interface SimResult {
@@ -68,14 +60,20 @@ export interface SimResult {
   sampleSeason: { wins: number; losses: number };
   fixtures: Fixture[];
   xi: {
-    battingStr: number;
-    bowlingStr: number;
-    topBatters: string[];
-    topBowlers: string[];
-    topBattingAvg: number;
-    topBowlingEconomy: number;
+    battingAvgStr: number;      // 0-1 model features
+    battingSrStr: number;
+    economyStr: number;
+    bowlingSrStr: number;
+    battingAvg: number;         // order-weighted, after out-of-position penalties
+    battingSr: number;
+    economy: number;
+    bowlingSr: number;          // balls per wicket
+    lineup: string[];           // batters 1-7 that count
+    bowlers: string[];          // the 5 leading wicket-takers
+    outOfPosition: { name: string; slot: number; usual: number }[];
   };
-  sensitivity: { batting: number; bowling: number };
+  // Expected-wins gain from a 5-point lift in each feature
+  sensitivity: { battingAvg: number; battingSr: number; economy: number; bowlingSr: number };
   model: { name: string; trainingSeasons: string; version: string };
 }
 
@@ -93,25 +91,19 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-/** season: a year, or "random" */
-export async function fetchSeason(season: number | "random" = "random"): Promise<SeasonData> {
-  return (await request<{ season: SeasonData }>(`/api/unbeaten/season/${season}`)).season;
-}
-
 /** A random franchise season to pick the next player from */
 export async function fetchSpin(excludeNames: string[] = []): Promise<Spin> {
   const q = excludeNames.length ? `?exclude=${encodeURIComponent(excludeNames.join(","))}` : "";
   return (await request<{ spin: Spin }>(`/api/unbeaten/spin${q}`)).spin;
 }
 
-/** leagueSeason: the season whose franchises the 12 plays against */
-export async function simulateSeason(leagueSeason: number, picks: DraftPick[], sims = SIMULATIONS): Promise<SimResult> {
+/** Simulate the drafted 12 in the hypothetical IPL 2027 (slot: 1-11 batting order, 12 = impact) */
+export async function simulateSeason(picks: (DraftPick & { slot: number })[], sims = SIMULATIONS): Promise<SimResult> {
   return (await request<{ result: SimResult }>("/api/unbeaten/simulate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      season: leagueSeason,
-      players: picks.map(p => ({ name: p.name, season: p.season })),
+      players: picks.map(p => ({ name: p.name, season: p.season, slot: p.slot })),
       sims,
     }),
   })).result;
