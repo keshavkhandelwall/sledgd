@@ -4,7 +4,7 @@ import { BottomNav } from "../components/Navigation";
 import {
   type SeasonPlayer, type SeasonData, type SimResult, type Spin, type DraftPick, type BattingGroup,
   fetchSeason, fetchSpin, simulateSeason, canPick, ruleCounts, slotsNeeded, shortTeam,
-  ROLE_LABELS, ROLE_COLORS, POSITION_LABELS, RULES, SQUAD_SIZE, SKIPS, SIMULATIONS,
+  ROLE_LABELS, ROLE_COLORS, POSITION_LABELS, RULES, SQUAD_SIZE, SKIPS, SIMULATIONS, LEAGUE_SEASON,
 } from "../services/unbeatenApi";
 import { getTeamLogo } from "../components/cricket";
 
@@ -101,7 +101,7 @@ function OnboardingModal({ onClose }: { onClose: () => void }) {
     {
       icon: "🤖",
       title: "AI Simulates",
-      desc: "Your XI's batting and bowling are turned into the trained model's strength features, and the model gives a win probability for each of your 14 fixtures against the franchises of a random league season."
+      desc: "Your XI's batting and bowling are turned into the trained model's strength features, and the model gives a win probability for each of your 14 fixtures in a hypothetical IPL 2027 against the ten current franchises."
     },
     {
       icon: "🏆",
@@ -323,7 +323,7 @@ function ResultsScreen({
         border: "1px solid var(--accent-border)",
       }}>
         <div style={{ fontSize: "10px", fontWeight: 800, color: "var(--accent)", letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: "16px" }}>
-          {result.totalSims.toLocaleString()} SIMULATED SEASONS · IPL {result.season} LEAGUE
+          {result.totalSims.toLocaleString()} SIMULATED SEASONS · HYPOTHETICAL IPL {result.season}
         </div>
         <div style={{
           fontSize: "72px", fontWeight: 900, fontFamily: "var(--font-display)",
@@ -518,7 +518,7 @@ export default function Unbeaten() {
   const [showOnboarding, setShowOnboarding] = useState(() => {
     try { return !localStorage.getItem("sledgd_unbeaten_seen"); } catch { return false; }
   });
-  // The league season: its franchises are the 14 opponents
+  // The league: the hypothetical IPL 2027, whose franchises are the 14 opponents
   const [league, setLeague] = useState<SeasonData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   // The current pick: a random franchise season and its squad
@@ -561,7 +561,7 @@ export default function Unbeaten() {
     setLoadError(null);
     setSkipsLeft(SKIPS);
     try {
-      const [l, s] = await Promise.all([fetchSeason("random"), fetchSpin()]);
+      const [l, s] = await Promise.all([fetchSeason(LEAGUE_SEASON), fetchSpin()]);
       setLeague(l);
       setSpin(s);
     } catch (err) {
@@ -752,7 +752,7 @@ export default function Unbeaten() {
               color: "#fff", letterSpacing: "0.05em", lineHeight: 1,
             }}>IPL {league.season}</div>
             <div style={{ fontSize: "11px", color: "rgba(255,255,255,0.3)", marginTop: "4px" }}>
-              Your 12 plays 14 matches against its {league.teams.length} franchises
+              Hypothetical season · 14 matches against the {league.teams.length} franchises at their 2026 squad strength
             </div>
           </div>
           <button onClick={handleNewDraft} style={{

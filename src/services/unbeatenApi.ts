@@ -82,6 +82,7 @@ export interface SimResult {
 export const SQUAD_SIZE = 12;           // playing XI + impact player
 export const SKIPS = 1;
 export const SIMULATIONS = 10000;
+export const LEAGUE_SEASON = 2027;      // every draft plays a hypothetical IPL 2027
 // Same rules as the backend (services/unbeaten.js)
 export const RULES = { minBowlers: 4, minKeepers: 1, minOpeners: 2, minMiddle: 2, maxOverseas: 4 };
 

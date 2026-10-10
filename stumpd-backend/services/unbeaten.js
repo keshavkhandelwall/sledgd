@@ -6,7 +6,8 @@
  * takes one player from that squad, with that season's stats. Squad rules:
  * 4+ bowlers (bowlers or bowling all-rounders), 1+ wicketkeeper, 2+ openers,
  * 2+ middle-order batters, max 4 overseas. The 12 then plays a 14-match
- * league season against the franchises of a randomly drawn league season.
+ * league season in the hypothetical IPL 2027 (LEAGUE_SEASON), against the ten
+ * current franchises at their latest squad strength.
  *
  * Win probabilities come from the trained stacking ensemble, precomputed by
  * ml-pipeline/src/prediction/unbeaten_grid.py as grids over the XI's batting
@@ -22,6 +23,7 @@ import MlPrediction from "../models/MlPrediction.js";
 
 const MATCHES = 14;
 const SQUAD_SIZE = 12;          // playing XI + impact player
+export const LEAGUE_SEASON = 2027; // league-only season in the grids (no draftable players)
 export const RULES = { minBowlers: 4, minKeepers: 1, minOpeners: 2, minMiddle: 2, maxOverseas: 4 };
 const DEFAULT_SIMS = 10000;
 const MAX_SIMS = 50000;
@@ -112,7 +114,7 @@ function playerKey(name) {
  * minus anyone already drafted (`excludeNames`).
  */
 export async function spin(excludeNames = []) {
-    const seasons = [...(await loadSeasons()).values()];
+    const seasons = [...(await loadSeasons()).values()].filter(s => s.players.length);
     if (!seasons.length) return null;
     const taken = new Set(excludeNames.map(playerKey));
     for (let attempt = 0; attempt < 20; attempt++) {
@@ -225,7 +227,7 @@ export class UnbeatenError extends Error {}
  * season:  the league season (its franchises are the 14 opponents)
  * players: [{ name, season }] - the playing 12, each with the season their stats come from
  */
-export async function simulate({ season, players, sims = DEFAULT_SIMS }) {
+export async function simulate({ season = LEAGUE_SEASON, players, sims = DEFAULT_SIMS }) {
     const seasons = await loadSeasons();
     const s = seasons.get(Number(season));
     if (!s) throw new UnbeatenError(`Season ${season} is not available`);
