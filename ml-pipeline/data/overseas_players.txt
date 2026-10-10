@@ -230,6 +230,7 @@ SE Bond
 SE Marsh
 SE Rutherford
 SK Warne
+SL Malinga
 SM Curran
 SM Harwood
 SM Katich

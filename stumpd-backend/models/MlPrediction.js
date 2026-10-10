@@ -11,13 +11,12 @@
  *   kind = "matchup"            90 docs   — P(team1 beats team2) + SHAP drivers
  *   kind = "shap_global"        one doc   — global SHAP feature importance
  *
- * "14-0 Unbeaten" mode (ml-pipeline/src/prediction/unbeaten_grid.py), keyed by
- * the real season the XI is drafted from (2008-2026):
+ * "14-0 Unbeaten" mode (ml-pipeline/src/prediction/unbeaten_pools.py), keyed by
+ * the real season players are drafted from (2008-2026):
  *
- *   kind = "unbeaten_grid"  one doc per season x opponent (team1 = "XI")
- *                           — P(drafted XI beats that franchise) on a grid of
- *                             XI batting x bowling strength, home and away
- *   kind = "season_pool"    one doc per season — the draftable player pool
+ *   kind = "season_pool"    one doc per season — its franchises and the
+ *                           draftable player pool with draft-rule tags
+ *   kind = "unbeaten_grid"  no longer written (drafts are scored live)
  *
  * team1 / team2 are franchise abbreviations (CSK, MI, RCB, ...) and are "" for
  * non-matchup kinds so the compound unique index stays well-defined.
@@ -123,6 +122,7 @@ const MlPredictionSchema = new mongoose.Schema({
     gridAway: { type: [[Number]], default: undefined },
 
     // kind = "season_pool"
+    teams: { type: [{ team: String, teamName: String, _id: false }], default: undefined },
     players: { type: [PoolPlayerSchema], default: undefined },
 
     loadedAt: { type: Date, default: Date.now },

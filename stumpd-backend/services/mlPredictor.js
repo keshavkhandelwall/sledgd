@@ -40,12 +40,14 @@ const TEAM_FEATURES = {
     recent_form: "recent form", season_form: "current-season form",
     venue_wr: "record at this venue", is_home: "home advantage",
     recent_titles: "recent titles", batting_str: "batting strength",
-    bowling_str: "bowling strength",
+    bowling_str: "bowling strength", batting_sr: "batting strike rate",
+    bowling_sr: "bowling strike rate",
 };
 const MATCH_FEATURES = {
     wr_diff: "All-time win-rate gap", last3yr_wr_diff: "Last 3 seasons' form gap",
     form_diff: "Recent form gap", venue_wr_diff: "Venue record gap",
     recent_title_diff: "Recent titles gap", batting_str_diff: "Batting strength gap",
+    batting_sr_diff: "Batting strike-rate gap", bowling_sr_diff: "Bowling strike-rate gap",
     bowling_str_diff: "Bowling strength gap", h2h_t1_wr: "Head-to-head record",
     toss_won_by_team1: "Toss", toss_decision_bat: "Toss decision",
     venue_avg_score: "Venue scoring conditions", venue_toss_impact: "Venue toss impact",

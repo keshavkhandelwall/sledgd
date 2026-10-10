@@ -2,99 +2,83 @@
  * "14-0 Unbeaten" game mode.
  *
  * The user builds a playing 12 (XI + impact player) one pick at a time: every
- * pick spins a random franchise season (e.g. KKR 2014, SRH 2026) and the user
- * takes one player from that squad, with that season's stats. Squad rules:
- * 4+ bowlers (bowlers or bowling all-rounders), 1+ wicketkeeper, 2+ openers,
- * 2+ middle-order batters, max 4 overseas. The 12 then plays a 14-match
- * league season in the hypothetical IPL 2027 (LEAGUE_SEASON), against the ten
+ * pick spins a random franchise season (e.g. KKR 2014, SRH 2026), the user
+ * takes one player from that squad (with that season's stats) and places them
+ * in a batting-order slot. Squad rules: 4+ bowlers (bowlers or bowling
+ * all-rounders), 1+ wicketkeeper, 2+ openers, 2+ middle-order batters, max 4
+ * overseas. The 12 then plays a 14-match hypothetical IPL 2027 against the ten
  * current franchises at their latest squad strength.
  *
- * Win probabilities come from the trained stacking ensemble, precomputed by
- * ml-pipeline/src/prediction/unbeaten_grid.py as grids over the XI's batting
- * and bowling strength (ml_predictions, kind "unbeaten_grid"). Here we map the
- * drafted XI onto those two features with the same formula the model was
- * trained on, read each fixture's probability off the grid, then run a Monte
- * Carlo simulation over the 14 fixtures.
+ * Win probabilities come live from the trained squad model (a logistic
+ * regression on squad strength, venue and toss, trained on the same matches as
+ * the main ensemble; see ml-pipeline/src/models/squad_model.py): this module
+ * keeps ml-pipeline/unbeaten_worker.py running and sends it each drafted 12.
+ * The worker turns the 12 into the model's squad-strength features (batting
+ * average and strike rate weighted by batting order, with an out-of-position
+ * penalty; bowling economy and strike rate) and returns P(win) against each
+ * franchise, home and away. A Monte Carlo simulation then plays the season.
  */
 import fs from "fs";
 import path from "path";
+import readline from "readline";
+import { spawn } from "child_process";
 import { fileURLToPath } from "url";
 import MlPrediction from "../models/MlPrediction.js";
 
 const MATCHES = 14;
-const SQUAD_SIZE = 12;          // playing XI + impact player
-export const LEAGUE_SEASON = 2027; // league-only season in the grids (no draftable players)
+const SQUAD_SIZE = 12;             // playing XI + impact player (slot 12)
+export const LEAGUE_SEASON = 2027;
 export const RULES = { minBowlers: 4, minKeepers: 1, minOpeners: 2, minMiddle: 2, maxOverseas: 4 };
 const DEFAULT_SIMS = 10000;
 const MAX_SIMS = 50000;
 
-// Same constants as ml-pipeline/src/features/team_strength.py
-const IPL_AVG_BATTING_AVG = 28.0;
-const IPL_AVG_ECONOMY = 8.5;
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PIPELINE_DIR = path.resolve(__dirname, "..", "..", "ml-pipeline");
+const POOLS_JSON = path.join(PIPELINE_DIR, "outputs", "results", "unbeaten_pools.json");
 
-const clip01 = x => Math.max(0, Math.min(1, x));
-const mean = xs => xs.reduce((s, x) => s + x, 0) / xs.length;
-
-// ── Data access (cached: the docs only change when the loader is re-run) ──
+// ── Draft pools (cached: the docs only change when the loader is re-run) ──
 let cache = { at: 0, seasons: null };
 const CACHE_MS = 10 * 60 * 1000;
 
-const RESULTS_JSON = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
-    "..", "..", "ml-pipeline", "outputs", "results", "unbeaten_grids.json");
-
-/** Same shapes as the Mongo docs, read straight from the pipeline output */
-function docsFromFile() {
-    if (!fs.existsSync(RESULTS_JSON)) return null;
-    const data = JSON.parse(fs.readFileSync(RESULTS_JSON, "utf8"));
-    const pools = [], grids = [];
-    for (const s of data.seasons) {
-        pools.push({ season: s.season, players: s.players, modelVersion: data.generated_at });
-        for (const o of s.opponents) {
-            grids.push({ season: s.season, team2: o.team, team2Name: o.teamName, venue: o.homeVenue,
-                battingStr: o.battingStr, bowlingStr: o.bowlingStr, gridHome: o.gridHome, gridAway: o.gridAway });
-        }
-    }
-    return [pools, grids];
+function poolsFromFile() {
+    if (!fs.existsSync(POOLS_JSON)) return [];
+    const data = JSON.parse(fs.readFileSync(POOLS_JSON, "utf8"));
+    return data.seasons.map(s => ({ ...s, modelVersion: data.generated_at }));
 }
 
 async function loadSeasons() {
     if (cache.seasons && Date.now() - cache.at < CACHE_MS) return cache.seasons;
-    let pools, grids;
+    let pools;
     try {
-        [pools, grids] = await Promise.all([
-            MlPrediction.find({ kind: "season_pool" }).lean().maxTimeMS(8000),
-            MlPrediction.find({ kind: "unbeaten_grid" }).lean().maxTimeMS(8000),
-        ]);
+        pools = await MlPrediction.find({ kind: "season_pool" }).lean().maxTimeMS(8000);
     } catch (err) {
         console.warn("Unbeaten: MongoDB unavailable, reading pipeline output instead:", err.message);
     }
     // Fall back to the pipeline's JSON when MongoDB is unreachable or not loaded yet
-    if (!pools?.length) [pools, grids] = docsFromFile() || [[], []];
-    const seasons = new Map();
-    for (const p of pools) {
-        seasons.set(p.season, { season: p.season, players: p.players, opponents: [], modelVersion: p.modelVersion });
-    }
-    for (const g of grids) {
-        seasons.get(g.season)?.opponents.push({
-            team: g.team2, teamName: g.team2Name, homeVenue: g.venue,
-            battingStr: g.battingStr, bowlingStr: g.bowlingStr,
-            gridHome: g.gridHome, gridAway: g.gridAway,
-        });
-    }
-    for (const s of seasons.values()) s.opponents.sort((a, b) => a.team.localeCompare(b.team));
+    if (!pools?.length || !pools[0].teams?.length) pools = poolsFromFile();
+    const seasons = new Map(pools.map(p => [p.season, {
+        season: p.season, teams: p.teams, players: p.players, modelVersion: p.modelVersion,
+    }]));
     cache = { at: Date.now(), seasons };
     return seasons;
-}
-
-function teamsOf(s) {
-    return s.opponents.map(o => ({ team: o.team, teamName: o.teamName }));
 }
 
 export async function listSeasons() {
     const seasons = await loadSeasons();
     return [...seasons.values()]
         .sort((a, b) => a.season - b.season)
-        .map(s => ({ season: s.season, teams: teamsOf(s), playerCount: s.players.length }));
+        .map(s => ({ season: s.season, teams: s.teams, playerCount: s.players.length }));
+}
+
+/** season: a year, or "random". Returns null when the season isn't loaded. */
+export async function getSeason(season) {
+    const seasons = await loadSeasons();
+    if (!seasons.size) return null;
+    const s = season === "random"
+        ? [...seasons.values()][Math.floor(Math.random() * seasons.size)]
+        : seasons.get(Number(season));
+    if (!s) return null;
+    return { season: s.season, teams: s.teams, players: s.players };
 }
 
 const pick = xs => xs[Math.floor(Math.random() * xs.length)];
@@ -119,7 +103,7 @@ export async function spin(excludeNames = []) {
     const taken = new Set(excludeNames.map(playerKey));
     for (let attempt = 0; attempt < 20; attempt++) {
         const s = pick(seasons);
-        const team = pick(s.opponents);
+        const team = pick(s.teams);
         const squad = s.players.filter(p => p.team === team.team && !taken.has(playerKey(p.name)));
         if (squad.length) return { season: s.season, team: team.team, teamName: team.teamName, players: squad };
     }
@@ -148,54 +132,76 @@ export function checkRules(squad) {
     return { counts, broken };
 }
 
-/** season: a year, or "random". Returns null when the season isn't loaded. */
-export async function getSeason(season) {
-    const seasons = await loadSeasons();
-    if (!seasons.size) return null;
-    const s = season === "random"
-        ? [...seasons.values()][Math.floor(Math.random() * seasons.size)]
-        : seasons.get(Number(season));
-    if (!s) return null;
-    return { season: s.season, teams: teamsOf(s), players: s.players };
+// ── Live model scoring (ml-pipeline/unbeaten_worker.py) ──
+function pythonBin() {
+    if (process.env.PYTHON_BIN) return process.env.PYTHON_BIN;
+    const venv = process.platform === "win32"
+        ? path.join(PIPELINE_DIR, ".venv", "Scripts", "python.exe")
+        : path.join(PIPELINE_DIR, ".venv", "bin", "python");
+    return fs.existsSync(venv) ? venv : "python";
 }
 
-// ── XI -> model features ──
-/** Batting/bowling strength of a drafted XI, exactly as team_strength.py scores a franchise. */
-export function xiStrength(xi) {
-    const batters = xi.filter(p => p.battingAvg > 0)
-        .sort((a, b) => b.battingAvg - a.battingAvg).slice(0, 3);
-    const bowlers = xi.filter(p => p.wickets > 0 && p.economy > 0)
-        .sort((a, b) => b.wickets - a.wickets).slice(0, 3);
-    const batAvg = batters.length ? mean(batters.map(p => p.battingAvg)) : IPL_AVG_BATTING_AVG;
-    const econ = bowlers.length ? mean(bowlers.map(p => p.economy)) : IPL_AVG_ECONOMY;
-    return {
-        battingStr: clip01(batAvg / 60),
-        bowlingStr: clip01((12 - econ) / 6),
-        topBatters: batters.map(p => p.name),
-        topBowlers: bowlers.map(p => p.name),
-        topBattingAvg: +batAvg.toFixed(2),
-        topBowlingEconomy: +econ.toFixed(2),
+let worker = null;   // { proc, ready: Promise, pending: Map<id, {resolve, reject}> }
+let nextId = 1;
+
+function startWorker() {
+    const proc = spawn(pythonBin(), ["unbeaten_worker.py"], { cwd: PIPELINE_DIR, stdio: ["pipe", "pipe", "pipe"] });
+    const pending = new Map();
+    let markReady, failReady;
+    const ready = new Promise((res, rej) => { markReady = res; failReady = rej; });
+    ready.catch(() => {});
+    proc.stderr.on("data", () => {});   // model loading progress; ignored
+    readline.createInterface({ input: proc.stdout }).on("line", line => {
+        let msg;
+        try { msg = JSON.parse(line); } catch { return; }
+        if (msg.ready) return markReady();
+        const req = pending.get(msg.id);
+        if (!req) return;
+        pending.delete(msg.id);
+        if (msg.error) req.reject(new Error(msg.error));
+        else req.resolve(msg);
+    });
+    const fail = err => {
+        failReady(err);
+        for (const req of pending.values()) req.reject(err);
+        pending.clear();
+        if (worker?.proc === proc) worker = null;
     };
+    proc.on("error", err => fail(new Error(`Couldn't start the model worker (${err.message})`)));
+    proc.on("exit", code => fail(new Error(`Model worker exited (code ${code})`)));
+    return { proc, ready, pending };
 }
 
-/** Bilinear interpolation of P(XI wins) on a grid over [0,1] x [0,1]. */
-function gridProb(grid, bat, bowl) {
-    const n = grid.length - 1;
-    const x = clip01(bat) * n, y = clip01(bowl) * n;
-    const i = Math.min(Math.floor(x), n - 1), j = Math.min(Math.floor(y), n - 1);
-    const fx = x - i, fy = y - j;
-    return grid[i][j] * (1 - fx) * (1 - fy) + grid[i + 1][j] * fx * (1 - fy)
-        + grid[i][j + 1] * (1 - fx) * fy + grid[i + 1][j + 1] * fx * fy;
+async function scoreSquad(picks) {
+    if (!worker) worker = startWorker();
+    const w = worker;
+    await w.ready;
+    const id = nextId++;
+    return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => { w.pending.delete(id); reject(new Error("Model worker timed out")); }, 30000);
+        w.pending.set(id, {
+            resolve: v => { clearTimeout(timer); resolve(v); },
+            reject: e => { clearTimeout(timer); reject(e); },
+        });
+        w.proc.stdin.write(JSON.stringify({ id, picks }) + "\n");
+    });
 }
+
+/** Start the model worker in the background so the first simulation is quick. */
+export function warmUp() {
+    if (!worker) worker = startWorker();
+    worker.ready.catch(err => console.warn("Unbeaten model worker:", err.message));
+}
+
+// ── Season simulation ──
+const strengthOf = o => o.batting_strength + o.batting_sr_strength + o.bowling_strength + o.bowling_sr_strength;
 
 /**
  * 14 fixtures with 7 at home and 7 away. Every opponent is played once; the
- * strongest opponents get a second leg (as many as 14 fixtures allow), so the
- * schedule is fixed for a season and doesn't vary between runs.
+ * strongest opponents get a second leg (as many as 14 fixtures allow).
  */
 function schedule(opponents) {
-    const byStrength = [...opponents].sort((a, b) =>
-        (b.battingStr + b.bowlingStr) - (a.battingStr + a.bowlingStr));
+    const byStrength = [...opponents].sort((a, b) => strengthOf(b) - strengthOf(a));
     const doubles = byStrength.slice(0, Math.max(0, MATCHES - opponents.length));
     const singles = byStrength.slice(doubles.length);
     const fixtures = [];
@@ -204,8 +210,10 @@ function schedule(opponents) {
     return fixtures.slice(0, MATCHES);
 }
 
-function fixtureProbs(fixtures, bat, bowl) {
-    return fixtures.map(f => gridProb(f.home ? f.opp.gridHome : f.opp.gridAway, bat, bowl));
+/** P(win) per fixture, from the worker's per-opponent home/away probabilities */
+function fixtureProbs(fixtures, opponents, probs) {
+    const byTeam = new Map(opponents.map((o, i) => [o.team, probs[i]]));
+    return fixtures.map(f => byTeam.get(f.opp.team)[f.home ? "home" : "away"]);
 }
 
 /** Exact P(wins = k) for independent fixtures (Poisson-binomial). */
@@ -224,32 +232,32 @@ const expectedWins = probs => probs.reduce((s, p) => s + p, 0);
 export class UnbeatenError extends Error {}
 
 /**
- * season:  the league season (its franchises are the 14 opponents)
- * players: [{ name, season }] - the playing 12, each with the season their stats come from
+ * players: [{ name, season, slot }] - the playing 12, each with the season their
+ *          stats come from and their slot (1-11 batting order, 12 = impact player)
  */
-export async function simulate({ season = LEAGUE_SEASON, players, sims = DEFAULT_SIMS }) {
+export async function simulate({ players, sims = DEFAULT_SIMS }) {
     const seasons = await loadSeasons();
-    const s = seasons.get(Number(season));
-    if (!s) throw new UnbeatenError(`Season ${season} is not available`);
-    const opponents = s.opponents;
-
     const picks = Array.isArray(players) ? players : [];
     if (picks.length !== SQUAD_SIZE || new Set(picks.map(p => playerKey(p?.name))).size !== SQUAD_SIZE) {
         throw new UnbeatenError(`Pick exactly ${SQUAD_SIZE} different players`);
     }
+    const slots = picks.map(p => Number(p.slot));
+    if (new Set(slots).size !== SQUAD_SIZE || slots.some(s => !(s >= 1 && s <= SQUAD_SIZE))) {
+        throw new UnbeatenError(`Each player needs a different slot from 1 to ${SQUAD_SIZE}`);
+    }
     const xi = [];
-    for (const { name, season: from } of picks) {
+    for (const { name, season: from, slot } of picks) {
         const player = seasons.get(Number(from))?.players.find(p => p.name === name);
         if (!player) throw new UnbeatenError(`${name} isn't in the IPL ${from} player pool`);
-        xi.push({ ...player, season: Number(from) });
+        xi.push({ ...player, season: Number(from), slot: Number(slot) });
     }
     const { broken } = checkRules(xi);
     if (broken.length) throw new UnbeatenError(`Your 12 needs ${broken.join(", ")}`);
 
+    const scored = await scoreSquad(xi);
     const nSims = Math.max(1000, Math.min(MAX_SIMS, Math.round(Number(sims) || DEFAULT_SIMS)));
-    const strength = xiStrength(xi);
-    const fixtures = schedule(opponents);
-    const probs = fixtureProbs(fixtures, strength.battingStr, strength.bowlingStr);
+    const fixtures = schedule(scored.opponents);
+    const probs = fixtureProbs(fixtures, scored.opponents, scored.probs);
 
     // Monte Carlo over whole seasons
     const distribution = new Array(MATCHES + 1).fill(0);
@@ -268,11 +276,17 @@ export async function simulate({ season = LEAGUE_SEASON, players, sims = DEFAULT
 
     const exact = exactDistribution(probs);
     const exp = expectedWins(probs);
-    const STEP = 0.05;
-    const expAt = (bat, bowl) => expectedWins(fixtureProbs(fixtures, bat, bowl));
+    // Expected-wins gain if each strength feature were 0.05 higher: what to upgrade next
+    const gain = key => +(expectedWins(fixtureProbs(fixtures, scored.opponents, scored.sensitivity[key])) - exp).toFixed(2);
+
+    // Batters placed away from their usual position (their batting is penalised for it)
+    const outOfPosition = xi
+        .filter(p => p.slot <= 11 && p.role !== "Bowl" && p.battingPosition
+            && Math.max(p.slot, 2) !== Math.max(p.battingPosition, 2))
+        .map(p => ({ name: p.name, slot: p.slot, usual: p.battingPosition }));
 
     return {
-        season: s.season,
+        season: LEAGUE_SEASON,
         totalSims: nSims,
         unbeatenPct: +(distribution[MATCHES] / nSims * 100).toFixed(3),
         exactUnbeatenPct: +(exact[MATCHES] * 100).toFixed(4),
@@ -292,19 +306,30 @@ export async function simulate({ season = LEAGUE_SEASON, players, sims = DEFAULT
             home: f.home,
             winProb: +(probs[m] * 100).toFixed(1),
             sampleWon: sample[m],
-            opponentBattingStr: f.opp.battingStr,
-            opponentBowlingStr: f.opp.bowlingStr,
         })),
-        xi: strength,
-        // Expected-wins gain from a 0.05 lift in each strength feature: what to upgrade next
+        xi: {
+            battingAvgStr: scored.xi.batting_strength,
+            battingSrStr: scored.xi.batting_sr_strength,
+            economyStr: scored.xi.bowling_strength,
+            bowlingSrStr: scored.xi.bowling_sr_strength,
+            battingAvg: +scored.xi.raw.batting_avg.toFixed(1),
+            battingSr: +scored.xi.raw.batting_sr.toFixed(1),
+            economy: +scored.xi.raw.economy.toFixed(2),
+            bowlingSr: +scored.xi.raw.bowling_sr.toFixed(1),
+            lineup: scored.xi.lineup,
+            bowlers: scored.xi.bowlers,
+            outOfPosition,
+        },
         sensitivity: {
-            batting: +(expAt(strength.battingStr + STEP, strength.bowlingStr) - exp).toFixed(2),
-            bowling: +(expAt(strength.battingStr, strength.bowlingStr + STEP) - exp).toFixed(2),
+            battingAvg: gain("batting_strength"),
+            battingSr: gain("batting_sr_strength"),
+            economy: gain("bowling_strength"),
+            bowlingSr: gain("bowling_sr_strength"),
         },
         model: {
-            name: "Stacking ensemble (5 models)",
+            name: "Squad model (logistic regression)",
             trainingSeasons: "2008-2026",
-            version: s.modelVersion,
+            version: scored.model,
         },
     };
 }

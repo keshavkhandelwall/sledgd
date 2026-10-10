@@ -90,6 +90,10 @@ FEATURE_LABELS = {
     "batting_str_diff": "Batting strength gap",
     "t1_bowling_str": "Bowling strength", "t2_bowling_str": "Opponent bowling strength",
     "bowling_str_diff": "Bowling strength gap",
+    "t1_batting_sr": "Batting strike rate", "t2_batting_sr": "Opponent batting strike rate",
+    "batting_sr_diff": "Batting strike-rate gap",
+    "t1_bowling_sr": "Bowling strike rate", "t2_bowling_sr": "Opponent bowling strike rate",
+    "bowling_sr_diff": "Bowling strike-rate gap",
 }
 
 
@@ -115,6 +119,8 @@ class MatchupFeatureBuilder:
             "titles":   get_recent_titles(team, PREDICT_SEASON, self.champions, window=5),
             "bat":      strength["batting_strength"],
             "bowl":     strength["bowling_strength"],
+            "bat_sr":   strength["batting_sr_strength"],
+            "bowl_sr":  strength["bowling_sr_strength"],
         }
 
     def rows(self, team1: str, team2: str, venue: str) -> pd.DataFrame:
@@ -144,6 +150,10 @@ class MatchupFeatureBuilder:
             "batting_str_diff": a["bat"] - b["bat"],
             "t1_bowling_str": a["bowl"], "t2_bowling_str": b["bowl"],
             "bowling_str_diff": a["bowl"] - b["bowl"],
+            "t1_batting_sr": a["bat_sr"], "t2_batting_sr": b["bat_sr"],
+            "batting_sr_diff": a["bat_sr"] - b["bat_sr"],
+            "t1_bowling_sr": a["bowl_sr"], "t2_bowling_sr": b["bowl_sr"],
+            "bowling_sr_diff": a["bowl_sr"] - b["bowl_sr"],
         }
         out = []
         for toss_t1 in (1, 0):
@@ -272,7 +282,8 @@ def squad_strength_prior() -> dict:
     out = {}
     for t in ACTIVE_TEAMS_2027:
         s = get_team_strength_features(t, LAST_KNOWN_SEASON)
-        out[t] = 0.5 * s["batting_strength"] + 0.5 * s["bowling_strength"]
+        out[t] = (s["batting_strength"] + s["batting_sr_strength"]
+                  + s["bowling_strength"] + s["bowling_sr_strength"]) / 4
     return out
 
 

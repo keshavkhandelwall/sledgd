@@ -145,6 +145,10 @@ def run_training():
 
     results = train_all(df)
     save_results(results)
+
+    # Squad-only model used to score drafted sides in the 14-0 Unbeaten mode
+    from src.models.squad_model import train_squad_model
+    train_squad_model(df)
     return results
 
 

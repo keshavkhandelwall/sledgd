@@ -2,8 +2,8 @@ import { useState, useEffect, useMemo, useCallback, type ReactNode } from "react
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "../components/Navigation";
 import {
-  type SeasonPlayer, type SeasonData, type SimResult, type Spin, type DraftPick, type BattingGroup,
-  fetchSeason, fetchSpin, simulateSeason, canPick, ruleCounts, slotsNeeded, shortTeam,
+  type SeasonPlayer, type SimResult, type Spin, type DraftPick, type BattingGroup,
+  fetchSpin, simulateSeason, canPick, ruleCounts, slotsNeeded, shortTeam,
   ROLE_LABELS, ROLE_COLORS, POSITION_LABELS, RULES, SQUAD_SIZE, SKIPS, SIMULATIONS, LEAGUE_SEASON,
 } from "../services/unbeatenApi";
 import { getTeamLogo } from "../components/cricket";
@@ -284,8 +284,8 @@ function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactN
   );
 }
 
-function StrengthBar({ label, value, players, detail }: {
-  label: string; value: number; players: string[]; detail: string;
+function StrengthBar({ label, value, detail }: {
+  label: string; value: number; detail: string;
 }) {
   return (
     <div style={{ flex: 1, minWidth: 0 }}>
@@ -297,7 +297,7 @@ function StrengthBar({ label, value, players, detail }: {
         <div style={{ width: `${value * 100}%`, height: "100%", background: "var(--accent)", borderRadius: "3px" }} />
       </div>
       <div style={{ fontSize: "9px", color: "rgba(255,255,255,0.35)", marginTop: "6px", lineHeight: 1.5 }}>
-        {detail}<br />{players.join(", ") || "—"}
+        {detail}
       </div>
     </div>
   );
@@ -310,8 +310,11 @@ function ResultsScreen({
 }) {
   const maxFreq = Math.max(...result.distribution);
   const { xi, sensitivity } = result;
-  const upgrade = sensitivity.bowling > sensitivity.batting ? "bowling" : "batting";
-  const upgradeGain = Math.max(sensitivity.bowling, sensitivity.batting);
+  const upgrades: [string, number][] = [
+    ["batting average", sensitivity.battingAvg], ["batting strike rate", sensitivity.battingSr],
+    ["bowling economy", sensitivity.economy], ["bowling strike rate", sensitivity.bowlingSr],
+  ];
+  const [upgrade, upgradeGain] = upgrades.reduce((best, u) => u[1] > best[1] ? u : best);
 
   return (
     <div style={{ padding: "24px", paddingBottom: "100px" }}>
@@ -347,12 +350,26 @@ function ResultsScreen({
           background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)",
           borderRadius: "16px", padding: "16px",
         }}>
-          <div style={{ display: "flex", gap: "16px" }}>
-            <StrengthBar label="Batting" value={xi.battingStr} players={xi.topBatters}
-              detail={`Top-3 batting average ${xi.topBattingAvg.toFixed(1)}`} />
-            <StrengthBar label="Bowling" value={xi.bowlingStr} players={xi.topBowlers}
-              detail={`Top-3 wicket-takers' economy ${xi.topBowlingEconomy.toFixed(2)}`} />
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            <StrengthBar label="Batting average" value={xi.battingAvgStr}
+              detail={`${xi.battingAvg.toFixed(1)}, weighted by batting order`} />
+            <StrengthBar label="Batting strike rate" value={xi.battingSrStr}
+              detail={`${xi.battingSr.toFixed(1)}, weighted by batting order`} />
+            <StrengthBar label="Bowling economy" value={xi.economyStr}
+              detail={`${xi.economy.toFixed(2)} runs per over`} />
+            <StrengthBar label="Bowling strike rate" value={xi.bowlingSrStr}
+              detail={`${xi.bowlingSr.toFixed(1)} balls per wicket`} />
           </div>
+          <div style={{ fontSize: "9px", color: "rgba(255,255,255,0.35)", marginTop: "12px", lineHeight: 1.6 }}>
+            Batting counts slots 1-7: {xi.lineup.join(", ") || "—"}<br />
+            Bowling counts your 5 leading wicket-takers: {xi.bowlers.join(", ") || "—"}
+          </div>
+          {xi.outOfPosition.length > 0 && (
+            <div style={{ fontSize: "10px", color: "#fbbf24", marginTop: "10px", lineHeight: 1.5 }}>
+              ⚠ Out of position (their batting is toned down): {xi.outOfPosition
+                .map(p => `${p.name} at ${p.slot} (usually ${p.usual})`).join(", ")}
+            </div>
+          )}
           {upgradeGain > 0.05 && (
             <div style={{ fontSize: "10px", color: "rgba(255,255,255,0.5)", marginTop: "14px", lineHeight: 1.5 }}>
               💡 Upgrading your <b style={{ color: "#fff" }}>{upgrade}</b> would help most: a 5-point lift adds about {upgradeGain.toFixed(1)} expected wins.
@@ -484,9 +501,10 @@ function ResultsScreen({
           🤖 WHERE IS THE AI?
         </div>
         <p style={{ fontSize: "11px", color: "rgba(255,255,255,0.45)", lineHeight: 1.6, margin: 0 }}>
-          A stacking ensemble (Random Forest, XGBoost, LightGBM, neural net and Extra Trees, trained on IPL {result.model.trainingSeasons})
-          supplies each fixture's win probability. Your 12 is scored with the same batting and bowling strength features the model
-          was trained on. Team history is set to neutral for both sides, so the result comes down to your draft, home advantage and the venue.
+          A squad model trained on 1,170 IPL matches ({result.model.trainingSeasons}) scores your 12 live against each franchise. It
+          compares four squad features: batting average and strike rate weighted by batting order (with a penalty for batters moved
+          from their usual spot), and bowling economy and strike rate, all from each player's own season. Home advantage, the venue
+          and the toss count too. Team history is left out, so the result comes down to your draft and your batting order.
           The Monte Carlo layer then plays {result.totalSims.toLocaleString()} seasons to produce the distribution above.
         </p>
       </div>
@@ -518,8 +536,8 @@ export default function Unbeaten() {
   const [showOnboarding, setShowOnboarding] = useState(() => {
     try { return !localStorage.getItem("sledgd_unbeaten_seen"); } catch { return false; }
   });
-  // The league: the hypothetical IPL 2027, whose franchises are the 14 opponents
-  const [league, setLeague] = useState<SeasonData | null>(null);
+  // Every draft plays the hypothetical IPL 2027; set once the first spin has loaded
+  const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   // The current pick: a random franchise season and its squad
   const [spin, setSpin] = useState<Spin | null>(null);
@@ -556,14 +574,13 @@ export default function Unbeaten() {
   }, []);
 
   const startDraft = useCallback(async () => {
-    setLeague(null);
+    setReady(false);
     setSpin(null);
     setLoadError(null);
     setSkipsLeft(SKIPS);
     try {
-      const [l, s] = await Promise.all([fetchSeason(LEAGUE_SEASON), fetchSpin()]);
-      setLeague(l);
-      setSpin(s);
+      setSpin(await fetchSpin());
+      setReady(true);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : "Couldn't start a draft");
     }
@@ -632,17 +649,18 @@ export default function Unbeaten() {
   }, [sortKey]);
 
   const handleSimulate = useCallback(async () => {
-    if (!league || !canSimulate) return;
+    if (!canSimulate) return;
     setSimulating(true);
     setSimError(null);
     try {
-      setSimResult(await simulateSeason(league.season, picks));
+      setSimResult(await simulateSeason(
+        squad.flatMap((p, i) => p ? [{ ...p, slot: i + 1 }] : [])));
     } catch (err) {
       setSimError(err instanceof Error ? err.message : "Simulation failed");
     } finally {
       setSimulating(false);
     }
-  }, [league, canSimulate, picks]);
+  }, [canSimulate, squad]);
 
   const handleNewDraft = useCallback(() => {
     setSquad(new Array(SQUAD_SIZE).fill(null));
@@ -691,7 +709,7 @@ export default function Unbeaten() {
   }
 
   // ── Loading / error ──
-  if (!league) {
+  if (!ready) {
     return (
       <div style={{ minHeight: "100vh", background: "var(--bg-base)", color: "#fff", fontFamily: "'DM Sans', sans-serif" }}>
         <NavBar />
@@ -750,9 +768,9 @@ export default function Unbeaten() {
             <div style={{
               fontSize: "36px", fontWeight: 900, fontFamily: "var(--font-display)",
               color: "#fff", letterSpacing: "0.05em", lineHeight: 1,
-            }}>IPL {league.season}</div>
+            }}>IPL {LEAGUE_SEASON}</div>
             <div style={{ fontSize: "11px", color: "rgba(255,255,255,0.3)", marginTop: "4px" }}>
-              Hypothetical season · 14 matches against the {league.teams.length} franchises at their 2026 squad strength
+              Hypothetical season · 14 matches against the 10 current franchises at their 2026 squad strength
             </div>
           </div>
           <button onClick={handleNewDraft} style={{

@@ -40,6 +40,9 @@ FEATURE_COLS = [
     # Team batting/bowling strength — causal features (new)
     "t1_batting_str", "t2_batting_str", "batting_str_diff",
     "t1_bowling_str", "t2_bowling_str", "bowling_str_diff",
+    # Batting strike rate (order-weighted) and bowling strike rate (balls per wicket)
+    "t1_batting_sr", "t2_batting_sr", "batting_sr_diff",
+    "t1_bowling_sr", "t2_bowling_sr", "bowling_sr_diff",
 ]
 TARGET_COL = "team1_won"
 

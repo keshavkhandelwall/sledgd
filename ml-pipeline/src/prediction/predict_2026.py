@@ -168,6 +168,12 @@ def build_matchup_features(team1: str, team2: str, df: pd.DataFrame) -> pd.DataF
                     "t1_bowling_str":    t1_str["bowling_strength"],
                     "t2_bowling_str":    t2_str["bowling_strength"],
                     "bowling_str_diff":  t1_str["bowling_strength"] - t2_str["bowling_strength"],
+                    "t1_batting_sr":     t1_str["batting_sr_strength"],
+                    "t2_batting_sr":     t2_str["batting_sr_strength"],
+                    "batting_sr_diff":   t1_str["batting_sr_strength"] - t2_str["batting_sr_strength"],
+                    "t1_bowling_sr":     t1_str["bowling_sr_strength"],
+                    "t2_bowling_sr":     t2_str["bowling_sr_strength"],
+                    "bowling_sr_diff":   t1_str["bowling_sr_strength"] - t2_str["bowling_sr_strength"],
                 }
                 features_list.append(f)
 

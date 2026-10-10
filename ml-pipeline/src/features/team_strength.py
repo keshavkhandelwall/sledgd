@@ -1,28 +1,121 @@
 """
-Team batting and bowling strength features derived from player_stats table.
+Team batting and bowling strength features derived from player_stats.
 
-For each team × season, computes:
-  - Top-3 batsmen average (higher → better batting depth)
-  - Top-3 bowlers economy (lower → better bowling attack)
-  - Batting vs bowling balance score
+Four features per team, all scaled to 0-1 (1 = strongest):
 
-These are causal features: a team with high batting avg will tend to win.
-Unlike win-rate features (which are outcomes), these capture WHY a team is strong.
+  batting_strength     batting-order-weighted batting average of the top 7
+  batting_sr_strength  batting-order-weighted strike rate of the top 7
+  bowling_strength     economy of the 5 leading wicket-takers
+  bowling_sr_strength  bowling strike rate (balls per wicket) of those 5
+
+Batting is weighted by order (openers face the most balls), so the same
+players contribute differently depending on where they bat. Every stat is
+shrunk toward the IPL average with a few "ghost" innings/balls/overs, so a
+player's season counts in proportion to how much they actually played (a
+60.0 average from 2 innings is not treated like Kohli's 973 runs).
+
+squad_strength() works on any list of players, so the 14-0 Unbeaten mode
+scores a drafted XI with exactly the formula the model was trained on, plus
+an out-of-position penalty when a batter is moved away from their usual slot.
 """
 import os
 import sys
 import sqlite3
-import pandas as pd
 import numpy as np
+import pandas as pd
 from functools import lru_cache
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from config import SQLITE_DB_PATH
+from src.features.batting_positions import load_batting_positions
 
-# IPL average batting avg and economy (for normalization)
+# IPL averages used as priors for shrinkage
 IPL_AVG_BATTING_AVG = 28.0
 IPL_AVG_ECONOMY     = 8.5
 IPL_AVG_SR          = 135.0
+IPL_AVG_BOWLING_SR  = 20.0
+
+GHOST_OUTS    = 2      # batting average: 2 ghost dismissals at the IPL average
+GHOST_BALLS   = 30     # strike rate: 30 ghost balls at the IPL strike rate
+GHOST_OVERS   = 2      # economy: 2 ghost overs at the IPL economy
+GHOST_WICKETS = 2      # bowling strike rate: 2 ghost wickets at the IPL rate
+
+LINEUP_WEIGHTS = [1.0, 1.0, 0.9, 0.8, 0.7, 0.6, 0.5]   # batting slots 1-7
+N_BOWLERS = 5
+
+# Out-of-position penalty per slot moved (openers 1 and 2 are interchangeable)
+POSITION_PENALTY_AVG = 0.07   # -7% batting average per slot, floor 70%
+POSITION_PENALTY_SR  = 0.03   # -3% strike rate per slot, floor 85%
+
+
+def _clip01(x: float) -> float:
+    return float(np.clip(x, 0.0, 1.0))
+
+
+def adjusted_batting(runs: float, avg: float, sr: float):
+    """(average, strike rate) shrunk toward the IPL averages by sample size."""
+    outs = runs / avg if avg > 0 else 0.0
+    balls = runs / sr * 100 if sr > 0 else 0.0
+    adj_avg = (runs + IPL_AVG_BATTING_AVG * GHOST_OUTS) / (outs + GHOST_OUTS)
+    adj_sr = (runs + IPL_AVG_SR / 100 * GHOST_BALLS) / (balls + GHOST_BALLS) * 100
+    return adj_avg, adj_sr
+
+
+def adjusted_bowling(wickets: float, bowling_avg: float, economy: float):
+    """(economy, balls per wicket) shrunk toward the IPL averages by sample size."""
+    runs = bowling_avg * wickets
+    balls = runs / economy * 6 if economy > 0 else 0.0
+    ghost_balls = GHOST_OVERS * 6
+    adj_econ = (runs + IPL_AVG_ECONOMY * GHOST_OVERS) / (balls + ghost_balls) * 6
+    adj_sr = (balls + IPL_AVG_BOWLING_SR * GHOST_WICKETS) / (wickets + GHOST_WICKETS)
+    return adj_econ, adj_sr
+
+
+def position_factor(natural_pos, slot) -> tuple:
+    """(average factor, strike-rate factor) for batting at `slot` instead of `natural_pos`."""
+    if natural_pos is None or slot is None:
+        return 1.0, 1.0
+    a, b = max(natural_pos, 2), max(slot, 2)   # opening slots 1 and 2 are the same job
+    d = abs(a - b)
+    return max(0.70, 1 - POSITION_PENALTY_AVG * d), max(0.85, 1 - POSITION_PENALTY_SR * d)
+
+
+def squad_strength(lineup: list, bowlers: list) -> dict:
+    """
+    lineup:  batters in batting order, each a dict with runs, batting_avg,
+             batting_sr and optional natural_pos / slot (for the penalty)
+    bowlers: everyone who can bowl, each with wickets, bowling_avg, economy
+    """
+    bat = [p for p in lineup if p.get("runs", 0) > 0][:len(LINEUP_WEIGHTS)]
+    if bat:
+        w, avgs, srs = [], [], []
+        for i, p in enumerate(bat):
+            a, s = adjusted_batting(p["runs"], p["batting_avg"], p["batting_sr"])
+            fa, fs = position_factor(p.get("natural_pos"), p.get("slot"))
+            w.append(LINEUP_WEIGHTS[i]); avgs.append(a * fa); srs.append(s * fs)
+        bat_avg = float(np.average(avgs, weights=w))
+        bat_sr = float(np.average(srs, weights=w))
+    else:
+        bat_avg, bat_sr = IPL_AVG_BATTING_AVG, IPL_AVG_SR
+
+    bowl = sorted([p for p in bowlers if p.get("wickets", 0) > 0 and p.get("economy", 0) > 0],
+                  key=lambda p: -p["wickets"])[:N_BOWLERS]
+    if bowl:
+        adj = [adjusted_bowling(p["wickets"], p["bowling_avg"], p["economy"]) for p in bowl]
+        econ = float(np.mean([e for e, _ in adj]))
+        bowl_sr = float(np.mean([s for _, s in adj]))
+    else:
+        econ, bowl_sr = IPL_AVG_ECONOMY, IPL_AVG_BOWLING_SR
+
+    return {
+        "batting_strength":    _clip01(bat_avg / 50.0),            # 50 avg = top tier
+        "batting_sr_strength": _clip01((bat_sr - 100.0) / 70.0),   # SR 100 -> 0, 170 -> 1
+        "bowling_strength":    _clip01((12.0 - econ) / 6.0),       # economy 12 -> 0, 6 -> 1
+        "bowling_sr_strength": _clip01((32.0 - bowl_sr) / 20.0),   # 32 balls/wkt -> 0, 12 -> 1
+        "raw": {"batting_avg": bat_avg, "batting_sr": bat_sr, "economy": econ, "bowling_sr": bowl_sr},
+        "lineup": [p["name"] for p in bat if "name" in p],
+        "bowlers": [p["name"] for p in bowl if "name" in p],
+    }
 
 
 @lru_cache(maxsize=None)
@@ -39,82 +132,24 @@ def load_player_stats_cache() -> pd.DataFrame:
     return df
 
 
-def get_team_batting_strength(team: str, season: int) -> float:
-    """
-    Average batting average of top-3 run-scorers for this team in this season.
-    Normalized to 0–1 range.
-    Falls back to IPL average if no data.
-    """
+def team_players(team: str, season: int) -> list:
+    """A franchise's players that season, in their usual batting order."""
     df = load_player_stats_cache()
-    batsmen = df[
-        (df["team"] == team) &
-        (df["season"] == season) &
-        (df["batting_avg"] > 0)
-    ].nlargest(3, "batting_avg")
-
-    if len(batsmen) == 0:
-        # Try previous season
-        prev = df[(df["team"] == team) & (df["season"] == season - 1) &
-                  (df["batting_avg"] > 0)].nlargest(3, "batting_avg")
-        if len(prev) == 0:
-            return IPL_AVG_BATTING_AVG / 60.0
-        avg = prev["batting_avg"].mean()
-    else:
-        avg = batsmen["batting_avg"].mean()
-
-    return float(np.clip(avg / 60.0, 0, 1))  # 60 avg = top tier
+    rows = df[(df["team"] == team) & (df["season"] == season)]
+    positions = load_batting_positions()
+    players = [{
+        "name": r.player_name, "runs": r.runs_scored, "batting_avg": r.batting_avg,
+        "batting_sr": r.batting_sr, "wickets": r.wickets, "bowling_avg": r.bowling_avg,
+        "economy": r.economy, "natural_pos": positions.get((season, r.player_name)),
+    } for r in rows.itertuples()]
+    # Real teams bat in their usual order, so no out-of-position penalty
+    return sorted(players, key=lambda p: (p["natural_pos"] or 99, -p["runs"]))
 
 
-def get_team_bowling_strength(team: str, season: int) -> float:
-    """
-    Average economy of top-3 wicket-takers for this team (lower economy = better).
-    Normalized to 0–1 range where 1 = best (most economical).
-    """
-    df = load_player_stats_cache()
-    bowlers = df[
-        (df["team"] == team) &
-        (df["season"] == season) &
-        (df["wickets"] > 0) &
-        (df["economy"] > 0)
-    ].nlargest(3, "wickets")
-
-    if len(bowlers) == 0:
-        prev = df[(df["team"] == team) & (df["season"] == season - 1) &
-                  (df["wickets"] > 0)].nlargest(3, "wickets")
-        if len(prev) == 0:
-            return (12.0 - IPL_AVG_ECONOMY) / 6.0
-        econ = prev["economy"].mean()
-    else:
-        econ = bowlers["economy"].mean()
-
-    # Lower economy = better. Map [12, 6] → [0, 1]
-    return float(np.clip((12.0 - econ) / 6.0, 0, 1))
-
-
-def get_team_allrounder_strength(team: str, season: int) -> float:
-    """
-    Fraction of team's players who are allrounders (bat + bowl).
-    Allrounders increase team flexibility and depth.
-    """
-    df = load_player_stats_cache()
-    team_players = df[(df["team"] == team) & (df["season"] == season)]
-    if len(team_players) == 0:
-        return 0.2  # IPL average ~2 allrounders in 11
-    allrounders = team_players[
-        (team_players["batting_avg"] > 15) &
-        (team_players["wickets"] > 0)
-    ]
-    return min(len(allrounders) / max(len(team_players), 1), 1.0)
-
-
+@lru_cache(maxsize=None)
 def get_team_strength_features(team: str, season: int) -> dict:
-    """Returns all team strength features for a given team and season."""
-    bat = get_team_batting_strength(team, season)
-    bowl = get_team_bowling_strength(team, season)
-    allround = get_team_allrounder_strength(team, season)
-    return {
-        "batting_strength": bat,
-        "bowling_strength": bowl,
-        "allround_strength": allround,
-        "bat_bowl_balance": abs(bat - bowl),   # closer to 0 = balanced team
-    }
+    """Team strength features for a franchise season (falls back to the previous season)."""
+    players = team_players(team, season) or team_players(team, season - 1)
+    s = squad_strength(players, players)
+    return {k: s[k] for k in ("batting_strength", "batting_sr_strength",
+                              "bowling_strength", "bowling_sr_strength")}

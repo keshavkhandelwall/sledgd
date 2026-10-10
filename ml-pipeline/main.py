@@ -10,7 +10,7 @@ Usage:
   python main.py --mode predict    # Predict 2027 winner
   python main.py --mode all        # Run full pipeline end-to-end
   python main.py --mode visualize  # Generate charts (needs predict to run first)
-  python main.py --mode unbeaten   # "14-0 Unbeaten" XI win-probability grids (needs train)
+  python main.py --mode unbeaten   # "14-0 Unbeaten" draft player pools
 """
 import argparse
 import logging
@@ -102,13 +102,13 @@ def mode_visualize():
 
 
 def mode_unbeaten():
-    logger.info("=== UNBEATEN: XI win-probability grids for the 14-0 Unbeaten mode ===")
+    logger.info("=== UNBEATEN: draft player pools for the 14-0 Unbeaten mode ===")
     t0 = time.time()
 
-    from src.prediction.unbeaten_grid import run_unbeaten_grids
-    run_unbeaten_grids()
+    from src.prediction.unbeaten_pools import run_unbeaten_pools
+    run_unbeaten_pools()
 
-    logger.info(f"Unbeaten grids complete in {time.time()-t0:.1f}s")
+    logger.info(f"Unbeaten pools complete in {time.time()-t0:.1f}s")
 
 
 def mode_all():

@@ -1,6 +1,6 @@
 {
   "season": 2027,
-  "generated_at": "2026-10-06T06:20:50+00:00",
+  "generated_at": "2026-10-10T06:02:08+00:00",
   "model": "stacking_ensemble",
   "training_seasons": "2008-2026",
   "training_matches": 1170,
@@ -23,13 +23,13 @@
       "rank": 1,
       "team_id": "PBKS",
       "team_name": "Punjab Kings",
-      "win_probability": 18.09,
-      "model_title_probability": 28.2,
-      "final_probability": 48.35,
-      "playoff_probability": 72.53,
-      "expected_league_wins": 8.57,
+      "win_probability": 20.59,
+      "model_title_probability": 34.95,
+      "final_probability": 60.72,
+      "playoff_probability": 85.32,
+      "expected_league_wins": 9.36,
       "priors": {
-        "squad_strength": 0.6932,
+        "squad_strength": 0.7039,
         "recent_form": 0.7887,
         "playoff_rate_3yr": 0.3333
       }
@@ -38,13 +38,13 @@
       "rank": 2,
       "team_id": "RCB",
       "team_name": "Royal Challengers Bengaluru",
-      "win_probability": 16.12,
-      "model_title_probability": 21.0,
-      "final_probability": 38.17,
-      "playoff_probability": 63.07,
-      "expected_league_wins": 8.13,
+      "win_probability": 17.35,
+      "model_title_probability": 24.98,
+      "final_probability": 46.61,
+      "playoff_probability": 73.88,
+      "expected_league_wins": 8.71,
       "priors": {
-        "squad_strength": 0.8415,
+        "squad_strength": 0.7847,
         "recent_form": 0.7,
         "playoff_rate_3yr": 0.6667
       }
@@ -53,13 +53,13 @@
       "rank": 3,
       "team_id": "SRH",
       "team_name": "Sunrisers Hyderabad",
-      "win_probability": 11.22,
-      "model_title_probability": 11.88,
-      "final_probability": 24.14,
-      "playoff_probability": 48.88,
-      "expected_league_wins": 7.47,
+      "win_probability": 14.82,
+      "model_title_probability": 21.66,
+      "final_probability": 41.68,
+      "playoff_probability": 72.72,
+      "expected_league_wins": 8.63,
       "priors": {
-        "squad_strength": 0.699,
+        "squad_strength": 0.7193,
         "recent_form": 0.5904,
         "playoff_rate_3yr": 0.3333
       }
@@ -68,13 +68,13 @@
       "rank": 4,
       "team_id": "RR",
       "team_name": "Rajasthan Royals",
-      "win_probability": 10.02,
-      "model_title_probability": 8.57,
-      "final_probability": 17.79,
-      "playoff_probability": 37.48,
-      "expected_league_wins": 6.9,
+      "win_probability": 8.77,
+      "model_title_probability": 4.92,
+      "final_probability": 12.16,
+      "playoff_probability": 33.92,
+      "expected_league_wins": 6.76,
       "priors": {
-        "squad_strength": 0.7244,
+        "squad_strength": 0.7118,
         "recent_form": 0.5645,
         "playoff_rate_3yr": 0.3333
       }
@@ -83,13 +83,13 @@
       "rank": 5,
       "team_id": "GT",
       "team_name": "Gujarat Titans",
-      "win_probability": 9.87,
-      "model_title_probability": 9.29,
-      "final_probability": 19.05,
-      "playoff_probability": 39.63,
-      "expected_league_wins": 7.02,
+      "win_probability": 8.64,
+      "model_title_probability": 5.37,
+      "final_probability": 13.25,
+      "playoff_probability": 35.52,
+      "expected_league_wins": 6.86,
       "priors": {
-        "squad_strength": 0.6199,
+        "squad_strength": 0.6361,
         "recent_form": 0.5054,
         "playoff_rate_3yr": 0.6667
       }
@@ -98,13 +98,13 @@
       "rank": 6,
       "team_id": "KKR",
       "team_name": "Kolkata Knight Riders",
-      "win_probability": 7.99,
-      "model_title_probability": 6.35,
-      "final_probability": 15.15,
-      "playoff_probability": 36.15,
-      "expected_league_wins": 6.87,
+      "win_probability": 6.67,
+      "model_title_probability": 2.81,
+      "final_probability": 8.29,
+      "playoff_probability": 28.11,
+      "expected_league_wins": 6.52,
       "priors": {
-        "squad_strength": 0.6569,
+        "squad_strength": 0.6225,
         "recent_form": 0.4046,
         "playoff_rate_3yr": 0.3333
       }
@@ -113,58 +113,58 @@
       "rank": 7,
       "team_id": "CSK",
       "team_name": "Chennai Super Kings",
-      "win_probability": 7.59,
-      "model_title_probability": 5.93,
-      "final_probability": 14.16,
-      "playoff_probability": 35.09,
-      "expected_league_wins": 6.81,
+      "win_probability": 6.21,
+      "model_title_probability": 1.88,
+      "final_probability": 6.33,
+      "playoff_probability": 25.32,
+      "expected_league_wins": 6.36,
       "priors": {
-        "squad_strength": 0.6287,
+        "squad_strength": 0.6212,
         "recent_form": 0.3829,
         "playoff_rate_3yr": 0.3333
       }
     },
     {
       "rank": 8,
-      "team_id": "DC",
-      "team_name": "Delhi Capitals",
-      "win_probability": 6.67,
-      "model_title_probability": 3.64,
-      "final_probability": 9.46,
-      "playoff_probability": 26.89,
-      "expected_league_wins": 6.36,
+      "team_id": "MI",
+      "team_name": "Mumbai Indians",
+      "win_probability": 6.0,
+      "model_title_probability": 0.86,
+      "final_probability": 2.66,
+      "playoff_probability": 11.8,
+      "expected_league_wins": 5.32,
       "priors": {
-        "squad_strength": 0.6514,
-        "recent_form": 0.4139,
-        "playoff_rate_3yr": 0.0
+        "squad_strength": 0.6247,
+        "recent_form": 0.3355,
+        "playoff_rate_3yr": 0.6667
       }
     },
     {
       "rank": 9,
-      "team_id": "MI",
-      "team_name": "Mumbai Indians",
-      "win_probability": 6.54,
-      "model_title_probability": 3.23,
-      "final_probability": 8.09,
-      "playoff_probability": 22.22,
-      "expected_league_wins": 6.07,
+      "team_id": "DC",
+      "team_name": "Delhi Capitals",
+      "win_probability": 5.56,
+      "model_title_probability": 1.26,
+      "final_probability": 4.26,
+      "playoff_probability": 17.59,
+      "expected_league_wins": 5.83,
       "priors": {
-        "squad_strength": 0.5773,
-        "recent_form": 0.3355,
-        "playoff_rate_3yr": 0.6667
+        "squad_strength": 0.5762,
+        "recent_form": 0.4139,
+        "playoff_rate_3yr": 0.0
       }
     },
     {
       "rank": 10,
       "team_id": "LSG",
       "team_name": "Lucknow Super Giants",
-      "win_probability": 5.89,
-      "model_title_probability": 1.91,
-      "final_probability": 5.63,
-      "playoff_probability": 18.05,
-      "expected_league_wins": 5.81,
+      "win_probability": 5.39,
+      "model_title_probability": 1.31,
+      "final_probability": 4.05,
+      "playoff_probability": 15.82,
+      "expected_league_wins": 5.66,
       "priors": {
-        "squad_strength": 0.636,
+        "squad_strength": 0.5566,
         "recent_form": 0.3289,
         "playoff_rate_3yr": 0.3333
       }

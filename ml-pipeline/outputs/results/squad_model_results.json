@@ -1,0 +1,32 @@
+{
+  "features": [
+    "toss_won_by_team1",
+    "toss_decision_bat",
+    "t1_is_home",
+    "t2_is_home",
+    "venue_avg_score",
+    "venue_toss_impact",
+    "venue_size",
+    "batting_str_diff",
+    "batting_sr_diff",
+    "bowling_str_diff",
+    "bowling_sr_diff"
+  ],
+  "cv_accuracy": 0.6031,
+  "cv_std": 0.022,
+  "test_accuracy": 0.6368,
+  "test_roc_auc": 0.6677,
+  "coefficients": {
+    "toss_won_by_team1": 0.1153,
+    "toss_decision_bat": -0.0218,
+    "t1_is_home": 0.0638,
+    "t2_is_home": -0.0946,
+    "venue_avg_score": 0.0334,
+    "venue_toss_impact": -0.0028,
+    "venue_size": -0.0316,
+    "batting_str_diff": 0.2536,
+    "batting_sr_diff": 0.1583,
+    "bowling_str_diff": 0.2879,
+    "bowling_sr_diff": 0.1485
+  }
+}
