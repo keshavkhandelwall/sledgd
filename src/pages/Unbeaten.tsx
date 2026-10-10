@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback, type ReactNode } from "react
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "../components/Navigation";
 import {
-  type SeasonPlayer, type SeasonData, type SimResult, type Spin, type DraftPick,
+  type SeasonPlayer, type SeasonData, type SimResult, type Spin, type DraftPick, type BattingGroup,
   fetchSeason, fetchSpin, simulateSeason, canPick, ruleCounts, slotsNeeded, shortTeam,
   ROLE_LABELS, ROLE_COLORS, POSITION_LABELS, RULES, SQUAD_SIZE, SKIPS, SIMULATIONS,
 } from "../services/unbeatenApi";
@@ -189,25 +189,47 @@ function PlayerTags({ player }: { player: SeasonPlayer }) {
 }
 
 // ── Playing 12 Slot ──────────────────────────────────────────
+// Slots 1-11 are the batting order; the last slot is the impact player
+const GROUP_RANK: Record<BattingGroup, number> = { opener: 0, top: 1, middle: 2, lower: 3 };
+
+function slotGroup(index: number): BattingGroup | null {
+  if (index >= SQUAD_SIZE - 1) return null;
+  return index <= 1 ? "opener" : index === 2 ? "top" : index <= 6 ? "middle" : "lower";
+}
+
+/** Is `player` batting well away from where they usually bat? (Impact slot fits anyone) */
+function outOfPosition(player: SeasonPlayer, index: number) {
+  const group = slotGroup(index);
+  if (!group || !player.position) return false;
+  return Math.abs(GROUP_RANK[group] - GROUP_RANK[player.position]) > 1;
+}
+
 function XISlot({
-  index, player, onRemove,
+  index, player, pending, onPlace, onRemove,
 }: {
-  index: number; player: DraftPick | null; onRemove: () => void;
+  index: number; player: DraftPick | null; pending: SeasonPlayer | null;
+  onPlace: () => void; onRemove: () => void;
 }) {
   const isImpact = index === SQUAD_SIZE - 1;
+  const group = slotGroup(index);
+  const placing = !player && !!pending;
+  const misfit = player ? outOfPosition(player, index) : pending ? outOfPosition(pending, index) : false;
   return (
-    <div style={{
-      display: "flex", alignItems: "center", gap: "10px",
-      padding: "8px 12px", borderRadius: "12px",
-      background: player ? "rgba(255,255,255,0.03)" : "rgba(255,255,255,0.015)",
-      border: `1px solid ${player ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.04)"}`,
-      transition: "all 0.2s",
-      minHeight: "42px",
-    }}>
+    <div
+      onClick={() => placing && onPlace()}
+      style={{
+        display: "flex", alignItems: "center", gap: "10px",
+        padding: "8px 12px", borderRadius: "12px",
+        background: placing ? "rgba(233,69,96,0.08)" : player ? "rgba(255,255,255,0.03)" : "rgba(255,255,255,0.015)",
+        border: `1px ${placing ? "dashed" : "solid"} ${placing ? "var(--accent)" : player ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.04)"}`,
+        cursor: placing ? "pointer" : "default",
+        transition: "all 0.2s",
+        minHeight: "42px",
+      }}>
       <span style={{
         width: "22px", height: "22px", borderRadius: "8px",
         background: player ? "var(--accent)" : "rgba(255,255,255,0.05)",
-        color: player ? "#fff" : "rgba(255,255,255,0.15)",
+        color: player ? "#fff" : placing ? "var(--accent)" : "rgba(255,255,255,0.15)",
         display: "flex", alignItems: "center", justifyContent: "center",
         fontSize: isImpact ? "8px" : "10px", fontWeight: 900, flexShrink: 0,
       }}>{isImpact ? "IMP" : index + 1}</span>
@@ -220,7 +242,14 @@ function XISlot({
               overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
             }}>{player.name} <span style={{ color: "rgba(255,255,255,0.35)", fontWeight: 600 }}>
               {shortTeam(player.team)} '{String(player.season).slice(2)}</span></div>
-            <div style={{ marginTop: "2px" }}><PlayerTags player={player} /></div>
+            <div style={{ display: "flex", gap: "4px", alignItems: "center", marginTop: "2px", flexWrap: "wrap" }}>
+              <PlayerTags player={player} />
+              {misfit && (
+                <span style={{ fontSize: "7px", fontWeight: 800, color: "#fbbf24" }}>
+                  ⚠ usually bats {POSITION_LABELS[player.position!].toLowerCase()}
+                </span>
+              )}
+            </div>
           </div>
           <button onClick={(e) => { e.stopPropagation(); onRemove(); }} style={{
             width: "22px", height: "22px", borderRadius: "6px",
@@ -229,9 +258,13 @@ function XISlot({
             cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
           }}>×</button>
         </>
+      ) : placing ? (
+        <span style={{ fontSize: "10px", color: misfit ? "#fbbf24" : "var(--accent)", fontWeight: 800 }}>
+          Place here{group ? ` · ${POSITION_LABELS[group]}` : " · Impact"}{misfit ? " (out of position)" : ""}
+        </span>
       ) : (
         <span style={{ fontSize: "10px", color: "rgba(255,255,255,0.12)", fontWeight: 600, fontStyle: "italic" }}>
-          {isImpact ? "Impact player" : "Empty slot"}
+          {isImpact ? "Impact player" : group ? POSITION_LABELS[group] : "Empty slot"}
         </span>
       )}
     </div>
@@ -493,6 +526,8 @@ export default function Unbeaten() {
   const [spinning, setSpinning] = useState(false);
   const [skipsLeft, setSkipsLeft] = useState(SKIPS);
   const [squad, setSquad] = useState<(DraftPick | null)[]>(new Array(SQUAD_SIZE).fill(null));
+  // Player chosen from the spun squad, waiting for the user to pick a slot
+  const [pending, setPending] = useState<SeasonPlayer | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>("runs");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [simResult, setSimResult] = useState<SimResult | null>(null);
@@ -555,28 +590,34 @@ export default function Unbeaten() {
     return list;
   }, [spin, sortKey, sortDir]);
 
-  const addPlayer = useCallback((player: SeasonPlayer) => {
+  // Step 1: choose a player (click again to cancel)
+  const selectPlayer = useCallback((player: SeasonPlayer) => {
     if (!spin || spinning || !canPick(picks, player)) return;
-    const pick: DraftPick = { ...player, season: spin.season, teamName: spin.teamName };
+    setPending(p => p?.name === player.name ? null : player);
+  }, [spin, spinning, picks]);
+
+  // Step 2: place them in an empty slot of the batting order (or impact)
+  const placePlayer = useCallback((index: number) => {
+    if (!spin || !pending || squad[index]) return;
     const next = [...squad];
-    next[next.findIndex(s => s === null)] = pick;
+    next[index] = { ...pending, season: spin.season, teamName: spin.teamName };
     setSquad(next);
+    setPending(null);
     const drafted = next.filter(Boolean) as DraftPick[];
     if (drafted.length < SQUAD_SIZE) spinNext(drafted);
     else setSpin(null);
-  }, [spin, spinning, picks, squad, spinNext]);
+  }, [spin, pending, squad, spinNext]);
 
   const removePlayer = useCallback((index: number) => {
     const next = [...squad];
     next[index] = null;
-    // Compact: shift non-null up
-    const filled = next.filter(Boolean) as DraftPick[];
-    setSquad([...filled, ...new Array(SQUAD_SIZE - filled.length).fill(null)]);
-    if (!spin) spinNext(filled);
+    setSquad(next);
+    if (!spin) spinNext(next.filter(Boolean) as DraftPick[]);
   }, [squad, spin, spinNext]);
 
   const handleSkip = useCallback(() => {
     if (skipsLeft <= 0 || spinning) return;
+    setPending(null);
     setSkipsLeft(n => n - 1);
     spinNext(picks);
   }, [skipsLeft, spinning, picks, spinNext]);
@@ -605,6 +646,7 @@ export default function Unbeaten() {
 
   const handleNewDraft = useCallback(() => {
     setSquad(new Array(SQUAD_SIZE).fill(null));
+    setPending(null);
     setSimResult(null);
     setSimError(null);
     startDraft();
@@ -750,9 +792,30 @@ export default function Unbeaten() {
           ))}
         </div>
 
+        {pending && (
+          <div style={{
+            display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px",
+            padding: "10px 12px", marginBottom: "8px", borderRadius: "12px",
+            background: "rgba(233,69,96,0.08)", border: "1px solid var(--accent-border)",
+          }}>
+            <span style={{ fontSize: "11px", fontWeight: 700, color: "#fff" }}>
+              Choose a slot for <span style={{ color: "var(--accent)" }}>{pending.name}</span>
+              {pending.position && pending.role !== "Bowl" && (
+                <span style={{ color: "rgba(255,255,255,0.4)", fontWeight: 600 }}> · usually bats {POSITION_LABELS[pending.position].toLowerCase()}</span>
+              )}
+            </span>
+            <button onClick={() => setPending(null)} style={{
+              padding: "4px 10px", borderRadius: "8px", background: "rgba(255,255,255,0.05)",
+              border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.6)",
+              fontSize: "10px", fontWeight: 700, cursor: "pointer", flexShrink: 0,
+            }}>Cancel</button>
+          </div>
+        )}
+
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "4px" }}>
           {squad.map((p, i) => (
-            <XISlot key={i} index={i} player={p} onRemove={() => removePlayer(i)} />
+            <XISlot key={i} index={i} player={p} pending={pending}
+              onPlace={() => placePlayer(i)} onRemove={() => removePlayer(i)} />
           ))}
         </div>
 
@@ -877,10 +940,11 @@ export default function Unbeaten() {
                     transition: "background 0.15s",
                     cursor: canAdd ? "pointer" : "default",
                     opacity: canAdd ? 1 : 0.4,
+                    background: pending?.name === player.name ? "rgba(233,69,96,0.1)" : "transparent",
                   }}
-                  onClick={() => canAdd && addPlayer(player)}
+                  onClick={() => canAdd && selectPlayer(player)}
                   onMouseEnter={e => { if (canAdd) e.currentTarget.style.background = "rgba(233,69,96,0.04)"; }}
-                  onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}
+                  onMouseLeave={e => { e.currentTarget.style.background = pending?.name === player.name ? "rgba(233,69,96,0.1)" : "transparent"; }}
                 >
                   {/* Name + tags */}
                   <div style={{ display: "flex", flexDirection: "column", gap: "3px", minWidth: 0 }}>
@@ -918,7 +982,7 @@ export default function Unbeaten() {
                   <div style={{ display: "flex", justifyContent: "center" }}>
                     <button
                       disabled={!canAdd}
-                      onClick={(e) => { e.stopPropagation(); if (canAdd) addPlayer(player); }}
+                      onClick={(e) => { e.stopPropagation(); if (canAdd) selectPlayer(player); }}
                       style={{
                         width: "26px", height: "26px", borderRadius: "8px",
                         background: canAdd ? "var(--accent)" : "rgba(255,255,255,0.03)",
@@ -928,7 +992,7 @@ export default function Unbeaten() {
                         cursor: canAdd ? "pointer" : "default",
                         display: "flex", alignItems: "center", justifyContent: "center",
                       }}
-                    >+</button>
+                    >{pending?.name === player.name ? "✓" : "+"}</button>
                   </div>
                 </div>
               );
