@@ -38,8 +38,8 @@ import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from config import (
-    COMBINED_BALL_BY_BALL_CSV, DATA_DIR, FIRST_SEASON, IPL_2026_DIR, LAST_KNOWN_SEASON,
-    PROCESSED_MATCHES_CSV, RESULTS_DIR, SQLITE_DB_PATH,
+    ACTIVE_TEAMS_2027, COMBINED_BALL_BY_BALL_CSV, DATA_DIR, FIRST_SEASON, IPL_2026_DIR,
+    LAST_KNOWN_SEASON, PREDICT_SEASON, PROCESSED_MATCHES_CSV, RESULTS_DIR, SQLITE_DB_PATH,
 )
 from src.models.base_model import FEATURE_COLS
 from src.features.engineer import is_home_ground
@@ -188,6 +188,24 @@ def _season_pool(conn, season: int, tags: dict) -> list:
     } for r in df.itertuples()]
 
 
+def _opponent(model, team: str, team_name: str, strength_season: int, venue: str) -> dict:
+    """One opponent's XI win-probability grids, at the XI's ground and at theirs."""
+    s = get_team_strength_features(team, strength_season)
+    opp_home = is_home_ground(team, venue) if venue else 0
+    at_xi_home = _p_xi_wins(model, s["batting_strength"], s["bowling_strength"],
+                            NEUTRAL_VENUE, xi_home=1, opp_home=0)
+    at_opp_home = _p_xi_wins(model, s["batting_strength"], s["bowling_strength"],
+                             venue, xi_home=0, opp_home=opp_home)
+    return {
+        "team": team, "teamName": team_name,
+        "battingStr": round(s["batting_strength"], 4),
+        "bowlingStr": round(s["bowling_strength"], 4),
+        "homeVenue": venue,
+        "gridHome": np.round(at_xi_home, 4).tolist(),
+        "gridAway": np.round(at_opp_home, 4).tolist(),
+    }
+
+
 def build_unbeaten_grids(model, model_name: str) -> dict:
     matches = pd.read_csv(PROCESSED_MATCHES_CSV)
     home_venues = _season_home_venues(matches)
@@ -201,27 +219,24 @@ def build_unbeaten_grids(model, model_name: str) -> dict:
     for season in range(FIRST_SEASON, LAST_KNOWN_SEASON + 1):
         teams = [t for (t,) in conn.execute(
             "SELECT DISTINCT team FROM player_stats WHERE season = ? ORDER BY team", (season,))]
-        opponents = []
-        for team in teams:
-            s = get_team_strength_features(team, season)
-            # Retired franchises are folded into their successors in the match data
-            venue = home_venues.get((season, team)) or team_home.get(team) or NEUTRAL_VENUE
-            opp_home = is_home_ground(team, venue) if venue else 0
-            at_xi_home = _p_xi_wins(model, s["batting_strength"], s["bowling_strength"],
-                                    NEUTRAL_VENUE, xi_home=1, opp_home=0)
-            at_opp_home = _p_xi_wins(model, s["batting_strength"], s["bowling_strength"],
-                                     venue, xi_home=0, opp_home=opp_home)
-            opponents.append({
-                "team": team, "teamName": team_names.get(team, team),
-                "battingStr": round(s["batting_strength"], 4),
-                "bowlingStr": round(s["bowling_strength"], 4),
-                "homeVenue": venue,
-                "gridHome": np.round(at_xi_home, 4).tolist(),
-                "gridAway": np.round(at_opp_home, 4).tolist(),
-            })
+        # Retired franchises are folded into their successors in the match data
+        opponents = [
+            _opponent(model, team, team_names.get(team, team), season,
+                      home_venues.get((season, team)) or team_home.get(team) or NEUTRAL_VENUE)
+            for team in teams
+        ]
         seasons.append({"season": season, "opponents": opponents, "players": _season_pool(conn, season, tags)})
         print(f"  {season}: {len(opponents)} opponents, {len(seasons[-1]['players'])} players")
     conn.close()
+
+    # The league every Unbeaten draft plays in: the hypothetical IPL 2027, with
+    # each franchise at its latest (2026) squad strength and its 2027 home ground.
+    # It has no draftable players.
+    from src.prediction.predict_2027 import HOME_VENUE_2027
+    league = [_opponent(model, team, team_names.get(team, team), LAST_KNOWN_SEASON, HOME_VENUE_2027[team])
+              for team in ACTIVE_TEAMS_2027]
+    seasons.append({"season": PREDICT_SEASON, "opponents": league, "players": []})
+    print(f"  {PREDICT_SEASON} (league only): {len(league)} opponents")
 
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -232,6 +247,7 @@ def build_unbeaten_grids(model, model_name: str) -> dict:
             "batting": "mean batting average of the XI's top-3 averages / 60, clipped to [0, 1]",
             "bowling": "(12 - mean economy of the XI's top-3 wicket-takers) / 6, clipped to [0, 1]",
         },
+        "league_season": PREDICT_SEASON,
         "seasons": seasons,
     }
 
