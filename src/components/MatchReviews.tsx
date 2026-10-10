@@ -40,8 +40,66 @@ function RatingPip({ rating }: { rating: number }) {
   );
 }
 
+interface Sentiment {
+  label: "positive" | "neutral" | "negative";
+  compound: number;
+}
+
+interface Mood {
+  label: string;
+  emoji: string;
+  score: number;        // average VADER compound, -1 to 1
+  comments: number;
+  positive: number;     // % of scored comments
+  neutral: number;
+  negative: number;
+}
+
+const SENTIMENT_STYLE: Record<Sentiment["label"], { color: string; text: string }> = {
+  positive: { color: "#4ade80", text: "Positive" },
+  neutral:  { color: "rgba(255,255,255,0.45)", text: "Neutral" },
+  negative: { color: "#f87171", text: "Negative" },
+};
+
+// ── Community mood: AI sentiment of this match's comments ──
+function MoodCard({ mood }: { mood: Mood }) {
+  const bars: [keyof typeof SENTIMENT_STYLE, number][] = [
+    ["positive", mood.positive], ["neutral", mood.neutral], ["negative", mood.negative],
+  ];
+  return (
+    <div style={{ background: "var(--bg-card)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 16, padding: "14px 16px", marginBottom: 16 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+        <div>
+          <div style={{ fontSize: 9, fontWeight: 800, color: "rgba(255,255,255,0.35)", letterSpacing: "0.14em", textTransform: "uppercase" }}>
+            Community mood · AI
+          </div>
+          <div style={{ fontSize: 18, fontWeight: 800, color: "#fff", marginTop: 2 }}>{mood.emoji} {mood.label}</div>
+        </div>
+        <div style={{ fontSize: 10, color: "rgba(255,255,255,0.35)", fontWeight: 600, textAlign: "right" }}>
+          from {mood.comments} comment{mood.comments !== 1 ? "s" : ""}<br />
+          score {mood.score > 0 ? "+" : ""}{mood.score.toFixed(2)}
+        </div>
+      </div>
+      <div style={{ display: "flex", height: 8, borderRadius: 4, overflow: "hidden", background: "rgba(255,255,255,0.05)" }}>
+        {bars.map(([k, pct]) => pct > 0 && (
+          <div key={k} title={`${SENTIMENT_STYLE[k].text} ${pct}%`} style={{ width: `${pct}%`, background: SENTIMENT_STYLE[k].color }} />
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: 12, marginTop: 8 }}>
+        {bars.map(([k, pct]) => (
+          <span key={k} style={{ fontSize: 10, fontWeight: 700, color: SENTIMENT_STYLE[k].color }}>{SENTIMENT_STYLE[k].text} {pct}%</span>
+        ))}
+      </div>
+      <div style={{ fontSize: 9, color: "rgba(255,255,255,0.2)", marginTop: 8 }}>
+        Comments are classified by a sentiment model tuned for cricket talk, including Hinglish.
+      </div>
+    </div>
+  );
+}
+
 interface Review {
   _id: string;
+  sentiment?: Sentiment;
   username: string;
   rating: number;
   comment: string;
@@ -55,6 +113,7 @@ interface Review {
 
 export default function MatchReviews({ matchId }: { matchId: string }) {
   const [reviews, setReviews]       = useState<Review[]>([]);
+  const [mood, setMood]             = useState<Mood | null>(null);
   const [sort, setSort]             = useState<"likes"|"recent">("likes");
   const [loading, setLoading]       = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -81,7 +140,10 @@ export default function MatchReviews({ matchId }: { matchId: string }) {
     try {
       const res = await fetch(`${API}/api/reviews/${matchId}?sort=${sort}`);
       const data = await res.json();
-      if (data.success) setReviews(data.reviews);
+      if (data.success) {
+        setReviews(data.reviews);
+        setMood(data.mood ?? null);
+      }
     } catch {}
     setLoading(false);
   }
@@ -193,6 +255,8 @@ export default function MatchReviews({ matchId }: { matchId: string }) {
           ))}
         </div>
       </div>
+
+      {mood && <MoodCard mood={mood} />}
 
       {/* Username prompt */}
       {askName && (
@@ -316,6 +380,14 @@ export default function MatchReviews({ matchId }: { matchId: string }) {
                         @{review.username}
                       </span>
                       {isMe && <span style={{ fontSize: 8, fontWeight: 800, color: "var(--accent)", letterSpacing: "0.1em", border: "1px solid var(--accent-border)", padding: "1px 6px", borderRadius: 4 }}>YOU</span>}
+                      {review.comment && review.sentiment && (
+                        <span title={`AI sentiment score ${review.sentiment.compound.toFixed(2)}`} style={{
+                          fontSize: 8, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase",
+                          color: SENTIMENT_STYLE[review.sentiment.label].color,
+                          border: `1px solid ${SENTIMENT_STYLE[review.sentiment.label].color}55`,
+                          padding: "1px 6px", borderRadius: 4,
+                        }}>{SENTIMENT_STYLE[review.sentiment.label].text}</span>
+                      )}
                       <span style={{ fontSize: 9, color: "rgba(255,255,255,0.2)", marginLeft: "auto" }}>{timeAgo(review.createdAt)}</span>
                       <RatingPip rating={review.rating} />
                     </div>
