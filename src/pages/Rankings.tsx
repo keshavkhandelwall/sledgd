@@ -33,11 +33,9 @@ export default function Rankings() {
 
   return (
     <div style={{ 
-      minHeight: "100vh", background: "var(--bg-base)", color: "#fff", 
+      minHeight: "100vh", background: "var(--page-bg)", color: "#fff", 
       fontFamily: "var(--font-main)", paddingBottom: 100 
     }}>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;700;800&display=swap" />
-
       {/* Header */}
       <div style={{ 
         position: "sticky", top: 0, zIndex: 50, 
@@ -46,7 +44,7 @@ export default function Rankings() {
         padding: "0 20px", height: 60, display: "flex", alignItems: "center" 
       }}>
         <div style={{ width: 3, height: 16, background: "var(--accent)", marginRight: 10 }} />
-        <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 26, color: "#fff", letterSpacing: "0.1em", textTransform: "uppercase" }}>Leaderboards</span>
+        <span style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 800, color: "#fff", letterSpacing: "-0.03em" }}>Leaderboards</span>
       </div>
 
       <div style={{ maxWidth: 600, margin: "0 auto", padding: "20px" }}>

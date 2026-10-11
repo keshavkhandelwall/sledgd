@@ -2,13 +2,13 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
 const T = {
-  base: "#0D0E13", card: "#16171d", cardHover: "#1e1f26", elevated: "#1a1b22", input: "#12131a",
+  base: "#0a0c12", card: "rgba(255,255,255,0.05)", cardHover: "rgba(255,255,255,0.09)", elevated: "#141722", input: "rgba(255,255,255,0.05)",
   accent: "#E36F47", accentDim: "rgba(227,111,71,0.12)", accentBorder: "rgba(227,111,71,0.3)",
   textPrimary: "#ffffff", textSec: "#C5CED3", textMuted: "rgba(197,206,211,0.5)", textFaint: "rgba(197,206,211,0.2)",
-  border: "rgba(255,255,255,0.06)", borderStr: "rgba(255,255,255,0.10)", live: "#ff4757",
+  border: "rgba(255,255,255,0.10)", borderStr: "rgba(255,255,255,0.18)", live: "#b6ff3b",
 };
-const FH = "'Bebas Neue', sans-serif";
-const FB = "'DM Sans', sans-serif";
+const FH = "var(--font-display)";
+const FB = "var(--font-main)";
 const STADIUMS = [
   "/stadium1.jpg",
   "/stadium2.jpg",
@@ -46,7 +46,7 @@ function MockMatch() {
       </div>
       {[["MI", "Mumbai Indians", "186/4 (18.2 ov)", true], ["CSK", "Chennai Super Kings", "Yet to bat", false]].map(([code, full, score, hi]: any, i: number) => (
         <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-          <div style={{ width: 34, height: 34, borderRadius: "50%", background: code === "MI" ? "#004BA0" : "#F9CD05", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 800, color: code === "MI" ? "#fff" : "#000", fontFamily: FH, letterSpacing: "0.05em", flexShrink: 0 }}>{code}</div>
+          <div style={{ width: 34, height: 34, borderRadius: "50%", background: code === "MI" ? "#004BA0" : "#F9CD05", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 800, color: code === "MI" ? "#fff" : "#000", fontFamily: FH, letterSpacing: "-0.02em", flexShrink: 0 }}>{code}</div>
           <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: T.textPrimary }}>{full}</span>
           <span style={{ fontSize: 12, fontWeight: 700, color: hi ? T.accent : T.textMuted }}>{score}</span>
         </div>
@@ -68,7 +68,7 @@ function MockPlayerRate() {
             <div style={{ fontSize: 14, fontWeight: 600, color: T.textPrimary }}>{p.name}</div>
             <div style={{ fontSize: 10, color: T.textMuted, textTransform: "uppercase", letterSpacing: "0.1em" }}>{p.role}</div>
           </div>
-          <span style={{ fontFamily: FH, fontSize: 24, letterSpacing: "0.05em", color: p.r === 0 ? T.textFaint : p.r >= 8 ? "#43A047" : "#FF9800" }}>{p.r === 0 ? "0.0" : p.r.toFixed(1)}</span>
+          <span style={{ fontFamily: FH, fontSize: 24, letterSpacing: "-0.02em", color: p.r === 0 ? T.textFaint : p.r >= 8 ? "#43A047" : "#FF9800" }}>{p.r === 0 ? "0.0" : p.r.toFixed(1)}</span>
         </div>
       ))}
     </div>
@@ -98,7 +98,7 @@ function MockReview() {
 function MockShare() {
   return (
     <div style={{ background: `linear-gradient(135deg,#0D0E13,#1a1b22)`, borderRadius: 16, padding: 20, border: `1px solid ${T.accentBorder}`, fontFamily: FB, textAlign: "center" }}>
-      <div style={{ fontFamily: FH, fontSize: 24, color: T.accent, letterSpacing: "0.1em", marginBottom: 4 }}>SLEDGD</div>
+      <div style={{ fontFamily: FH, fontSize: 26, fontWeight: 800, color: T.textPrimary, letterSpacing: "-0.04em", marginBottom: 4 }}>sledgd<span style={{ color: T.accent }}>.</span></div>
       <div style={{ fontSize: 9, color: T.textMuted, letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: 16 }}>MI vs CSK · IPL 2026</div>
       <div style={{ display: "flex", justifyContent: "center", gap: 16, marginBottom: 14 }}>
         {[["BUMRAH", "9.2"], ["ROHIT", "7.8"], ["CHAHAR", "8.1"]].map(([n, s]) => (
@@ -125,7 +125,7 @@ function FeatureSection({ title, sub, mock, reverse }: { title: string; sub: str
   return (
     <div ref={ref} style={{ display: "flex", flexDirection: reverse ? "row-reverse" : "row", alignItems: "center", gap: 60, opacity: vis ? 1 : 0, transform: vis ? "none" : "translateY(40px)", transition: "opacity 0.7s ease,transform 0.7s ease", flexWrap: "wrap" }}>
       <div style={{ flex: "1 1 280px", minWidth: 0 }}>
-        <div style={{ fontFamily: FH, fontSize: "clamp(36px,5vw,52px)", letterSpacing: "0.06em", color: T.textPrimary, lineHeight: 1, marginBottom: 16, whiteSpace: "pre-line" }}>{title}</div>
+        <div style={{ fontFamily: FH, fontSize: "clamp(36px,5vw,52px)", letterSpacing: "-0.02em", color: T.textPrimary, lineHeight: 1, marginBottom: 16, whiteSpace: "pre-line" }}>{title}</div>
         <p style={{ fontFamily: FB, fontSize: 16, color: T.textSec, lineHeight: 1.7, margin: 0 }}>{sub}</p>
       </div>
       <div style={{ flex: "1 1 280px", minWidth: 0 }}>{mock}</div>
@@ -160,8 +160,8 @@ function WaitlistForm() {
   if (status === "done") return (
     <div style={{ textAlign: "center", padding: "18px 28px", background: "rgba(67,160,71,0.1)", border: "1px solid rgba(67,160,71,0.3)", borderRadius: 14, maxWidth: 420, margin: "0 auto" }}>
       <div style={{ fontSize: 28, marginBottom: 8 }}>🎉</div>
-      <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 22, letterSpacing: "0.08em", color: "#43A047", marginBottom: 4 }}>YOU'RE ON THE LIST!</div>
-      <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: "rgba(197,206,211,0.6)" }}>We'll email you when Sledgd opens up.</div>
+      <div style={{ fontFamily: "var(--font-display)", fontSize: 22, letterSpacing: "-0.02em", color: "#43A047", marginBottom: 4 }}>YOU'RE ON THE LIST!</div>
+      <div style={{ fontFamily: "var(--font-main)", fontSize: 13, color: "rgba(197,206,211,0.6)" }}>We'll email you when Sledgd opens up.</div>
     </div>
   );
 
@@ -177,7 +177,7 @@ function WaitlistForm() {
           background: "#12131a",
           border: "1px solid rgba(255,255,255,0.1)",
           borderRadius: 10, color: "#fff",
-          fontFamily: "'DM Sans', sans-serif",
+          fontFamily: "var(--font-main)",
           fontSize: 14, outline: "none",
           transition: "border-color 0.2s",
         }}
@@ -187,7 +187,7 @@ function WaitlistForm() {
       <button type="submit" disabled={status === "loading"} style={{
         padding: "14px 28px", background: "#E36F47",
         border: "none", borderRadius: 10,
-        color: "#fff", fontFamily: "'DM Sans', sans-serif",
+        color: "#fff", fontFamily: "var(--font-main)",
         fontSize: 14, fontWeight: 800, cursor: "pointer",
         whiteSpace: "nowrap", opacity: status === "loading" ? 0.7 : 1,
         boxShadow: "0 8px 32px rgba(227,111,71,0.35)",
@@ -195,7 +195,7 @@ function WaitlistForm() {
         {status === "loading" ? "Joining..." : "Join Waitlist →"}
       </button>
       {status === "error" && (
-        <p style={{ width: "100%", textAlign: "center", fontSize: 12, color: "#ff4757", margin: "4px 0 0", fontFamily: "'DM Sans', sans-serif" }}>
+        <p style={{ width: "100%", textAlign: "center", fontSize: 12, color: "#ff4757", margin: "4px 0 0", fontFamily: "var(--font-main)" }}>
           Something went wrong. Try again!
         </p>
       )}
@@ -292,7 +292,7 @@ function AuthModal({ onClose, mode, setMode }: { onClose: () => void; mode: "log
         {step === "auth" ? (
           <>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 22 }}>
-              <span style={{ fontFamily: FH, fontSize: 28, letterSpacing: "0.08em", color: T.textPrimary }}>{mode === "login" ? "WELCOME BACK" : "JOIN SLEDGD"}</span>
+              <span style={{ fontFamily: FH, fontSize: 28, letterSpacing: "-0.02em", color: T.textPrimary }}>{mode === "login" ? "WELCOME BACK" : "JOIN SLEDGD"}</span>
               <button onClick={onClose} style={{ background: "none", border: "none", color: T.textMuted, fontSize: 22, cursor: "pointer" }}>×</button>
             </div>
             <div style={{ display: "flex", background: T.card, borderRadius: 10, padding: 4, marginBottom: 20, border: `1px solid ${T.border}` }}>
@@ -316,7 +316,7 @@ function AuthModal({ onClose, mode, setMode }: { onClose: () => void; mode: "log
         ) : (
           <>
             <div style={{ marginBottom: 20 }}>
-              <div style={{ fontFamily: FH, fontSize: 28, letterSpacing: "0.08em", color: T.textPrimary, marginBottom: 4 }}>PICK YOUR TEAMS</div>
+              <div style={{ fontFamily: FH, fontSize: 28, letterSpacing: "-0.02em", color: T.textPrimary, marginBottom: 4 }}>PICK YOUR TEAMS</div>
               <div style={{ fontSize: 13, color: T.textMuted }}>We'll personalise your experience</div>
             </div>
             <div style={{ marginBottom: 18 }}>
@@ -324,7 +324,7 @@ function AuthModal({ onClose, mode, setMode }: { onClose: () => void; mode: "log
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                 {IPL_TEAMS.map(t => (
                   <button key={t.key} onClick={() => setIplTeam(t.key)} style={{ padding: "10px 12px", borderRadius: 10, background: iplTeam === t.key ? t.color : T.card, border: `1px solid ${iplTeam === t.key ? t.color : T.border}`, color: iplTeam === t.key ? t.text : T.textMuted, fontFamily: FB, fontSize: 12, fontWeight: 700, cursor: "pointer", transition: "all 0.15s", textAlign: "left" }}>
-                    <span style={{ fontFamily: FH, fontSize: 16, display: "block", letterSpacing: "0.06em" }}>{t.short}</span>
+                    <span style={{ fontFamily: FH, fontSize: 16, display: "block", letterSpacing: "-0.02em" }}>{t.short}</span>
                     <span style={{ fontSize: 10, opacity: 0.8 }}>{t.name.split(" ").slice(-2).join(" ")}</span>
                   </button>
                 ))}
@@ -369,7 +369,6 @@ export default function Landing() {
   return (
     <div style={{ minHeight: "100vh", background: T.base, color: T.textPrimary, fontFamily: FB }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700;800&display=swap');
         *,*::before,*::after{box-sizing:border-box;margin:0;}
         ::placeholder{color:rgba(197,206,211,0.3);}
         ::-webkit-scrollbar{width:4px;}
@@ -381,7 +380,7 @@ export default function Landing() {
       {/* NAVBAR */}
       <nav style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 200, height: 56, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 32px", background: "rgba(13,14,19,0.9)", backdropFilter: "blur(20px)", borderBottom: `1px solid ${T.border}` }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ fontFamily: FH, fontSize: 24, letterSpacing: "0.1em", color: T.textPrimary }}>SLEDGD</span>
+          <span style={{ fontFamily: FH, fontSize: 26, fontWeight: 800, letterSpacing: "-0.04em", color: T.textPrimary }}>sledgd<span style={{ color: T.accent }}>.</span></span>
           <span style={{ fontSize: 8, fontWeight: 700, letterSpacing: "0.18em", background: T.accent, color: "#fff", padding: "2px 7px", borderRadius: 4, fontFamily: FH }}>BETA</span>
         </div>
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
@@ -405,7 +404,7 @@ export default function Landing() {
               <span style={{ fontFamily: FB, fontSize: 11, fontWeight: 700, letterSpacing: "0.25em", color: T.live, textTransform: "uppercase" }}>IPL 2026 Season Live</span>
             </div>
 
-            <h1 style={{ fontFamily: FH, fontSize: "clamp(58px,9vw,96px)", letterSpacing: "0.04em", lineHeight: 0.95, marginBottom: 20 }}>
+            <h1 style={{ fontFamily: FH, fontSize: "clamp(58px,9vw,96px)", letterSpacing: "-0.02em", lineHeight: 0.95, marginBottom: 20 }}>
               <span style={{ color: T.textPrimary }}>RATE</span><br />
               <span style={{ color: T.accent }}>MATCHES.</span><br />
               <span style={{ color: T.textPrimary }}>SHARE</span><br />
@@ -425,7 +424,7 @@ export default function Landing() {
             <div style={{ display: "flex", gap: 32 }}>
               {[["10", "IPL Teams"], ["IPL", "2026"], ["Est.", "2026"]].map(([n, l]) => (
                 <div key={l + n}>
-                  <div style={{ fontFamily: FH, fontSize: 28, letterSpacing: "0.06em", color: T.accent }}>{n}</div>
+                  <div style={{ fontFamily: FH, fontSize: 28, letterSpacing: "-0.02em", color: T.accent }}>{n}</div>
                   <div style={{ fontSize: 11, color: T.textMuted, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase" }}>{l}</div>
                 </div>
               ))}
@@ -436,7 +435,7 @@ export default function Landing() {
           <div style={{ flex: "0 1 380px", animation: "fadeUp 0.7s 0.15s ease both" }}>
             <div style={{ background: T.elevated, borderRadius: 20, border: `1px solid ${T.borderStr}`, padding: "28px 28px 30px" }}>
               <div style={{ textAlign: "center", marginBottom: 20 }}>
-                <div style={{ fontFamily: FH, fontSize: 32, letterSpacing: "0.08em", color: T.textPrimary }}>SLEDGD</div>
+                <div style={{ fontFamily: FH, fontSize: 34, fontWeight: 800, letterSpacing: "-0.04em", color: T.textPrimary }}>sledgd<span style={{ color: T.accent }}>.</span></div>
                 <div style={{ fontFamily: FB, fontSize: 11, color: T.textMuted, letterSpacing: "0.18em", textTransform: "uppercase" }}>Est. 2026 · Cricket Community</div>
               </div>
               <div style={{ display: "flex", background: T.card, borderRadius: 10, padding: 4, marginBottom: 20, border: `1px solid ${T.border}` }}>
@@ -466,7 +465,7 @@ export default function Landing() {
       {/* HOW IT WORKS */}
       <section style={{ maxWidth: 1100, margin: "0 auto", padding: "100px 32px" }}>
         <div style={{ textAlign: "center", marginBottom: 80 }}>
-          <div style={{ fontFamily: FH, fontSize: "clamp(40px,6vw,64px)", letterSpacing: "0.06em", marginBottom: 12 }}>HOW IT WORKS</div>
+          <div style={{ fontFamily: FH, fontSize: "clamp(40px,6vw,64px)", letterSpacing: "-0.02em", marginBottom: 12 }}>HOW IT WORKS</div>
           <p style={{ fontFamily: FB, fontSize: 16, color: T.textSec, maxWidth: 480, margin: "0 auto" }}>Everything a cricket fan needs — in one place.</p>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 100 }}>
@@ -480,7 +479,7 @@ export default function Landing() {
       {/* JOIN */}
       <section style={{ background: T.card, borderTop: `1px solid ${T.border}`, borderBottom: `1px solid ${T.border}` }}>
         <div style={{ maxWidth: 700, margin: "0 auto", padding: "100px 32px", textAlign: "center" }}>
-          <div style={{ fontFamily: FH, fontSize: "clamp(40px,7vw,68px)", letterSpacing: "0.06em", lineHeight: 1.05, marginBottom: 16 }}>
+          <div style={{ fontFamily: FH, fontSize: "clamp(40px,7vw,68px)", letterSpacing: "-0.02em", lineHeight: 1.05, marginBottom: 16 }}>
             <span style={{ color: T.textPrimary }}>JOIN THE </span><span style={{ color: T.accent }}>SLEDGD</span><br />
             <span style={{ color: T.textPrimary }}>COMMUNITY</span>
           </div>
@@ -492,7 +491,7 @@ export default function Landing() {
 
       {/* FOOTER */}
       <footer style={{ padding: "28px 32px", textAlign: "center", borderTop: `1px solid ${T.border}` }}>
-        <div style={{ fontFamily: FH, fontSize: 20, letterSpacing: "0.1em", color: T.textPrimary, marginBottom: 6 }}>SLEDGD</div>
+        <div style={{ fontFamily: FH, fontSize: 22, fontWeight: 800, letterSpacing: "-0.04em", color: T.textPrimary, marginBottom: 6 }}>sledgd<span style={{ color: T.accent }}>.</span></div>
         <p style={{ fontFamily: FB, fontSize: 12, color: T.textFaint }}>© 2026 Sledgd · Built for cricket fans</p>
       </footer>
 

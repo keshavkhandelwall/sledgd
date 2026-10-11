@@ -43,14 +43,14 @@ function NavBar() {
       position: "sticky", top: 0, zIndex: 100,
       display: "flex", alignItems: "center", justifyContent: "space-between",
       padding: "0 20px", height: "56px",
-      background: "rgba(14,14,26,0.95)", backdropFilter: "blur(20px)",
+      background: "var(--nav-bg)", backdropFilter: "blur(20px)",
       borderBottom: "1px solid rgba(255,255,255,0.05)"
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
         <span onClick={() => navigate("/")} style={{
-          fontFamily: "var(--font-display)", fontSize: "22px",
-          color: "var(--accent)", letterSpacing: "0.08em", cursor: "pointer",
-        }}>SLEDGD</span>
+          fontFamily: "var(--font-display)", fontSize: "24px", fontWeight: 800,
+          color: "#fff", letterSpacing: "-0.04em", cursor: "pointer",
+        }}>sledgd<span style={{ color: "var(--accent)" }}>.</span></span>
         <span style={{
           fontSize: "8px", fontWeight: 800, letterSpacing: "0.2em", color: "var(--accent)",
           background: "var(--accent-dim)", border: "1px solid var(--accent-border)",
@@ -196,7 +196,7 @@ function PlayerSearch({ onSelect }: { onSelect: (name: string) => void }) {
           placeholder="Search any IPL player…"
           style={{
             flex: 1, background: "none", border: "none", outline: "none",
-            color: "#fff", fontSize: "14px", fontFamily: "'DM Sans', sans-serif",
+            color: "#fff", fontSize: "14px", fontFamily: "var(--font-main)",
           }}
         />
         {query && (
@@ -262,7 +262,7 @@ function PlayerCard({ player }: { player: PlayerData }) {
       }}>
         <ImpactRing score={impact.impactScore} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: "22px", fontWeight: 900, color: "#fff", fontFamily: "var(--font-display)", letterSpacing: "0.05em", lineHeight: 1.1 }}>
+          <div style={{ fontSize: "22px", fontWeight: 900, color: "#fff", fontFamily: "var(--font-display)", letterSpacing: "-0.02em", lineHeight: 1.1 }}>
             {player.name}
           </div>
           <div style={{ fontSize: "10px", color: "rgba(255,255,255,0.3)", marginTop: "4px", lineHeight: 1.6 }}>
@@ -483,8 +483,7 @@ export default function PlayerProfile() {
   }, [selectedPlayer]);
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg-base)", color: "#fff", fontFamily: "'DM Sans', sans-serif", paddingBottom: "100px" }}>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;700;800&display=swap" />
+    <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", fontFamily: "var(--font-main)", paddingBottom: "100px" }}>
       <NavBar />
 
       <PlayerSearch onSelect={setSelectedPlayer} />

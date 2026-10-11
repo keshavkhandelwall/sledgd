@@ -5,17 +5,17 @@ import { TeamBadge, ratingColor } from "../components/cricket";
 
 // ── Brand ─────────────────────────────────────────────────────
 const B = {
-  bg:      "#0A0A0A",
-  surface: "#111111",
-  s2:      "#181818",
-  border:  "rgba(255,255,255,0.07)",
+  bg:      "#0a0c12",
+  surface: "#141722",
+  s2:      "rgba(255,255,255,0.07)",
+  border:  "rgba(255,255,255,0.10)",
   white:   "#FFFFFF",
   dim:     "rgba(255,255,255,0.4)",
   dimmer:  "rgba(255,255,255,0.18)",
   green:   "#00FF1E",
   red:     "#FF3B3B",
-};
-const F = { h: "'Bebas Neue', sans-serif", b: "'DM Sans', sans-serif" };
+}
+const F = { h: "var(--font-display)", b: "var(--font-main)" };
 
 const API = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
 
@@ -255,8 +255,8 @@ export default function PlayerRate() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: B.bg, color: B.white, paddingBottom: 100, fontFamily: F.b }}>
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;600;700;800&display=swap'); *{box-sizing:border-box;}`}</style>
+    <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: B.white, paddingBottom: 100, fontFamily: F.b }}>
+      <style>{`*{box-sizing:border-box;}`}</style>
 
       {/* Header */}
       <div style={{

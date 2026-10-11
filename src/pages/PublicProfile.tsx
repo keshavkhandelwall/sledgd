@@ -39,7 +39,7 @@ export default function PublicProfile() {
   }
 
   if (loading) return (
-    <div style={{ minHeight: "100vh", background: "#0B0B0C", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Inter, sans-serif" }}>
+    <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--font-main)" }}>
       <div style={{ textAlign: "center" }}>
         <div style={{ fontSize: 32 }}>👤</div>
         <div style={{ color: "rgba(255,255,255,0.3)", marginTop: 12 }}>Loading profile...</div>
@@ -48,7 +48,7 @@ export default function PublicProfile() {
   );
 
   if (!profile) return (
-    <div style={{ minHeight: "100vh", background: "#0B0B0C", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Inter, sans-serif" }}>
+    <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--font-main)" }}>
       <div style={{ textAlign: "center" }}>
         <div style={{ fontSize: 32 }}>🤷</div>
         <div style={{ color: "rgba(255,255,255,0.3)", marginTop: 12 }}>User not found</div>
@@ -61,9 +61,7 @@ export default function PublicProfile() {
   const avatarColor = colors[(username||"a").charCodeAt(0) % colors.length];
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0B0B0C", color: "#fff", fontFamily: "'Inter', sans-serif", paddingBottom: 40 }}>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
-
+    <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", fontFamily: "var(--font-main)", paddingBottom: 40 }}>
       {/* Nav */}
       <div style={{ position: "sticky", top: 0, zIndex: 50, background: "rgba(11,11,12,0.92)", backdropFilter: "blur(20px)", borderBottom: "1px solid rgba(255,255,255,0.05)", padding: "0 20px", height: 52, display: "flex", alignItems: "center", gap: 12 }}>
         <button onClick={() => navigate(-1)} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.4)", cursor: "pointer", fontSize: 13, fontWeight: 700 }}>← Back</button>

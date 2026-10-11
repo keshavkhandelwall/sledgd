@@ -3,17 +3,24 @@
    ============================================================ */
 
 :root {
-  /* ── Backgrounds ── */
-  --bg-base:       #0E0E1A;   /* page base — deep sports navy/black */
-  --bg-card:       #1c2130;   /* fallback flat card */
-  --bg-card-grad:  linear-gradient(160deg, #242938 0%, #171b26 100%);
-  --bg-card-hover: #1e1f26;   /* card hover */
-  --bg-elevated:   #1a1b22;   /* modals */
-  --bg-surface:    #161625;   /* secondary surfaces */
-  --bg-input:      #12131a;   /* inputs */
-  --bg-pill:       #1e1f28;   /* pill buttons, tags */
+  /* ── Backgrounds: "Stadium Floodlights" ──
+     A near-black base lit from the top corners: white floodlight on the left and the
+     user's team colour (--accent, set by ThemeHandler) on the right. */
+  --bg-base:       #0a0c12;
+  --page-bg:
+    radial-gradient(620px 380px at 8% -70px, rgba(255,255,255,0.15), transparent 70%),
+    radial-gradient(680px 420px at 96% -70px, color-mix(in srgb, var(--accent) 42%, transparent), transparent 70%),
+    #0a0c12;
+  --bg-card:       rgba(255,255,255,0.045);
+  --bg-card-grad:  linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.035) 100%);
+  --bg-card-hover: rgba(255,255,255,0.08);
+  --bg-elevated:   #141722;   /* modals */
+  --bg-surface:    rgba(255,255,255,0.05);
+  --bg-input:      rgba(255,255,255,0.05);
+  --bg-pill:       rgba(255,255,255,0.06);
+  --nav-bg:        rgba(10,12,18,0.72);
 
-  /* ── Accent — Home's premium pink-red ── */
+  /* ── Accent: default pink-red; the user's team colour replaces it (ThemeHandler) ── */
   --accent:        #E94560;
   --accent-dim:    rgba(233,69,96,0.1);
   --accent-border: rgba(233,69,96,0.25);
@@ -21,17 +28,17 @@
 
   /* ── Text ── */
   --text-primary:   #ffffff;
-  --text-secondary: #C5CED3;
-  --text-muted:     rgba(197,206,211,0.5);
-  --text-faint:     rgba(197,206,211,0.2);
+  --text-secondary: #c9d1e0;
+  --text-muted:     rgba(201,209,224,0.55);
+  --text-faint:     rgba(201,209,224,0.22);
 
   /* ── Borders ── */
-  --border:         rgba(255,255,255,0.06);
-  --border-strong:  rgba(255,255,255,0.12);
+  --border:         rgba(255,255,255,0.10);
+  --border-strong:  rgba(255,255,255,0.18);
 
   /* ── Live ── */
-  --live:     #ff4444;
-  --live-dim: rgba(255,68,68,0.15);
+  --live:     #b6ff3b;
+  --live-dim: rgba(182,255,59,0.14);
 
   /* ── Rating colours ── */
   --rating-low:   #e53935;
@@ -40,19 +47,19 @@
   --rating-great: #1E88E5;
 
   /* ── Radius ── */
-  --radius-sm:   8px;
-  --radius-md:   14px;
-  --radius-lg:   16px; /* Match Home's card radius */
-  --radius-xl:   24px;
+  --radius-sm:   10px;
+  --radius-md:   16px;
+  --radius-lg:   20px;
+  --radius-xl:   26px;
   --radius-pill: 100px;
 
   /* ── Font ── */
-  --font-main:    'DM Sans', sans-serif;
-  --font-display: 'Bebas Neue', sans-serif;
+  --font-main:    'Sora', 'Inter', sans-serif;
+  --font-display: 'Sora', 'Inter', sans-serif;
 
   /* ── Shadows ── */
   --shadow-accent: 0 8px 32px rgba(233,69,96,0.25);
-  --shadow-card:   0 4px 12px rgba(0,0,0,0.3);
+  --shadow-card:   0 18px 44px rgba(0,0,0,0.42);
 }
 
 /* ── Base ── */
@@ -60,14 +67,15 @@
 
 body {
   margin: 0;
-  background: var(--bg-base);
+  background: var(--page-bg);
+  background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-main);
   -webkit-font-smoothing: antialiased;
 }
 
 /* ── Scrollbar ── */
-::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar { width: 4px; height: 0; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 4px; }
 
@@ -92,7 +100,7 @@ body {
 .sledgd-nav {
   position: sticky; top: 0; z-index: 100;
   height: 52px;
-  background: rgba(13,14,19,0.95);
+  background: var(--nav-bg);
   backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--border);
   display: flex; align-items: center;
@@ -102,8 +110,18 @@ body {
 /* ── Bottom nav ── */
 .bottom-nav {
   position: fixed; bottom: 0; left: 0; right: 0;
-  background: rgba(13,14,19,0.97);
+  background: var(--nav-bg);
   backdrop-filter: blur(20px);
   border-top: 1px solid var(--border);
   display: flex; z-index: 100;
+}
+
+/* Older WebViews without color-mix(): same floodlights with a fixed accent */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  :root {
+    --page-bg:
+      radial-gradient(620px 380px at 8% -70px, rgba(255,255,255,0.15), transparent 70%),
+      radial-gradient(680px 420px at 96% -70px, rgba(233,69,96,0.36), transparent 70%),
+      #0a0c12;
+  }
 }

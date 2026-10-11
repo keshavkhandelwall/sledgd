@@ -220,7 +220,7 @@ function ScoreBadge({ name, score, highlight, size = 64 }: { name: string; score
         boxShadow: highlight ? "var(--shadow-accent)" : "none"
       }}>
         <div style={{ width: "100%", height: "100%", background: `url(${flag}) center/cover no-repeat`, opacity: 0.2, filter: "blur(4px)", position: "absolute", zIndex: 0 }} />
-        <span style={{ fontSize: size * 0.3, fontWeight: 900, color: "var(--text-primary)", zIndex: 1, fontFamily: "var(--font-display)", letterSpacing: "0.05em" }}>{code}</span>
+        <span style={{ fontSize: size * 0.3, fontWeight: 900, color: "var(--text-primary)", zIndex: 1, fontFamily: "var(--font-display)", letterSpacing: "-0.02em" }}>{code}</span>
       </div>
       <div style={{ textAlign: "center" }}>
         <div style={{ fontSize: "18px", fontWeight: 900, fontFamily: "var(--font-display)", color: "var(--text-primary)" }}>{code}</div>
@@ -491,7 +491,7 @@ function RatingBadge({ value }: { value: number }) {
   const color = typeof colorObj === "string" ? colorObj : colorObj.bg;
   return (
     <span style={{
-      fontFamily: "var(--font-display)", fontSize: 18, letterSpacing: "0.05em",
+      fontFamily: "var(--font-display)", fontSize: 18, letterSpacing: "-0.02em",
       color: value === 0 ? "rgba(255,255,255,0.1)" : color,
       minWidth: 40, textAlign: "right",
     }}>
@@ -605,7 +605,7 @@ function RatingSheet({ player, rating, onChange, onClose }: {
         </div>
 
         <div style={{ width: "100%", background: "rgba(255,255,255,0.02)", borderRadius: "20px", padding: "20px 16px", marginBottom: 24, border: "1px solid var(--border)" }}>
-          <div style={{ fontSize: 42, fontWeight: 900, color: rc.bg, fontFamily: "var(--font-display)", letterSpacing: "0.02em", marginBottom: 12 }}>
+          <div style={{ fontSize: 42, fontWeight: 900, color: rc.bg, fontFamily: "var(--font-display)", letterSpacing: "-0.02em", marginBottom: 12 }}>
             {rating === 0 ? "0.0" : rating.toFixed(1)}
           </div>
           
@@ -762,7 +762,7 @@ function PitchRatingModal({ matchId, t1, t2, t1Full, t2Full, onClose }: {
         <div style={{ padding: "20px 24px 32px", background: "linear-gradient(to top, rgba(11,11,12,0.9), transparent)", position: "relative", zIndex: 10 }}>
            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
               <span style={{ fontSize: 13, fontWeight: 700, color: "rgba(255,255,255,0.2)" }}>@you</span>
-              <span style={{ fontSize: 14, fontWeight: 900, color: "var(--accent)", fontFamily: "var(--font-display)", letterSpacing: "0.1em" }}>SLEDGD</span>
+              <span style={{ fontSize: 14, fontWeight: 900, color: "var(--accent)", fontFamily: "var(--font-display)", letterSpacing: "-0.02em" }}>SLEDGD</span>
            </div>
            
            <div style={{ display: "flex", gap: 12 }}>
@@ -912,13 +912,13 @@ export default function MatchDetail() {
 
 
   if (loading) return (
-    <div style={{ minHeight: "100vh", background: "var(--bg-base)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--font-main)" }}>
+    <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--font-main)" }}>
       <div style={{ fontSize: "13px", color: "var(--text-muted)" }}>Loading match…</div>
     </div>
   );
 
   if (!match) return (
-    <div style={{ minHeight: "100vh", background: "var(--bg-base)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 16 }}>
+    <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 16 }}>
       <p style={{ color: "var(--text-muted)" }}>Match not found</p>
       <button onClick={() => navigate("/home")} style={{ padding: "10px 24px", background: "var(--accent)", border: "none", borderRadius: "100px", color: "#fff", fontWeight: 800 }}>Back to Home</button>
     </div>
@@ -928,11 +928,11 @@ export default function MatchDetail() {
   const t2 = match.team2_full || match.team2;
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg-base)", color: "#fff", fontFamily: "var(--font-main)", paddingBottom: 100 }}>
+    <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", fontFamily: "var(--font-main)", paddingBottom: 100 }}>
       {/* Mini Nav */}
       <nav style={{
         position: "sticky", top: 0, zIndex: 100, height: "56px",
-        background: "rgba(14,14,26,0.95)", backdropFilter: "blur(20px)",
+        background: "var(--nav-bg)", backdropFilter: "blur(20px)",
         borderBottom: "1px solid var(--border)", display: "flex", alignItems: "center", padding: "0 20px"
       }}>
         <button onClick={() => navigate("/home")} style={{ background: "none", border: "none", color: "var(--text-muted)", fontSize: "14px", fontWeight: 700, cursor: "pointer" }}>← Back</button>
@@ -952,7 +952,7 @@ export default function MatchDetail() {
           <div style={{ fontSize: "10px", fontWeight: 800, color: "var(--accent)", letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: 12 }}>
             {match.matchType || "T20"} · {match.series || "Indian Premier League 2026"}
           </div>
-          <h1 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(36px, 8vw, 56px)", fontWeight: 400, margin: "0 0 4px", lineHeight: 1 }}>
+          <h1 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(24px, 6.6vw, 34px)", fontWeight: 800, margin: "0 0 6px", lineHeight: 1.15, letterSpacing: "-0.03em" }}>
             {t1} VS {t2}
           </h1>
           <p style={{ fontSize: "12px", color: "var(--text-muted)" }}>TBA · {match.date}</p>
