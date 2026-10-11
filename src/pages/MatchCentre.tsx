@@ -69,7 +69,7 @@ function MatchRow({ match, tag, onClick }: { match: Match; tag?: string; onClick
           {tag ? `${tag} · ` : ""}{match.date}{match.matchType ? ` · ${match.matchType}` : ""}
         </span>
         {match.is_live && (
-          <span style={{ display: "flex", alignItems: "center", gap: 4, background: "rgba(233,69,96,0.15)", padding: "2px 6px", borderRadius: 4, flexShrink: 0 }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 4, background: "color-mix(in srgb, var(--accent) 15%, transparent)", padding: "2px 6px", borderRadius: 4, flexShrink: 0 }}>
             <span style={{ width: 4, height: 4, borderRadius: "50%", background: "var(--live)", boxShadow: "0 0 6px var(--live)" }} />
             <span style={{ fontSize: "8px", fontWeight: 800, letterSpacing: "0.2em", color: "var(--live)" }}>LIVE</span>
           </span>
@@ -173,8 +173,8 @@ function IplSeasonView({ matches, open }: { matches: Match[]; open: (m: Match) =
         <div onClick={() => open(final!)} style={{ marginTop: 20, padding: "18px 20px", borderRadius: "var(--radius-xl)", border: "2px solid var(--accent-border)", background: "var(--bg-card-grad)", display: "flex", alignItems: "center", gap: 14, cursor: "pointer" }}>
           <TeamBadge teamName={champion} size={44} />
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.2em", color: "var(--accent)", textTransform: "uppercase" }}>IPL 2026 Champions</div>
-            <div style={{ fontFamily: "var(--font-display)", fontSize: 24, letterSpacing: "0.04em", color: "#fff" }}>{champion}</div>
+            <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: "-0.02em", color: "var(--accent)", textTransform: "uppercase" }}>IPL 2026 Champions</div>
+            <div style={{ fontFamily: "var(--font-display)", fontSize: 24, letterSpacing: "-0.02em", color: "#fff" }}>{champion}</div>
             <div style={{ fontSize: 11, color: "rgba(255,255,255,0.5)" }}>{final!.status} · {final!.team1} vs {final!.team2}</div>
           </div>
         </div>
@@ -220,16 +220,14 @@ export default function MatchCentre() {
   );
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg-base)", color: "#fff", fontFamily: "'DM Sans', sans-serif", paddingBottom: 88 }}>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;700;800&display=swap" />
-
+    <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", fontFamily: "var(--font-main)", paddingBottom: 88 }}>
       <nav style={{
         position: "sticky", top: 0, zIndex: 100, display: "flex", alignItems: "center", gap: 14,
-        padding: "0 24px", height: 56, background: "rgba(14,14,26,0.95)", backdropFilter: "blur(20px)",
+        padding: "0 24px", height: 56, background: "var(--nav-bg)", backdropFilter: "blur(20px)",
         borderBottom: "1px solid rgba(255,255,255,0.05)",
       }}>
         <button onClick={() => navigate("/home")} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.6)", fontSize: 14, fontWeight: 700, cursor: "pointer", padding: 0 }}>← Back</button>
-        <span style={{ fontFamily: "var(--font-display)", fontSize: 22, color: "var(--accent)", letterSpacing: "0.08em", textShadow: "0 0 24px var(--accent-glow)" }}>MATCH CENTRE</span>
+        <span style={{ fontFamily: "var(--font-display)", fontSize: 20, fontWeight: 800, color: "#fff", letterSpacing: "-0.03em" }}>Match Centre</span>
       </nav>
 
       <div style={{ maxWidth: 1100, margin: "0 auto", padding: "16px 24px 0" }}>

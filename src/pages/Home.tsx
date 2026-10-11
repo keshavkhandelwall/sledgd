@@ -148,61 +148,40 @@ function extractWinner(status: string): string {
 // ── NavBar ────────────────────────────────────────────────────
 function NavBar() {
   const navigate = useNavigate();
-  const iconBtn: React.CSSProperties = {
-    width: "34px", height: "34px", borderRadius: "10px",
-    background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)",
-    color: "rgba(255,255,255,0.4)", display: "flex", alignItems: "center",
-    justifyContent: "center", cursor: "pointer", flexShrink: 0,
-  };
+  const initial = (localStorage.getItem("sledgd_username") || "U").charAt(0).toUpperCase();
   return (
     <nav style={{
       position: "sticky", top: 0, zIndex: 100,
       display: "flex", alignItems: "center", justifyContent: "space-between",
-      padding: "0 24px", height: "56px",
-      background: "rgba(14,14,26,0.95)", backdropFilter: "blur(20px)",
-      borderBottom: "1px solid rgba(255,255,255,0.05)"
+      padding: "0 20px", height: "60px",
+      background: "var(--nav-bg)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
+      borderBottom: "1px solid var(--border)"
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
         <span onClick={() => navigate("/")} style={{
-          fontFamily: "var(--font-display)", fontSize: "22px",
-          color: "var(--accent)", letterSpacing: "0.08em", cursor: "pointer",
-          textShadow: "0 0 24px var(--accent-glow)"
-        }}>SLEDGD</span>
+          fontFamily: "var(--font-display)", fontSize: "25px", fontWeight: 800,
+          letterSpacing: "-0.04em", color: "#fff", cursor: "pointer",
+        }}>sledgd<span style={{ color: "var(--accent)" }}>.</span></span>
         <span style={{
-          fontSize: "8px", fontWeight: 800, letterSpacing: "0.2em", color: "var(--accent)",
+          fontSize: "9px", fontWeight: 700, letterSpacing: "0.16em", color: "var(--accent)",
           background: "var(--accent-dim)", border: "1px solid var(--accent-border)",
-          padding: "2px 7px", borderRadius: "100px"
+          padding: "3px 8px", borderRadius: "100px"
         }}>BETA</span>
       </div>
-      <div style={{ display: "flex", gap: "6px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
         <button onClick={() => navigate("/match-centre")} style={{
-          fontSize: "9px", fontWeight: 800, letterSpacing: "0.2em", color: "var(--accent)", textTransform: "uppercase",
-          background: "var(--accent-dim)", border: "1px solid var(--accent-border)", borderRadius: "100px",
-          padding: "6px 12px", cursor: "pointer"
+          fontFamily: "var(--font-main)", fontSize: "12px", fontWeight: 600, color: "rgba(255,255,255,0.85)",
+          background: "rgba(255,255,255,0.07)", border: "1px solid var(--border)", borderRadius: "100px",
+          padding: "8px 14px", cursor: "pointer", whiteSpace: "nowrap",
         }}>
-          Match Centre →
+          Match Centre
         </button>
-        <button onClick={() => navigate("/unbeaten")} style={{
-          fontSize: "9px", fontWeight: 800, letterSpacing: "0.2em", color: "var(--accent)", textTransform: "uppercase",
-          background: "var(--accent-dim)", border: "1px solid var(--accent-border)", borderRadius: "100px",
-          padding: "6px 12px", cursor: "pointer"
-        }}>
-          14-0 →
-        </button>
-      </div>
-      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-        <button style={iconBtn}>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.35-4.35" /></svg>
-        </button>
-        <button style={iconBtn}>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg>
-        </button>
-        <button onClick={() => navigate("/profile")} style={{
-          width: "34px", height: "34px", borderRadius: "50%",
-          background: "var(--accent)",
-          border: "none", color: "#fff", fontWeight: 800, fontSize: "13px",
+        <button onClick={() => navigate("/profile")} aria-label="Profile" style={{
+          width: "36px", height: "36px", borderRadius: "50%",
+          background: "linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #ffffff))",
+          border: "none", color: "#fff", fontFamily: "var(--font-main)", fontWeight: 800, fontSize: "14px",
           cursor: "pointer", boxShadow: "var(--shadow-accent)"
-        }}>U</button>
+        }}>{initial}</button>
       </div>
     </nav>
   );
@@ -216,9 +195,9 @@ function DateNav({ dates, selected, onChange }: {
   const canPrev = idx > 0;
   const canNext = idx < dates.length - 1;
   const navBtn = (enabled: boolean): React.CSSProperties => ({
-    width: "38px", height: "38px", borderRadius: "12px",
-    background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)",
-    color: enabled ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.15)",
+    width: "40px", height: "40px", borderRadius: "14px",
+    background: "rgba(255,255,255,0.06)", border: "1px solid var(--border)",
+    color: enabled ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.18)",
     display: "flex", alignItems: "center", justifyContent: "center",
     cursor: enabled ? "pointer" : "default", flexShrink: 0, transition: "all 0.15s",
   });
@@ -229,14 +208,14 @@ function DateNav({ dates, selected, onChange }: {
       </button>
       <div style={{
         flex: 1,
-        background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
-        borderRadius: "14px", padding: "11px 18px",
+        background: "rgba(255,255,255,0.06)", border: "1px solid var(--border)",
+        borderRadius: "16px", padding: "12px 18px",
         display: "flex", alignItems: "center", justifyContent: "center", gap: "9px",
       }}>
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="2" strokeLinecap="round">
           <rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
         </svg>
-        <span style={{ fontSize: "13px", fontWeight: 800, color: "#fff", letterSpacing: "0.03em" }}>
+        <span style={{ fontSize: "13px", fontWeight: 700, color: "#fff", letterSpacing: "0.01em" }}>
           {formatDateLabel(selected)}
         </span>
       </div>
@@ -257,7 +236,7 @@ function RatingBadge({ rating, count }: { rating: number; count: number }) {
   );
   return (
     <div style={{ textAlign: "center", minWidth: "52px" }}>
-      <div style={{ fontSize: "26px", fontWeight: 900, color, lineHeight: 1, fontFamily: "var(--font-display)", letterSpacing: "0.02em" }}>
+      <div style={{ fontSize: "26px", fontWeight: 900, color, lineHeight: 1, fontFamily: "var(--font-display)", letterSpacing: "-0.02em" }}>
         {rating.toFixed(1)}
       </div>
       <div style={{ fontSize: "8px", color: "rgba(255,255,255,0.22)", fontWeight: 700, marginTop: "2px" }}>
@@ -291,14 +270,16 @@ function MatchCard({ match, onClick }: { match: Match; onClick: () => void }) {
       onMouseLeave={() => setHov(false)}
       style={{
         background: "var(--bg-card-grad)",
-        border: `1px solid ${hov ? "rgba(255,255,255,0.15)" : "var(--border)"}`,
-        borderRadius: "var(--radius-lg)",
-        padding: "16px",
+        border: `1px solid ${hov ? "var(--border-strong)" : "var(--border)"}`,
+        borderRadius: "var(--radius-xl)",
+        padding: "18px",
         cursor: "pointer",
         transition: "all 0.2s ease-in-out",
-        boxShadow: hov ? "0 8px 24px rgba(0,0,0,0.5)" : "0 4px 12px rgba(0,0,0,0.3)",
-        minWidth: "260px",
-        width: "260px",
+        backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
+        boxShadow: hov ? "0 24px 56px rgba(0,0,0,0.55)" : "var(--shadow-card)",
+        transform: hov ? "translateY(-2px)" : "none",
+        minWidth: "272px",
+        width: "272px",
         flexShrink: 0,
         display: "flex",
         flexDirection: "column",
@@ -307,9 +288,9 @@ function MatchCard({ match, onClick }: { match: Match; onClick: () => void }) {
     >
       {/* Live Badge Overlay */}
       {isLiveMatch && (
-        <div style={{ position: "absolute", top: 12, right: 12, display: "flex", alignItems: "center", gap: "4px", background: "rgba(233,69,96,0.15)", padding: "2px 6px", borderRadius: "4px" }}>
+        <div style={{ position: "absolute", top: 12, right: 12, display: "flex", alignItems: "center", gap: "4px", background: "var(--live-dim)", padding: "3px 8px", borderRadius: "100px" }}>
           <span style={{ width: "4px", height: "4px", borderRadius: "50%", background: "var(--live)", boxShadow: "0 0 6px var(--live)", display: "inline-block" }} />
-          <span style={{ fontSize: "8px", fontWeight: 800, letterSpacing: "0.2em", color: "var(--live)" }}>LIVE</span>
+          <span style={{ fontSize: "9px", fontWeight: 700, letterSpacing: "0.16em", color: "var(--live)" }}>LIVE</span>
         </div>
       )}
 
@@ -343,7 +324,7 @@ function MatchCard({ match, onClick }: { match: Match; onClick: () => void }) {
 
         {/* Match Status / Winner */}
         {match.status && (
-          <div style={{ textAlign: "center", marginTop: "10px", fontSize: "9px", color: "var(--accent)", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          <div style={{ textAlign: "center", marginTop: "10px", fontSize: "10px", color: "var(--accent)", fontWeight: 700, letterSpacing: "0.02em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {isPast ? winner : match.status}
           </div>
         )}
@@ -352,7 +333,7 @@ function MatchCard({ match, onClick }: { match: Match; onClick: () => void }) {
       {/* Footer Footer Footer */}
       <div style={{
         display: "flex", alignItems: "center", justifyContent: "space-between",
-        borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: "14px", height: "46px"
+        borderTop: "1px solid var(--border)", paddingTop: "14px", height: "46px"
       }}>
         {/* Users icon + count */}
         <div style={{ display: "flex", alignItems: "center", gap: "5px", color: "rgba(255,255,255,0.6)", fontSize: "10px", fontWeight: 600, width: "33%" }}>
@@ -362,7 +343,7 @@ function MatchCard({ match, onClick }: { match: Match; onClick: () => void }) {
 
         {/* Action Rating */}
         <div style={{
-          fontFamily: "var(--font-display)", fontSize: "38px", color, lineHeight: 1, letterSpacing: "1px", alignSelf: "center", flexShrink: 0
+          fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "32px", color, lineHeight: 1, letterSpacing: "-0.03em", alignSelf: "center", flexShrink: 0
         }}>
           {ratingData.rating > 0 ? ratingData.rating.toFixed(1) : "—"}
         </div>
@@ -384,7 +365,7 @@ function LiveStrip({ matches, onCardClick }: { matches: Match[]; onCardClick: (m
     <div style={{ margin: "16px 24px 0" }}>
       <div style={{ display: "flex", alignItems: "center", gap: "7px", marginBottom: "10px" }}>
         <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: "var(--live)", boxShadow: "0 0 8px var(--live)", display: "inline-block" }} />
-        <span style={{ fontSize: "10px", fontWeight: 800, letterSpacing: "0.15em", color: "var(--live)", textTransform: "uppercase" }}>Live Now</span>
+        <span style={{ fontSize: "11px", fontWeight: 700, letterSpacing: "0.14em", color: "var(--live)", textTransform: "uppercase" }}>Live now</span>
         <span style={{ fontSize: "9px", color: "var(--text-muted)", fontWeight: 700 }}>{matches.length} match{matches.length !== 1 ? "es" : ""}</span>
       </div>
       <div style={{ display: "flex", gap: "12px", overflowX: "auto", paddingBottom: "4px" }}>
@@ -494,7 +475,7 @@ function LeaguesSection({ allMatches, onCardClick }: { allMatches: Match[]; onCa
                   {results.players.map(p => (
                     <div key={p.name} onClick={() => { setSearch(""); navigate(`/player/${encodeURIComponent(p.name)}`); }} 
                       style={{ padding: "12px 16px", display: "flex", alignItems: "center", gap: "12px", cursor: "pointer", transition: "0.2s" }}
-                      onMouseEnter={e => e.currentTarget.style.background = "rgba(253,101,133,0.05)"} onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
+                      onMouseEnter={e => e.currentTarget.style.background = "color-mix(in srgb, var(--accent) 6%, transparent)"} onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
                       <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(255,255,255,0.05)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px" }}>👤</div>
                       <div>
                         <div style={{ fontSize: "13px", fontWeight: 700, color: "#fff" }}>{p.name}</div>
@@ -521,7 +502,7 @@ function LeaguesSection({ allMatches, onCardClick }: { allMatches: Match[]; onCa
                       }
                     }}
                       style={{ padding: "12px 16px", display: "flex", alignItems: "center", gap: "12px", cursor: "pointer", transition: "0.2s" }}
-                      onMouseEnter={e => e.currentTarget.style.background = "rgba(253,101,133,0.05)"} onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
+                      onMouseEnter={e => e.currentTarget.style.background = "color-mix(in srgb, var(--accent) 6%, transparent)"} onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
                       <div style={{ width: 32, height: 32, borderRadius: "8px", background: "rgba(255,255,255,0.05)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px" }}>
                         {m.type === "live" ? "🔴" : "🏏"}
                       </div>
@@ -610,7 +591,7 @@ export default function Home() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: "100vh", background: "var(--bg-base)", color: "#fff", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "12px", fontFamily: "'DM Sans', sans-serif" }}>
+      <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "12px", fontFamily: "var(--font-main)" }}>
         <div style={{ fontSize: "40px" }}>🏏</div>
         <p style={{ color: "rgba(255,255,255,0.4)", fontSize: "13px", margin: 0 }}>Loading matches…</p>
       </div>
@@ -618,8 +599,7 @@ export default function Home() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg-base)", color: "#fff", fontFamily: "'DM Sans', sans-serif", paddingBottom: "88px" }}>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;700;800&display=swap" />
+    <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", fontFamily: "var(--font-main)", paddingBottom: "88px" }}>
       <NavBar />
 
       {/* Live strip */}
@@ -644,30 +624,15 @@ export default function Home() {
           </div>
         ) : (
           <div style={{
-            background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)",
-            borderRadius: "18px", padding: "32px", textAlign: "center",
-            color: "rgba(255,255,255,0.2)", fontSize: "12px", fontWeight: 700,
+            background: "var(--bg-card)", border: "1px solid var(--border)",
+            borderRadius: "var(--radius-xl)", padding: "36px", textAlign: "center",
+            color: "var(--text-muted)", fontSize: "13px", fontWeight: 600,
           }}>
             🏏 No matches on this date
           </div>
         )}
       </div>
-          <div style={{ 
-            display: "grid", 
-            gridTemplateColumns: "36px 1fr 28px 28px 28px 28px 58px 110px 40px", 
-            padding: "8px 0", 
-            borderBottom: "1px solid rgba(255,255,255,0.05)",
-            marginBottom: "8px"
-          }}>
-            {["#", "Team", "P", "W", "L", "NR", "NRR", "Last 5", "PTS"].map(h => (
-              <span key={h} style={{ 
-                fontSize: "11px", fontWeight: 700, color: "rgba(255,255,255,0.4)", 
-                textAlign: h === "Team" ? "left" : "center" 
-              }}>{h}</span>
-            ))}
-          </div>
-          
-         
+
       <BottomNav active="home" />
     </div>
   );

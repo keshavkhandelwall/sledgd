@@ -84,7 +84,7 @@ function PitchShareCard({ rows, ratings, teamName, matchTitle, username }: {
       {/* Branding footer */}
       <div style={{ padding: "12px 20px 16px", borderTop: "1px solid rgba(255,255,255,0.05)", display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(255,255,255,0.01)" }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: "rgba(255,255,255,0.2)" }}>@{username}</span>
-        <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 16, letterSpacing: "0.1em", color: "#E36F47" }}>SLEDGD</span>
+        <span style={{ fontFamily: "var(--font-display)", fontSize: 16, letterSpacing: "-0.02em", color: "#E36F47" }}>SLEDGD</span>
       </div>
     </div>
   );
@@ -203,9 +203,7 @@ export default function Share() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0a0a0a", color: "#fff", fontFamily: "'Inter', sans-serif", paddingBottom: 60 }}>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" />
-
+    <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", fontFamily: "var(--font-main)", paddingBottom: 60 }}>
       {/* Header */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "18px 20px 14px", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
         <button onClick={() => navigate(-1)} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.3)", fontSize: 26, cursor: "pointer", padding: 0 }}>‹</button>

@@ -21,30 +21,27 @@ function NavBar() {
     <nav style={{
       position: "sticky", top: 0, zIndex: 100,
       display: "flex", alignItems: "center", justifyContent: "space-between",
-      padding: "0 20px", height: "56px",
-      background: "rgba(14,14,26,0.95)", backdropFilter: "blur(20px)",
-      borderBottom: "1px solid rgba(255,255,255,0.05)"
+      padding: "0 20px", height: "60px",
+      background: "var(--nav-bg)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
+      borderBottom: "1px solid var(--border)"
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
         <span onClick={() => navigate("/")} style={{
-          fontFamily: "var(--font-display)", fontSize: "22px",
-          color: "var(--accent)", letterSpacing: "0.08em", cursor: "pointer",
-        }}>SLEDGD</span>
+          fontFamily: "var(--font-display)", fontSize: "25px", fontWeight: 800,
+          letterSpacing: "-0.04em", color: "#fff", cursor: "pointer",
+        }}>sledgd<span style={{ color: "var(--accent)" }}>.</span></span>
         <span style={{
-          fontSize: "8px", fontWeight: 800, letterSpacing: "0.2em", color: "var(--accent)",
+          fontSize: "9px", fontWeight: 700, letterSpacing: "0.16em", color: "var(--accent)",
           background: "var(--accent-dim)", border: "1px solid var(--accent-border)",
-          padding: "2px 7px", borderRadius: "100px"
-        }}>AI</span>
+          padding: "3px 8px", borderRadius: "100px"
+        }}>14-0</span>
       </div>
-      <span style={{ fontSize: "10px", fontWeight: 800, color: "rgba(255,255,255,0.2)", letterSpacing: "0.15em", textTransform: "uppercase" }}>
-        14-0 UNBEATEN
-      </span>
       <button onClick={() => navigate("/home")} style={{
-        padding: "6px 14px", borderRadius: "10px",
-        background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
-        color: "rgba(255,255,255,0.5)", fontSize: "11px", fontWeight: 700,
+        fontFamily: "var(--font-main)", padding: "8px 14px", borderRadius: "100px",
+        background: "rgba(255,255,255,0.07)", border: "1px solid var(--border)",
+        color: "rgba(255,255,255,0.85)", fontSize: "12px", fontWeight: 600,
         cursor: "pointer",
-      }}>← Back</button>
+      }}>Back</button>
     </nav>
   );
 }
@@ -138,7 +135,7 @@ function OnboardingModal({ onClose }: { onClose: () => void }) {
           <div style={{ fontSize: "48px", marginBottom: "16px" }}>{steps[step].icon}</div>
           <h3 style={{
             fontSize: "18px", fontWeight: 900, color: "#fff",
-            fontFamily: "var(--font-display)", letterSpacing: "0.05em",
+            fontFamily: "var(--font-display)", letterSpacing: "-0.02em",
             margin: "0 0 10px",
           }}>{steps[step].title}</h3>
           <p style={{
@@ -220,11 +217,11 @@ function XISlot({
       style={{
         display: "flex", alignItems: "center", gap: "10px",
         padding: "8px 12px", borderRadius: "12px",
-        background: placing ? "rgba(233,69,96,0.08)" : player ? "rgba(255,255,255,0.03)" : "rgba(255,255,255,0.015)",
+        background: placing ? "color-mix(in srgb, var(--accent) 8%, transparent)" : player ? "rgba(255,255,255,0.03)" : "rgba(255,255,255,0.015)",
         border: `1px ${placing ? "dashed" : "solid"} ${placing ? "var(--accent)" : player ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.04)"}`,
         cursor: placing ? "pointer" : "default",
         transition: "all 0.2s",
-        minHeight: "42px",
+        minHeight: "42px", minWidth: 0,
       }}>
       <span style={{
         width: "22px", height: "22px", borderRadius: "8px",
@@ -322,7 +319,7 @@ function ResultsScreen({
       <div style={{
         textAlign: "center", marginBottom: "32px",
         padding: "32px 24px", borderRadius: "24px",
-        background: "linear-gradient(160deg, rgba(233,69,96,0.12) 0%, rgba(14,14,26,0.8) 100%)",
+        background: "linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, transparent) 0%, rgba(255,255,255,0.03) 100%)",
         border: "1px solid var(--accent-border)",
       }}>
         <div style={{ fontSize: "10px", fontWeight: 800, color: "var(--accent)", letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: "16px" }}>
@@ -331,7 +328,7 @@ function ResultsScreen({
         <div style={{
           fontSize: "72px", fontWeight: 900, fontFamily: "var(--font-display)",
           color: result.exactUnbeatenPct > 5 ? "#4ade80" : result.exactUnbeatenPct > 1 ? "var(--accent)" : "#f87171",
-          lineHeight: 1, letterSpacing: "0.02em",
+          lineHeight: 1, letterSpacing: "-0.02em",
         }}>
           {fmtPct(result.exactUnbeatenPct)}%
         </div>
@@ -350,7 +347,7 @@ function ResultsScreen({
           background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)",
           borderRadius: "16px", padding: "16px",
         }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "16px" }}>
             <StrengthBar label="Batting average" value={xi.battingAvgStr}
               detail={`${xi.battingAvg.toFixed(1)}, weighted by batting order`} />
             <StrengthBar label="Batting strike rate" value={xi.battingSrStr}
@@ -494,7 +491,7 @@ function ResultsScreen({
       {/* AI Disclaimer */}
       <div style={{
         padding: "16px", borderRadius: "14px",
-        background: "rgba(233,69,96,0.05)", border: "1px solid var(--accent-border)",
+        background: "color-mix(in srgb, var(--accent) 5%, transparent)", border: "1px solid var(--accent-border)",
         marginBottom: "24px",
       }}>
         <div style={{ fontSize: "9px", fontWeight: 900, color: "var(--accent)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "6px" }}>
@@ -679,9 +676,9 @@ export default function Unbeaten() {
   if (simulating) {
     return (
       <div style={{
-        minHeight: "100vh", background: "var(--bg-base)", color: "#fff",
+        minHeight: "100vh", background: "var(--page-bg)", color: "#fff",
         display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-        gap: "16px", fontFamily: "'DM Sans', sans-serif",
+        gap: "16px", fontFamily: "var(--font-main)",
       }}>
         <div style={{ fontSize: "48px", animation: "spin 1s linear infinite" }}>🏏</div>
         <p style={{ fontSize: "14px", fontWeight: 700, color: "rgba(255,255,255,0.6)" }}>
@@ -698,12 +695,11 @@ export default function Unbeaten() {
   // ── Results view ──
   if (simResult) {
     return (
-      <div style={{ minHeight: "100vh", background: "var(--bg-base)", color: "#fff", fontFamily: "'DM Sans', sans-serif" }}>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;700;800&display=swap" />
+      <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", fontFamily: "var(--font-main)" }}>
         <NavBar />
         <ResultsScreen result={simResult} squad={picks}
           onRedraft={() => setSimResult(null)} onNewSeason={handleNewDraft} />
-        <BottomNav active="" />
+        <BottomNav active="unbeaten" />
       </div>
     );
   }
@@ -711,7 +707,7 @@ export default function Unbeaten() {
   // ── Loading / error ──
   if (!ready) {
     return (
-      <div style={{ minHeight: "100vh", background: "var(--bg-base)", color: "#fff", fontFamily: "'DM Sans', sans-serif" }}>
+      <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", fontFamily: "var(--font-main)" }}>
         <NavBar />
         <div style={{ padding: "80px 24px", textAlign: "center" }}>
           {loadError ? (
@@ -748,16 +744,14 @@ export default function Unbeaten() {
 
   // ── Draft view ──
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg-base)", color: "#fff", fontFamily: "'DM Sans', sans-serif", paddingBottom: "88px" }}>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;700;800&display=swap" />
-
+    <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", fontFamily: "var(--font-main)", paddingBottom: "88px" }}>
       {showOnboarding && <OnboardingModal onClose={handleCloseOnboarding} />}
       <NavBar />
 
       {/* League Header */}
       <div style={{
         margin: "20px 20px 0", padding: "20px",
-        background: "linear-gradient(160deg, rgba(233,69,96,0.08) 0%, rgba(14,14,26,0.6) 100%)",
+        background: "linear-gradient(160deg, color-mix(in srgb, var(--accent) 8%, transparent) 0%, rgba(255,255,255,0.03) 100%)",
         border: "1px solid var(--accent-border)", borderRadius: "20px",
       }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -767,7 +761,7 @@ export default function Unbeaten() {
             </div>
             <div style={{
               fontSize: "36px", fontWeight: 900, fontFamily: "var(--font-display)",
-              color: "#fff", letterSpacing: "0.05em", lineHeight: 1,
+              color: "#fff", letterSpacing: "-0.02em", lineHeight: 1.2,
             }}>IPL {LEAGUE_SEASON}</div>
             <div style={{ fontSize: "11px", color: "rgba(255,255,255,0.3)", marginTop: "4px" }}>
               Hypothetical season · 14 matches against the 10 current franchises at their 2026 squad strength
@@ -814,7 +808,7 @@ export default function Unbeaten() {
           <div style={{
             display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px",
             padding: "10px 12px", marginBottom: "8px", borderRadius: "12px",
-            background: "rgba(233,69,96,0.08)", border: "1px solid var(--accent-border)",
+            background: "color-mix(in srgb, var(--accent) 8%, transparent)", border: "1px solid var(--accent-border)",
           }}>
             <span style={{ fontSize: "11px", fontWeight: 700, color: "#fff" }}>
               Choose a slot for <span style={{ color: "var(--accent)" }}>{pending.name}</span>
@@ -830,7 +824,7 @@ export default function Unbeaten() {
           </div>
         )}
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "4px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "6px" }}>
           {squad.map((p, i) => (
             <XISlot key={i} index={i} player={p} pending={pending}
               onPlace={() => placePlayer(i)} onRemove={() => removePlayer(i)} />
@@ -844,7 +838,7 @@ export default function Unbeaten() {
           style={{
             width: "100%", padding: "14px", marginTop: "12px", borderRadius: "14px",
             background: canSimulate
-              ? "linear-gradient(135deg, var(--accent), #c91740)"
+              ? "linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #000000))"
               : "rgba(255,255,255,0.03)",
             border: canSimulate ? "none" : "1px solid rgba(255,255,255,0.06)",
             color: canSimulate ? "#fff" : "rgba(255,255,255,0.15)",
@@ -877,8 +871,8 @@ export default function Unbeaten() {
                 PICK {filledCount + 1} OF {SQUAD_SIZE} · FROM
               </div>
               <div style={{
-                fontSize: "24px", fontWeight: 900, fontFamily: "var(--font-display)",
-                color: "#fff", letterSpacing: "0.04em", lineHeight: 1,
+                fontSize: "19px", fontWeight: 800, fontFamily: "var(--font-display)",
+                color: "#fff", letterSpacing: "-0.02em", lineHeight: 1.2,
               }}>{spin && !spinning ? `${spin.teamName} ${spin.season}` : "Spinning…"}</div>
               {needed > 0 && needed >= SQUAD_SIZE - filledCount && (
                 <div style={{ fontSize: "10px", color: "#38bdf8", fontWeight: 700, marginTop: "6px" }}>
@@ -958,11 +952,11 @@ export default function Unbeaten() {
                     transition: "background 0.15s",
                     cursor: canAdd ? "pointer" : "default",
                     opacity: canAdd ? 1 : 0.4,
-                    background: pending?.name === player.name ? "rgba(233,69,96,0.1)" : "transparent",
+                    background: pending?.name === player.name ? "color-mix(in srgb, var(--accent) 10%, transparent)" : "transparent",
                   }}
                   onClick={() => canAdd && selectPlayer(player)}
-                  onMouseEnter={e => { if (canAdd) e.currentTarget.style.background = "rgba(233,69,96,0.04)"; }}
-                  onMouseLeave={e => { e.currentTarget.style.background = pending?.name === player.name ? "rgba(233,69,96,0.1)" : "transparent"; }}
+                  onMouseEnter={e => { if (canAdd) e.currentTarget.style.background = "color-mix(in srgb, var(--accent) 4%, transparent)"; }}
+                  onMouseLeave={e => { e.currentTarget.style.background = pending?.name === player.name ? "color-mix(in srgb, var(--accent) 10%, transparent)" : "transparent"; }}
                 >
                   {/* Name + tags */}
                   <div style={{ display: "flex", flexDirection: "column", gap: "3px", minWidth: 0 }}>
@@ -1019,7 +1013,7 @@ export default function Unbeaten() {
         </div>
       )}
 
-      <BottomNav active="" />
+      <BottomNav active="unbeaten" />
     </div>
   );
 }

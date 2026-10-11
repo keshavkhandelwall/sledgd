@@ -124,7 +124,7 @@ export function TeamBadge({ teamName, size = 32 }: { teamName: string; size?: nu
       ) : (
         <span style={{
           fontSize: size * 0.3, fontWeight: 900, color: "var(--text-muted)",
-          letterSpacing: "0.02em", fontFamily: "var(--font-display)"
+          letterSpacing: "-0.02em", fontFamily: "var(--font-display)"
         }}>
           {code.substring(0, 3)}
         </span>

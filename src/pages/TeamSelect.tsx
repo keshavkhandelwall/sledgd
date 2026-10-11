@@ -3,18 +3,18 @@ import { TeamBadge } from "../components/cricket";
 
 // ── Design Tokens ───────────────────────────────────────────
 const B = {
-  bg:      "#0B0B0C",
-  surface: "#111112",
-  s2:      "#18181A",
-  border:  "rgba(255,255,255,0.06)",
-  accent:  "#E36F47",
+  bg:      "#0a0c12",
+  surface: "rgba(255,255,255,0.09)",
+  s2:      "rgba(255,255,255,0.035)",
+  border:  "rgba(255,255,255,0.10)",
+  accent:  "var(--accent)",
   white:   "#FFFFFF",
   dim:     "rgba(255,255,255,0.3)",
 };
 
 const F = {
-  h: "'Bebas Neue', sans-serif",
-  b: "'DM Sans', sans-serif",
+  h: "var(--font-display)",
+  b: "var(--font-main)",
 };
 
 // Map team code to squad key used in PlayerRate.tsx
@@ -46,13 +46,11 @@ export default function TeamSelect() {
 
   return (
     <div style={{
-      minHeight: "100vh", background: B.bg, color: B.white,
+      minHeight: "100vh", background: "var(--page-bg)", color: B.white,
       display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
       padding: "24px", fontFamily: F.b,
     }}>
       {/* Head fonts for safety */}
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;700;800&display=swap" />
-
       {match && (
         <div style={{ 
           fontFamily: F.b, fontSize: 10, color: B.dim, fontWeight: 900, 

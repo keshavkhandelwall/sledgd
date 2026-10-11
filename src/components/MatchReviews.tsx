@@ -230,9 +230,7 @@ export default function MatchReviews({ matchId }: { matchId: string }) {
   const displayRating = hoverRating || myRating;
 
   return (
-    <div style={{ fontFamily: "'Inter', sans-serif", marginTop: 32 }}>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
-
+    <div style={{ fontFamily: "var(--font-main)", marginTop: 32 }}>
       {/* Header row */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
         <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>

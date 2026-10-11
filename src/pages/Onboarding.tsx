@@ -31,9 +31,7 @@ export default function Onboarding() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg-base)", color: "#fff", fontFamily: "'Inter', sans-serif", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "24px" }}>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" />
-
+    <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", fontFamily: "var(--font-main)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "24px" }}>
       {/* Progress dots */}
       <div style={{ display: "flex", gap: 8, marginBottom: 40 }}>
         {[1,2,3].map(i => (
@@ -81,12 +79,12 @@ export default function Onboarding() {
               {TEAMS.map(t => (
                 <button key={t.code} onClick={() => setFavTeam(t.code)} style={{
                   padding: "16px 8px 12px", borderRadius: 16, cursor: "pointer",
-                  background: favTeam === t.code ? "rgba(233,69,96,0.12)" : "rgba(255,255,255,0.03)",
+                  background: favTeam === t.code ? "color-mix(in srgb, var(--accent) 12%, transparent)" : "rgba(255,255,255,0.03)",
                   border: `1.5px solid ${favTeam === t.code ? "var(--accent)" : "rgba(255,255,255,0.06)"}`,
                   display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
                   transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
                   transform: favTeam === t.code ? "scale(1.05)" : "scale(1)",
-                  boxShadow: favTeam === t.code ? "0 8px 24px rgba(233,69,96,0.2)" : "none",
+                  boxShadow: favTeam === t.code ? "0 8px 24px color-mix(in srgb, var(--accent) 20%, transparent)" : "none",
                 }}>
                   <TeamBadge teamName={t.code} size={36} />
                   <span style={{ fontSize: 10, fontWeight: 900, color: favTeam === t.code ? "var(--accent)" : "rgba(255,255,255,0.5)", letterSpacing: "0.08em" }}>{t.code}</span>
@@ -110,7 +108,7 @@ export default function Onboarding() {
               <div style={{ fontSize: 28, fontWeight: 900, letterSpacing: "-0.02em", marginBottom: 8 }}>You're in, @{localStorage.getItem("sledgd_username")}</div>
               <div style={{ fontSize: 13, color: "rgba(255,255,255,0.4)", lineHeight: 1.6 }}>Rate players, share your take, see what the community thinks. Let's go.</div>
             </div>
-            <button onClick={handleFinish} style={{ width: "100%", padding: "16px", background: "var(--accent)", border: "none", borderRadius: 14, color: "#fff", fontSize: 14, fontWeight: 800, cursor: "pointer", boxShadow: "0 8px 32px rgba(233,69,96,0.35)" }}>
+            <button onClick={handleFinish} style={{ width: "100%", padding: "16px", background: "var(--accent)", border: "none", borderRadius: 14, color: "#fff", fontSize: 14, fontWeight: 800, cursor: "pointer", boxShadow: "0 8px 32px color-mix(in srgb, var(--accent) 35%, transparent)" }}>
               Enter SLEDGD →
             </button>
           </div>

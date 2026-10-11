@@ -230,9 +230,7 @@ export default function Profile() {
   );
 
   return (
-    <div style={{ minHeight:"100vh", background:"var(--bg-base)", color:"#fff", fontFamily:"var(--font-main)", paddingBottom:80 }}>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;700;800&display=swap"/>
-
+    <div style={{ minHeight:"100vh", background:"var(--page-bg)", color:"#fff", fontFamily:"var(--font-main)", paddingBottom:80 }}>
       {/* Header Overhaul */}
       <div style={{ background: "linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-base) 100%)", padding:"60px 20px 32px", textAlign: "center", position: "relative" }}>
         <div style={{ position: "relative", width: 120, height: 120, margin: "0 auto 20px" }}>
