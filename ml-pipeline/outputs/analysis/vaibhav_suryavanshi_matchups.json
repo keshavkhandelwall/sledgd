@@ -1,0 +1,1633 @@
+{
+  "batter_query": "Vaibhav Suryavanshi",
+  "spellings": [
+    "V Suryavanshi",
+    "Vaibhav Sooryavanshi"
+  ],
+  "resolved_by": "built-in alias list",
+  "seasons": [
+    2025,
+    2026
+  ],
+  "baseline": "same-seasons",
+  "baseline_seasons": [
+    2025,
+    2026
+  ],
+  "innings": 23,
+  "deliveries_bowled_to_him": 471,
+  "wides_faced": 22,
+  "overall": {
+    "balls": 449,
+    "runs": 1028,
+    "sr": 228.9532293986637,
+    "outs": 23,
+    "avg": 44.69565217391305,
+    "bnd": 39.42093541202673
+  },
+  "league_overall": {
+    "balls": 32855,
+    "runs": 50406,
+    "sr": 153.41957084157661,
+    "outs": 1718,
+    "avg": 29.339930151338766,
+    "bnd": 21.725764723786334
+  },
+  "generated": "2026-10-11T06:38:00+00:00",
+  "min_balls": 12,
+  "use_styles": true,
+  "unmerged_batter_spellings": [],
+  "ambiguous_aliases": [
+    [
+      "a singh",
+      [
+        "A Singh",
+        "Abhinandan Singh",
+        "Akash Singh",
+        "Anureet Singh",
+        "Arshdeep Singh"
+      ]
+    ],
+    [
+      "a sharma",
+      [
+        "Abhishek Sharma",
+        "Ankit Sharma",
+        "Ashok Sharma"
+      ]
+    ],
+    [
+      "a khan",
+      [
+        "Aman Hakim Khan",
+        "Arshad Khan",
+        "Avesh Khan"
+      ]
+    ],
+    [
+      "c green",
+      [
+        "C Green",
+        "CJ Green",
+        "Cameron Green"
+      ]
+    ],
+    [
+      "m khan",
+      [
+        "M Shahrukh Khan",
+        "Mohsin Khan",
+        "Musheer Khan"
+      ]
+    ],
+    [
+      "m kumar",
+      [
+        "Monu Kumar",
+        "Mukesh Kumar"
+      ]
+    ],
+    [
+      "s kumar",
+      [
+        "PM Sarvesh Kumar",
+        "Shivang Kumar",
+        "Sumit Kumar"
+      ]
+    ]
+  ],
+  "style_coverage": {
+    "his_balls_with_known_style": 427,
+    "his_balls_total": 449,
+    "league_balls_with_known_style_pct": 95.4,
+    "his_balls_on_medium_confidence_labels": 75,
+    "unknown_bowlers_to_him": [
+      "Abhinandan Singh",
+      "Madhav Tiwari",
+      "Shivang Kumar",
+      "Tripurana Vijay"
+    ]
+  },
+  "bowler_table": [
+    {
+      "bowler": "Abhinandan Singh",
+      "balls": 5.0,
+      "runs": 15.0,
+      "sr": 300.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 60.0,
+      "par_sr": 198.11320754716982,
+      "par_balls": 53.0,
+      "spellings": [
+        "Abhinandan Singh"
+      ]
+    },
+    {
+      "bowler": "Aiden Markram",
+      "balls": 4.0,
+      "runs": 2.0,
+      "sr": 50.0,
+      "outs": 1.0,
+      "avg": 2.0,
+      "bnd": 0.0,
+      "par_sr": 181.6326530612245,
+      "par_balls": 98.0,
+      "spellings": [
+        "AK Markram"
+      ]
+    },
+    {
+      "bowler": "Akash Singh",
+      "balls": 6.0,
+      "runs": 24.0,
+      "sr": 400.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 83.33333333333333,
+      "par_sr": 140.7766990291262,
+      "par_balls": 103.0,
+      "spellings": [
+        "Akash Singh"
+      ]
+    },
+    {
+      "bowler": "Anshul Kamboj",
+      "balls": 9.0,
+      "runs": 20.0,
+      "sr": 222.22222222222223,
+      "outs": 1.0,
+      "avg": 20.0,
+      "bnd": 44.44444444444444,
+      "par_sr": 155.7377049180328,
+      "par_balls": 427.0,
+      "spellings": [
+        "A Kamboj",
+        "Anshul Kamboj"
+      ]
+    },
+    {
+      "bowler": "Arshdeep Singh",
+      "balls": 13.0,
+      "runs": 36.0,
+      "sr": 276.9230769230769,
+      "outs": 1.0,
+      "avg": 36.0,
+      "bnd": 53.84615384615385,
+      "par_sr": 147.71341463414635,
+      "par_balls": 656.0,
+      "spellings": [
+        "Arshdeep Singh"
+      ]
+    },
+    {
+      "bowler": "Ashok Sharma",
+      "balls": 3.0,
+      "runs": 11.0,
+      "sr": 366.6666666666667,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 66.66666666666667,
+      "par_sr": 166.1290322580645,
+      "par_balls": 124.0,
+      "spellings": [
+        "Ashok Sharma"
+      ]
+    },
+    {
+      "bowler": "Avesh Khan",
+      "balls": 3.0,
+      "runs": 11.0,
+      "sr": 366.6666666666667,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 66.66666666666667,
+      "par_sr": 170.62937062937064,
+      "par_balls": 429.0,
+      "spellings": [
+        "Avesh Khan"
+      ]
+    },
+    {
+      "bowler": "Bhuvneshwar Kumar",
+      "balls": 19.0,
+      "runs": 39.0,
+      "sr": 205.26315789473685,
+      "outs": 1.0,
+      "avg": 39.0,
+      "bnd": 36.8421052631579,
+      "par_sr": 137.64880952380952,
+      "par_balls": 672.0,
+      "spellings": [
+        "B Kumar",
+        "Bhuvneshwar Kumar"
+      ]
+    },
+    {
+      "bowler": "Cameron Green",
+      "balls": 3.0,
+      "runs": 8.0,
+      "sr": 266.6666666666667,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 33.333333333333336,
+      "par_sr": 166.15384615384616,
+      "par_balls": 130.0,
+      "spellings": [
+        "Cameron Green"
+      ]
+    },
+    {
+      "bowler": "Deepak Chahar",
+      "balls": 5.0,
+      "runs": 2.0,
+      "sr": 40.0,
+      "outs": 2.0,
+      "avg": 1.0,
+      "bnd": 0.0,
+      "par_sr": 153.53535353535352,
+      "par_balls": 396.0,
+      "spellings": [
+        "DL Chahar",
+        "Deepak Chahar"
+      ]
+    },
+    {
+      "bowler": "Digvesh Singh Rathi",
+      "balls": 13.0,
+      "runs": 26.0,
+      "sr": 200.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 30.76923076923077,
+      "par_sr": 145.98130841121494,
+      "par_balls": 535.0,
+      "spellings": [
+        "DS Rathi",
+        "Digvesh Singh Rathi"
+      ]
+    },
+    {
+      "bowler": "Eshan Malinga",
+      "balls": 13.0,
+      "runs": 25.0,
+      "sr": 192.30769230769232,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 30.76923076923077,
+      "par_sr": 145.87737843551798,
+      "par_balls": 473.0,
+      "spellings": [
+        "Eshan Malinga"
+      ]
+    },
+    {
+      "bowler": "Hardik Pandya",
+      "balls": 2.0,
+      "runs": 2.0,
+      "sr": 100.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 0.0,
+      "par_sr": 161.89111747851004,
+      "par_balls": 349.0,
+      "spellings": [
+        "Hardik Pandya"
+      ]
+    },
+    {
+      "bowler": "Harpreet Brar",
+      "balls": 3.0,
+      "runs": 8.0,
+      "sr": 266.6666666666667,
+      "outs": 1.0,
+      "avg": 8.0,
+      "bnd": 66.66666666666667,
+      "par_sr": 134.26966292134833,
+      "par_balls": 178.0,
+      "spellings": [
+        "Harpreet Brar"
+      ]
+    },
+    {
+      "bowler": "I Sharma",
+      "balls": 7.0,
+      "runs": 27.0,
+      "sr": 385.7142857142857,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 71.42857142857143,
+      "par_sr": 166.01941747572815,
+      "par_balls": 103.0,
+      "spellings": [
+        "I Sharma"
+      ]
+    },
+    {
+      "bowler": "Jason Holder",
+      "balls": 9.0,
+      "runs": 18.0,
+      "sr": 200.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 33.333333333333336,
+      "par_sr": 119.81981981981981,
+      "par_balls": 222.0,
+      "spellings": [
+        "Jason Holder"
+      ]
+    },
+    {
+      "bowler": "Jasprit Bumrah",
+      "balls": 5.0,
+      "runs": 13.0,
+      "sr": 260.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 40.0,
+      "par_sr": 117.75862068965517,
+      "par_balls": 580.0,
+      "spellings": [
+        "Jasprit Bumrah"
+      ]
+    },
+    {
+      "bowler": "Josh Hazlewood",
+      "balls": 4.0,
+      "runs": 18.0,
+      "sr": 450.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 100.0,
+      "par_sr": 148.15465729349737,
+      "par_balls": 569.0,
+      "spellings": [
+        "Josh Hazlewood"
+      ]
+    },
+    {
+      "bowler": "Kagiso Rabada",
+      "balls": 23.0,
+      "runs": 43.0,
+      "sr": 186.95652173913044,
+      "outs": 1.0,
+      "avg": 43.0,
+      "bnd": 30.434782608695652,
+      "par_sr": 162.1380846325167,
+      "par_balls": 449.0,
+      "spellings": [
+        "Kagiso Rabada"
+      ]
+    },
+    {
+      "bowler": "Karim Janat",
+      "balls": 6.0,
+      "runs": 30.0,
+      "sr": 500.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 100.0,
+      "par_sr": null,
+      "par_balls": null,
+      "spellings": [
+        "Karim Janat"
+      ]
+    },
+    {
+      "bowler": "Kartik Tyagi",
+      "balls": 9.0,
+      "runs": 15.0,
+      "sr": 166.66666666666666,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 33.333333333333336,
+      "par_sr": 156.81063122923587,
+      "par_balls": 301.0,
+      "spellings": [
+        "Kartik Tyagi"
+      ]
+    },
+    {
+      "bowler": "Khaleel Ahmed",
+      "balls": 6.0,
+      "runs": 10.0,
+      "sr": 166.66666666666666,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 33.333333333333336,
+      "par_sr": 150.26455026455025,
+      "par_balls": 378.0,
+      "spellings": [
+        "KK Ahmed",
+        "Khaleel Ahmed"
+      ]
+    },
+    {
+      "bowler": "Krunal Pandya",
+      "balls": 4.0,
+      "runs": 8.0,
+      "sr": 200.0,
+      "outs": 1.0,
+      "avg": 8.0,
+      "bnd": 25.0,
+      "par_sr": 135.06944444444446,
+      "par_balls": 576.0,
+      "spellings": [
+        "Krunal Pandya"
+      ]
+    },
+    {
+      "bowler": "Kyle Jamieson",
+      "balls": 2.0,
+      "runs": 4.0,
+      "sr": 200.0,
+      "outs": 1.0,
+      "avg": 4.0,
+      "bnd": 50.0,
+      "par_sr": 176.15384615384616,
+      "par_balls": 130.0,
+      "spellings": [
+        "Kyle Jamieson"
+      ]
+    },
+    {
+      "bowler": "Lockie Ferguson",
+      "balls": 5.0,
+      "runs": 16.0,
+      "sr": 320.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 60.0,
+      "par_sr": 165.89147286821705,
+      "par_balls": 129.0,
+      "spellings": [
+        "Lockie Ferguson"
+      ]
+    },
+    {
+      "bowler": "Lungi Ngidi",
+      "balls": 5.0,
+      "runs": 12.0,
+      "sr": 240.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 40.0,
+      "par_sr": 138.1443298969072,
+      "par_balls": 291.0,
+      "spellings": [
+        "Lungi Ngidi"
+      ]
+    },
+    {
+      "bowler": "Madhav Tiwari",
+      "balls": 2.0,
+      "runs": 1.0,
+      "sr": 50.0,
+      "outs": 1.0,
+      "avg": 1.0,
+      "bnd": 0.0,
+      "par_sr": 142.1875,
+      "par_balls": 64.0,
+      "spellings": [
+        "Madhav Tiwari"
+      ]
+    },
+    {
+      "bowler": "Marco Jansen",
+      "balls": 10.0,
+      "runs": 23.0,
+      "sr": 230.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 40.0,
+      "par_sr": 154.38282647584973,
+      "par_balls": 559.0,
+      "spellings": [
+        "M Jansen",
+        "Marco Jansen"
+      ]
+    },
+    {
+      "bowler": "Matheesha Pathirana",
+      "balls": 4.0,
+      "runs": 3.0,
+      "sr": 75.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 0.0,
+      "par_sr": 152.734375,
+      "par_balls": 256.0,
+      "spellings": [
+        "M Pathirana"
+      ]
+    },
+    {
+      "bowler": "Matt Henry",
+      "balls": 6.0,
+      "runs": 19.0,
+      "sr": 316.6666666666667,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 50.0,
+      "par_sr": 203.7037037037037,
+      "par_balls": 54.0,
+      "spellings": [
+        "Matt Henry"
+      ]
+    },
+    {
+      "bowler": "Mayank Yadav",
+      "balls": 10.0,
+      "runs": 22.0,
+      "sr": 220.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 40.0,
+      "par_sr": 186.56716417910448,
+      "par_balls": 134.0,
+      "spellings": [
+        "Mayank Yadav"
+      ]
+    },
+    {
+      "bowler": "Mitchell Starc",
+      "balls": 4.0,
+      "runs": 11.0,
+      "sr": 275.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 50.0,
+      "par_sr": 157.82122905027933,
+      "par_balls": 358.0,
+      "spellings": [
+        "Mitchell Starc"
+      ]
+    },
+    {
+      "bowler": "Mohammed Siraj",
+      "balls": 35.0,
+      "runs": 68.0,
+      "sr": 194.28571428571428,
+      "outs": 1.0,
+      "avg": 68.0,
+      "bnd": 34.285714285714285,
+      "par_sr": 143.29896907216494,
+      "par_balls": 679.0,
+      "spellings": [
+        "Mohammed Siraj"
+      ]
+    },
+    {
+      "bowler": "Mohsin Khan",
+      "balls": 12.0,
+      "runs": 2.0,
+      "sr": 16.666666666666668,
+      "outs": 2.0,
+      "avg": 1.0,
+      "bnd": 0.0,
+      "par_sr": 142.94871794871796,
+      "par_balls": 156.0,
+      "spellings": [
+        "Mohsin Khan"
+      ]
+    },
+    {
+      "bowler": "Mukesh Kumar",
+      "balls": 1.0,
+      "runs": 1.0,
+      "sr": 100.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 0.0,
+      "par_sr": 170.02341920374707,
+      "par_balls": 427.0,
+      "spellings": [
+        "Mukesh Kumar"
+      ]
+    },
+    {
+      "bowler": "Noor Ahmad",
+      "balls": 12.0,
+      "runs": 38.0,
+      "sr": 316.6666666666667,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 50.0,
+      "par_sr": 127.92642140468227,
+      "par_balls": 598.0,
+      "spellings": [
+        "Noor Ahmad"
+      ]
+    },
+    {
+      "bowler": "Pat Cummins",
+      "balls": 12.0,
+      "runs": 38.0,
+      "sr": 316.6666666666667,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 50.0,
+      "par_sr": 143.45114345114345,
+      "par_balls": 481.0,
+      "spellings": [
+        "Pat Cummins"
+      ]
+    },
+    {
+      "bowler": "Praful Hinge",
+      "balls": 17.0,
+      "runs": 57.0,
+      "sr": 335.29411764705884,
+      "outs": 2.0,
+      "avg": 28.5,
+      "bnd": 58.8235294117647,
+      "par_sr": 166.19718309859155,
+      "par_balls": 142.0,
+      "spellings": [
+        "Praful Hinge"
+      ]
+    },
+    {
+      "bowler": "Prasidh Krishna",
+      "balls": 14.0,
+      "runs": 15.0,
+      "sr": 107.14285714285714,
+      "outs": 1.0,
+      "avg": 15.0,
+      "bnd": 14.285714285714286,
+      "par_sr": 150.0,
+      "par_balls": 574.0,
+      "spellings": [
+        "M Prasidh Krishna",
+        "Prasidh Krishna"
+      ]
+    },
+    {
+      "bowler": "Prince Yadav",
+      "balls": 13.0,
+      "runs": 35.0,
+      "sr": 269.2307692307692,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 53.84615384615385,
+      "par_sr": 143.2183908045977,
+      "par_balls": 435.0,
+      "spellings": [
+        "Prince Yadav"
+      ]
+    },
+    {
+      "bowler": "R Ashwin",
+      "balls": 8.0,
+      "runs": 5.0,
+      "sr": 62.5,
+      "outs": 1.0,
+      "avg": 5.0,
+      "bnd": 0.0,
+      "par_sr": 154.4943820224719,
+      "par_balls": 178.0,
+      "spellings": [
+        "R Ashwin"
+      ]
+    },
+    {
+      "bowler": "Rashid Khan",
+      "balls": 12.0,
+      "runs": 20.0,
+      "sr": 166.66666666666666,
+      "outs": 1.0,
+      "avg": 20.0,
+      "bnd": 25.0,
+      "par_sr": 150.07587253414263,
+      "par_balls": 659.0,
+      "spellings": [
+        "Rashid Khan"
+      ]
+    },
+    {
+      "bowler": "Ravi Bishnoi",
+      "balls": 4.0,
+      "runs": 5.0,
+      "sr": 125.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 25.0,
+      "par_sr": 167.9144385026738,
+      "par_balls": 374.0,
+      "spellings": [
+        "Ravi Bishnoi"
+      ]
+    },
+    {
+      "bowler": "Ravindra Jadeja",
+      "balls": 5.0,
+      "runs": 14.0,
+      "sr": 280.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 40.0,
+      "par_sr": 137.05463182897861,
+      "par_balls": 421.0,
+      "spellings": [
+        "RA Jadeja"
+      ]
+    },
+    {
+      "bowler": "Sakib Hussain",
+      "balls": 19.0,
+      "runs": 59.0,
+      "sr": 310.5263157894737,
+      "outs": 1.0,
+      "avg": 59.0,
+      "bnd": 52.63157894736842,
+      "par_sr": 133.33333333333334,
+      "par_balls": 234.0,
+      "spellings": [
+        "Sakib Hussain"
+      ]
+    },
+    {
+      "bowler": "Shardul Thakur",
+      "balls": 9.0,
+      "runs": 25.0,
+      "sr": 277.77777777777777,
+      "outs": 1.0,
+      "avg": 25.0,
+      "bnd": 44.44444444444444,
+      "par_sr": 175.75757575757575,
+      "par_balls": 330.0,
+      "spellings": [
+        "SN Thakur",
+        "Shardul Thakur"
+      ]
+    },
+    {
+      "bowler": "Shivang Kumar",
+      "balls": 6.0,
+      "runs": 21.0,
+      "sr": 350.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 66.66666666666667,
+      "par_sr": 152.863436123348,
+      "par_balls": 227.0,
+      "spellings": [
+        "Shivang Kumar"
+      ]
+    },
+    {
+      "bowler": "Sunil Narine",
+      "balls": 8.0,
+      "runs": 7.0,
+      "sr": 87.5,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 12.5,
+      "par_sr": 118.94736842105263,
+      "par_balls": 570.0,
+      "spellings": [
+        "Sunil Narine"
+      ]
+    },
+    {
+      "bowler": "Tim David",
+      "balls": 4.0,
+      "runs": 13.0,
+      "sr": 325.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 50.0,
+      "par_sr": 250.0,
+      "par_balls": 2.0,
+      "spellings": [
+        "Tim David"
+      ]
+    },
+    {
+      "bowler": "Trent Boult",
+      "balls": 2.0,
+      "runs": 7.0,
+      "sr": 350.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 50.0,
+      "par_sr": 152.6077097505669,
+      "par_balls": 441.0,
+      "spellings": [
+        "Trent Boult"
+      ]
+    },
+    {
+      "bowler": "Tripurana Vijay",
+      "balls": 9.0,
+      "runs": 21.0,
+      "sr": 233.33333333333334,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 44.44444444444444,
+      "par_sr": 266.6666666666667,
+      "par_balls": 3.0,
+      "spellings": [
+        "Tripurana Vijay"
+      ]
+    },
+    {
+      "bowler": "Vaibhav Arora",
+      "balls": 8.0,
+      "runs": 19.0,
+      "sr": 237.5,
+      "outs": 1.0,
+      "avg": 19.0,
+      "bnd": 50.0,
+      "par_sr": 162.31578947368422,
+      "par_balls": 475.0,
+      "spellings": [
+        "VG Arora",
+        "Vaibhav Arora"
+      ]
+    },
+    {
+      "bowler": "Varun Chakaravarthy",
+      "balls": 2.0,
+      "runs": 1.0,
+      "sr": 50.0,
+      "outs": 1.0,
+      "avg": 1.0,
+      "bnd": 0.0,
+      "par_sr": 133.27205882352942,
+      "par_balls": 544.0,
+      "spellings": [
+        "Varun Chakaravarthy"
+      ]
+    },
+    {
+      "bowler": "Washington Sundar",
+      "balls": 10.0,
+      "runs": 32.0,
+      "sr": 320.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 50.0,
+      "par_sr": 146.36363636363637,
+      "par_balls": 110.0,
+      "spellings": [
+        "Washington Sundar"
+      ]
+    },
+    {
+      "bowler": "Will Jacks",
+      "balls": 3.0,
+      "runs": 2.0,
+      "sr": 66.66666666666667,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 0.0,
+      "par_sr": 146.66666666666666,
+      "par_balls": 135.0,
+      "spellings": [
+        "Will Jacks"
+      ]
+    },
+    {
+      "bowler": "Yash Dayal",
+      "balls": 2.0,
+      "runs": 1.0,
+      "sr": 50.0,
+      "outs": 0.0,
+      "avg": null,
+      "bnd": 0.0,
+      "par_sr": 153.3783783783784,
+      "par_balls": 296.0,
+      "spellings": [
+        "Yash Dayal"
+      ]
+    }
+  ],
+  "dismissals": [
+    {
+      "season": 2025,
+      "date": "2025-04-19",
+      "innings": 2,
+      "over": 8,
+      "bowler": "Aiden Markram",
+      "wicket_kind": "stumped",
+      "score": 34,
+      "balls_in_innings": 20
+    },
+    {
+      "season": 2025,
+      "date": "2025-04-24",
+      "innings": 2,
+      "over": 4,
+      "bowler": "Bhuvneshwar Kumar",
+      "wicket_kind": "bowled",
+      "score": 16,
+      "balls_in_innings": 12
+    },
+    {
+      "season": 2025,
+      "date": "2025-04-28",
+      "innings": 2,
+      "over": 11,
+      "bowler": "Prasidh Krishna",
+      "wicket_kind": "bowled",
+      "score": 101,
+      "balls_in_innings": 38
+    },
+    {
+      "season": 2025,
+      "date": "2025-05-01",
+      "innings": 2,
+      "over": 0,
+      "bowler": "Deepak Chahar",
+      "wicket_kind": "caught",
+      "score": 0,
+      "balls_in_innings": 2
+    },
+    {
+      "season": 2025,
+      "date": "2025-05-04",
+      "innings": 2,
+      "over": 0,
+      "bowler": "Vaibhav Arora",
+      "wicket_kind": "caught",
+      "score": 4,
+      "balls_in_innings": 2
+    },
+    {
+      "season": 2025,
+      "date": "2025-05-18",
+      "innings": 2,
+      "over": 4,
+      "bowler": "Harpreet Brar",
+      "wicket_kind": "caught",
+      "score": 40,
+      "balls_in_innings": 15
+    },
+    {
+      "season": 2025,
+      "date": "2025-05-20",
+      "innings": 2,
+      "over": 13,
+      "bowler": "R Ashwin",
+      "wicket_kind": "caught",
+      "score": 57,
+      "balls_in_innings": 33
+    },
+    {
+      "season": 2026,
+      "date": "2026-03-30",
+      "innings": 2,
+      "over": 6,
+      "bowler": "Anshul Kamboj",
+      "wicket_kind": "caught",
+      "score": 52,
+      "balls_in_innings": 17
+    },
+    {
+      "season": 2026,
+      "date": "2026-04-04",
+      "innings": 1,
+      "over": 6,
+      "bowler": "Rashid Khan",
+      "wicket_kind": "caught",
+      "score": 31,
+      "balls_in_innings": 18
+    },
+    {
+      "season": 2026,
+      "date": "2026-04-07",
+      "innings": 1,
+      "over": 4,
+      "bowler": "Shardul Thakur",
+      "wicket_kind": "caught",
+      "score": 39,
+      "balls_in_innings": 14
+    },
+    {
+      "season": 2026,
+      "date": "2026-04-10",
+      "innings": 2,
+      "over": 8,
+      "bowler": "Krunal Pandya",
+      "wicket_kind": "caught",
+      "score": 78,
+      "balls_in_innings": 26
+    },
+    {
+      "season": 2026,
+      "date": "2026-04-13",
+      "innings": 2,
+      "over": 0,
+      "bowler": "Praful Hinge",
+      "wicket_kind": "caught",
+      "score": 0,
+      "balls_in_innings": 1
+    },
+    {
+      "season": 2026,
+      "date": "2026-04-19",
+      "innings": 1,
+      "over": 8,
+      "bowler": "Varun Chakaravarthy",
+      "wicket_kind": "caught",
+      "score": 46,
+      "balls_in_innings": 28
+    },
+    {
+      "season": 2026,
+      "date": "2026-04-22",
+      "innings": 1,
+      "over": 3,
+      "bowler": "Mohsin Khan",
+      "wicket_kind": "caught",
+      "score": 8,
+      "balls_in_innings": 11
+    },
+    {
+      "season": 2026,
+      "date": "2026-04-25",
+      "innings": 1,
+      "over": 13,
+      "bowler": "Sakib Hussain",
+      "wicket_kind": "lbw",
+      "score": 103,
+      "balls_in_innings": 37
+    },
+    {
+      "season": 2026,
+      "date": "2026-04-28",
+      "innings": 2,
+      "over": 3,
+      "bowler": "Arshdeep Singh",
+      "wicket_kind": "caught",
+      "score": 43,
+      "balls_in_innings": 16
+    },
+    {
+      "season": 2026,
+      "date": "2026-05-01",
+      "innings": 1,
+      "over": 1,
+      "bowler": "Kyle Jamieson",
+      "wicket_kind": "bowled",
+      "score": 4,
+      "balls_in_innings": 2
+    },
+    {
+      "season": 2026,
+      "date": "2026-05-09",
+      "innings": 2,
+      "over": 2,
+      "bowler": "Mohammed Siraj",
+      "wicket_kind": "caught",
+      "score": 36,
+      "balls_in_innings": 16
+    },
+    {
+      "season": 2026,
+      "date": "2026-05-17",
+      "innings": 1,
+      "over": 7,
+      "bowler": "Madhav Tiwari",
+      "wicket_kind": "caught",
+      "score": 46,
+      "balls_in_innings": 21
+    },
+    {
+      "season": 2026,
+      "date": "2026-05-19",
+      "innings": 2,
+      "over": 13,
+      "bowler": "Mohsin Khan",
+      "wicket_kind": "caught",
+      "score": 93,
+      "balls_in_innings": 38
+    },
+    {
+      "season": 2026,
+      "date": "2026-05-24",
+      "innings": 1,
+      "over": 4,
+      "bowler": "Deepak Chahar",
+      "wicket_kind": "caught",
+      "score": 4,
+      "balls_in_innings": 6
+    },
+    {
+      "season": 2026,
+      "date": "2026-05-27",
+      "innings": 1,
+      "over": 7,
+      "bowler": "Praful Hinge",
+      "wicket_kind": "caught",
+      "score": 97,
+      "balls_in_innings": 29
+    },
+    {
+      "season": 2026,
+      "date": "2026-05-29",
+      "innings": 1,
+      "over": 17,
+      "bowler": "Kagiso Rabada",
+      "wicket_kind": "caught",
+      "score": 96,
+      "balls_in_innings": 47
+    }
+  ],
+  "runouts_excluded_from_bowler_splits": 0,
+  "tables": {
+    "season": [
+      {
+        "split": 2025,
+        "balls": 122,
+        "runs": 252,
+        "sr": 206.55737704918033,
+        "outs": 7,
+        "avg": 36.0,
+        "bnd": 34.42622950819672,
+        "sample": "moderate",
+        "sr_ci": [
+          160.5252100840336,
+          243.37587190868737
+        ],
+        "lg_sr": 152.14537498480612,
+        "lg_avg": 29.041763341067284,
+        "lg_bnd": 21.362586605080832,
+        "lg_balls": 16454,
+        "verdict": "above par"
+      },
+      {
+        "split": 2026,
+        "balls": 327,
+        "runs": 776,
+        "sr": 237.30886850152905,
+        "outs": 16,
+        "avg": 48.5,
+        "bnd": 41.28440366972477,
+        "sample": "reasonable",
+        "sr_ci": [
+          209.65293327362295,
+          264.76151869868136
+        ],
+        "lg_sr": 154.69788427534905,
+        "lg_avg": 29.64018691588785,
+        "lg_bnd": 22.09011645631364,
+        "lg_balls": 16401,
+        "verdict": "above par"
+      }
+    ],
+    "phase": [
+      {
+        "split": "Powerplay (ov 1-6)",
+        "balls": 293,
+        "runs": 665,
+        "sr": 226.96245733788396,
+        "outs": 11,
+        "avg": 60.45454545454545,
+        "bnd": 40.61433447098976,
+        "sample": "reasonable",
+        "sr_ci": [
+          200.32332251082252,
+          251.8690563919009
+        ],
+        "lg_sr": 153.22863831447523,
+        "lg_avg": 36.19585253456221,
+        "lg_bnd": 25.429184549356222,
+        "lg_balls": 10252,
+        "verdict": "above par"
+      },
+      {
+        "split": "Middle (ov 7-15)",
+        "balls": 146,
+        "runs": 334,
+        "sr": 228.76712328767124,
+        "outs": 11,
+        "avg": 30.363636363636363,
+        "bnd": 36.3013698630137,
+        "sample": "moderate",
+        "sr_ci": [
+          188.33944624235886,
+          266.89883157594755
+        ],
+        "lg_sr": 145.54868121133183,
+        "lg_avg": 32.110632183908045,
+        "lg_bnd": 18.261152718984043,
+        "lg_balls": 15355,
+        "verdict": "above par"
+      },
+      {
+        "split": "Death (ov 16-20)",
+        "balls": 10,
+        "runs": 29,
+        "sr": 290.0,
+        "outs": 1,
+        "avg": 29.0,
+        "bnd": 50.0,
+        "sample": "anecdotal",
+        "sr_ci": [
+          null,
+          null
+        ],
+        "lg_sr": 170.36423841059602,
+        "lg_avg": 21.0,
+        "lg_bnd": 23.827262693156733,
+        "lg_balls": 7248,
+        "verdict": "n/a (too few balls)"
+      }
+    ],
+    "innings": [
+      {
+        "split": "Setting (1st innings)",
+        "balls": 213,
+        "runs": 474,
+        "sr": 222.53521126760563,
+        "outs": 10,
+        "avg": 47.4,
+        "bnd": 37.55868544600939,
+        "sample": "reasonable",
+        "sr_ci": [
+          182.79050705299275,
+          259.84189505273844
+        ],
+        "lg_sr": 153.61082085220016,
+        "lg_avg": 29.07802197802198,
+        "lg_bnd": 21.612678509230232,
+        "lg_balls": 17226,
+        "verdict": "above par"
+      },
+      {
+        "split": "Chasing (2nd innings)",
+        "balls": 236,
+        "runs": 554,
+        "sr": 234.74576271186442,
+        "outs": 13,
+        "avg": 42.61538461538461,
+        "bnd": 41.101694915254235,
+        "sample": "reasonable",
+        "sr_ci": [
+          205.2871963562753,
+          259.02096410506425
+        ],
+        "lg_sr": 153.20877855269052,
+        "lg_avg": 29.63490099009901,
+        "lg_bnd": 21.850406295988225,
+        "lg_balls": 15629,
+        "verdict": "above par"
+      }
+    ],
+    "settle": [
+      {
+        "split": "Balls 1-10",
+        "balls": 193,
+        "runs": 401,
+        "sr": 207.77202072538861,
+        "outs": 5,
+        "avg": 80.2,
+        "bnd": 36.78756476683938,
+        "sample": "reasonable",
+        "sr_ci": [
+          174.16012921089063,
+          239.76137559948532
+        ],
+        "lg_sr": 138.57031577685902,
+        "lg_avg": 28.9075,
+        "lg_bnd": 19.887350949727367,
+        "lg_balls": 16689,
+        "verdict": "above par"
+      },
+      {
+        "split": "Balls 11-20",
+        "balls": 139,
+        "runs": 337,
+        "sr": 242.44604316546761,
+        "outs": 9,
+        "avg": 37.44444444444444,
+        "bnd": 42.44604316546763,
+        "sample": "moderate",
+        "sr_ci": [
+          213.7334351145038,
+          272.3893463715903
+        ],
+        "lg_sr": 165.03096156093002,
+        "lg_avg": 33.47156398104266,
+        "lg_bnd": 23.46068465942283,
+        "lg_balls": 8559,
+        "verdict": "above par"
+      },
+      {
+        "split": "Ball 21+",
+        "balls": 117,
+        "runs": 290,
+        "sr": 247.86324786324786,
+        "outs": 9,
+        "avg": 32.22222222222222,
+        "bnd": 40.17094017094017,
+        "sample": "moderate",
+        "sr_ci": [
+          210.78081232492997,
+          285.598759136495
+        ],
+        "lg_sr": 172.93282502957803,
+        "lg_avg": 28.535791757049893,
+        "lg_bnd": 23.80701985013803,
+        "lg_balls": 7607,
+        "verdict": "above par"
+      }
+    ],
+    "type": [
+      {
+        "split": "Pace",
+        "balls": 335,
+        "runs": 789,
+        "sr": 235.52238805970148,
+        "outs": 16,
+        "avg": 49.3125,
+        "bnd": 41.492537313432834,
+        "sample": "reasonable",
+        "sr_ci": [
+          210.79824362606234,
+          258.9525246220003
+        ],
+        "lg_sr": 156.92914522103035,
+        "lg_avg": 30.179463459759482,
+        "lg_bnd": 23.555726586175382,
+        "lg_balls": 20789,
+        "verdict": "above par"
+      },
+      {
+        "split": "Spin",
+        "balls": 92,
+        "runs": 181,
+        "sr": 196.7391304347826,
+        "outs": 6,
+        "avg": 30.166666666666668,
+        "bnd": 29.347826086956523,
+        "sample": "moderate",
+        "sr_ci": [
+          157.71239837398375,
+          239.14361001317522
+        ],
+        "lg_sr": 145.37711744109018,
+        "lg_avg": 30.971774193548388,
+        "lg_bnd": 18.02782246616826,
+        "lg_balls": 10567,
+        "verdict": "above par"
+      }
+    ],
+    "category": [
+      {
+        "split": "RH pace",
+        "balls": 209,
+        "runs": 458,
+        "sr": 219.13875598086125,
+        "outs": 10,
+        "avg": 45.8,
+        "bnd": 37.79904306220096,
+        "sample": "reasonable",
+        "sr_ci": [
+          196.69654088050316,
+          245.8000700280112
+        ],
+        "lg_sr": 157.96023359288097,
+        "lg_avg": 30.335113484646193,
+        "lg_bnd": 23.686040044493883,
+        "lg_balls": 14384,
+        "verdict": "above par"
+      },
+      {
+        "split": "LH pace",
+        "balls": 55,
+        "runs": 114,
+        "sr": 207.27272727272728,
+        "outs": 3,
+        "avg": 38.0,
+        "bnd": 38.18181818181818,
+        "sample": "small",
+        "sr_ci": [
+          144.10688665710188,
+          247.23290598290598
+        ],
+        "lg_sr": 156.32694248234108,
+        "lg_avg": 31.360323886639677,
+        "lg_bnd": 23.7941473259334,
+        "lg_balls": 4955,
+        "verdict": "within noise"
+      },
+      {
+        "split": "RH off-spin",
+        "balls": 37,
+        "runs": 61,
+        "sr": 164.86486486486487,
+        "outs": 2,
+        "avg": 30.5,
+        "bnd": 21.62162162162162,
+        "sample": "small",
+        "sr_ci": [
+          96.875,
+          254.59595959595953
+        ],
+        "lg_sr": 143.68715083798884,
+        "lg_avg": 30.987951807228917,
+        "lg_bnd": 17.932960893854748,
+        "lg_balls": 1790,
+        "verdict": "within noise"
+      },
+      {
+        "split": "RH leg-spin",
+        "balls": 31,
+        "runs": 52,
+        "sr": 167.74193548387098,
+        "outs": 2,
+        "avg": 26.0,
+        "bnd": 25.806451612903224,
+        "sample": "small",
+        "sr_ci": [
+          128.125,
+          216.66666666666666
+        ],
+        "lg_sr": 150.72850898494414,
+        "lg_avg": 34.87078651685393,
+        "lg_bnd": 19.014084507042252,
+        "lg_balls": 4118,
+        "verdict": "within noise"
+      },
+      {
+        "split": "LH orthodox",
+        "balls": 12,
+        "runs": 30,
+        "sr": 250.0,
+        "outs": 2,
+        "avg": 15.0,
+        "bnd": 41.666666666666664,
+        "sample": "anecdotal",
+        "sr_ci": [
+          218.1818181818182,
+          276.9230769230769
+        ],
+        "lg_sr": 143.87692307692308,
+        "lg_avg": 29.043478260869566,
+        "lg_bnd": 18.0,
+        "lg_balls": 3250,
+        "verdict": "n/a (too few balls)"
+      },
+      {
+        "split": "LH wrist-spin",
+        "balls": 12,
+        "runs": 38,
+        "sr": 316.6666666666667,
+        "outs": 0,
+        "avg": null,
+        "bnd": 50.0,
+        "sample": "anecdotal",
+        "sr_ci": [
+          266.6666666666667,
+          466.6666666666667
+        ],
+        "lg_sr": 134.84723369116432,
+        "lg_avg": 24.37313432835821,
+        "lg_bnd": 15.441783649876136,
+        "lg_balls": 1211,
+        "verdict": "n/a (too few balls)"
+      }
+    ],
+    "type_x_phase": [
+      {
+        "split": "Powerplay (ov 1-6) vs pace",
+        "balls": 258,
+        "runs": 584,
+        "sr": 226.35658914728683,
+        "outs": 10,
+        "avg": 58.4,
+        "bnd": 40.310077519379846,
+        "sample": "reasonable",
+        "sr_ci": [
+          201.15728274173807,
+          250.813411281623
+        ],
+        "lg_sr": 152.96025952960258,
+        "lg_avg": 35.875,
+        "lg_bnd": 25.59378982736647,
+        "lg_balls": 8631,
+        "verdict": "above par"
+      },
+      {
+        "split": "Powerplay (ov 1-6) vs spin",
+        "balls": 24,
+        "runs": 48,
+        "sr": 200.0,
+        "outs": 1,
+        "avg": 48.0,
+        "bnd": 33.333333333333336,
+        "sample": "anecdotal",
+        "sr_ci": [
+          103.27586206896552,
+          323.8095238095238
+        ],
+        "lg_sr": 150.11005135730008,
+        "lg_avg": 40.11764705882353,
+        "lg_bnd": 23.404255319148938,
+        "lg_balls": 1363,
+        "verdict": "n/a (too few balls)"
+      },
+      {
+        "split": "Middle (ov 7-15) vs pace",
+        "balls": 70,
+        "runs": 189,
+        "sr": 270.0,
+        "outs": 5,
+        "avg": 37.8,
+        "bnd": 45.714285714285715,
+        "sample": "moderate",
+        "sr_ci": [
+          200.0,
+          339.28864168618264
+        ],
+        "lg_sr": 148.3698147864687,
+        "lg_avg": 32.52684563758389,
+        "lg_bnd": 19.990815857951937,
+        "lg_balls": 6533,
+        "verdict": "above par"
+      },
+      {
+        "split": "Middle (ov 7-15) vs spin",
+        "balls": 65,
+        "runs": 120,
+        "sr": 184.6153846153846,
+        "outs": 5,
+        "avg": 24.0,
+        "bnd": 26.153846153846153,
+        "sample": "moderate",
+        "sr_ci": [
+          155.31914893617022,
+          209.3923611111111
+        ],
+        "lg_sr": 142.4081115335868,
+        "lg_avg": 32.56811594202899,
+        "lg_bnd": 16.692015209125476,
+        "lg_balls": 7890,
+        "verdict": "above par"
+      },
+      {
+        "split": "Death (ov 16-20) vs pace",
+        "balls": 7,
+        "runs": 16,
+        "sr": 228.57142857142858,
+        "outs": 1,
+        "avg": 16.0,
+        "bnd": 42.857142857142854,
+        "sample": "anecdotal",
+        "sr_ci": [
+          null,
+          null
+        ],
+        "lg_sr": 172.96,
+        "lg_avg": 23.443373493975905,
+        "lg_bnd": 24.56888888888889,
+        "lg_balls": 5625,
+        "verdict": "n/a (too few balls)"
+      },
+      {
+        "split": "Death (ov 16-20) vs spin",
+        "balls": 3,
+        "runs": 13,
+        "sr": 433.3333333333333,
+        "outs": 0,
+        "avg": null,
+        "bnd": 66.66666666666667,
+        "sample": "anecdotal",
+        "sr_ci": [
+          null,
+          null
+        ],
+        "lg_sr": 158.2952815829528,
+        "lg_avg": 20.8,
+        "lg_bnd": 20.47184170471842,
+        "lg_balls": 1314,
+        "verdict": "n/a (too few balls)"
+      }
+    ]
+  },
+  "checks": [
+    [
+      "phase splits add up to overall balls (449 vs 449)",
+      true
+    ],
+    [
+      "setting/chasing splits add up to overall balls (449 vs 449)",
+      true
+    ],
+    [
+      "balls-into-innings splits add up to overall balls (449 vs 449)",
+      true
+    ],
+    [
+      "pace + spin + unlabelled bowlers add up to overall balls (449 vs 449)",
+      true
+    ],
+    [
+      "2026 first 39 matches vs data/ipl2026/batting_stats.csv, exact: runs 357/357, balls 152/152, fours 31/31, sixes 32/32",
+      true
+    ]
+  ]
+}

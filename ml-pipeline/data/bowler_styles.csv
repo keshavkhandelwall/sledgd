@@ -1,0 +1,146 @@
+# Bowler style lookup for batter_matchups.py.
+#
+# NOT DERIVED FROM THE MATCH DATA. The ball-by-ball files in this repo have no bowling-style column,
+# so these labels were assigned by hand (by the assistant, from general cricket knowledge) and have NOT
+# been checked against any source. Verify before publishing; fix or delete any row you disagree with.
+#   names       exact spellings as they appear in the data, separated by |
+#   category    RH pace | LH pace | RH off-spin | RH leg-spin | LH orthodox | LH wrist-spin
+#               or plain "pace" / "spin" when the bowling arm is not known (counts for pace vs spin only)
+#   confidence  high = I am sure; medium = fairly sure, worth a second look
+# Part-time bowlers are labelled with the style they bowl. Bowlers not listed here are left out of the
+# pace/spin and bowling-type splits (the script prints how much that leaves out).
+names,category,confidence
+Mohammed Siraj,RH pace,high
+Arshdeep Singh,LH pace,high
+B Kumar|Bhuvneshwar Kumar,RH pace,high
+Rashid Khan,RH leg-spin,high
+JC Archer|Jofra Archer,RH pace,high
+Noor Ahmad,LH wrist-spin,high
+M Prasidh Krishna|Prasidh Krishna,RH pace,high
+JJ Bumrah|Jasprit Bumrah,RH pace,high
+KH Pandya|Krunal Pandya,LH orthodox,high
+M Jansen|Marco Jansen,LH pace,high
+JR Hazlewood|Josh Hazlewood,RH pace,high
+SP Narine|Sunil Narine,RH off-spin,high
+DS Rathi|Digvesh Singh Rathi,RH leg-spin,high
+Suyash Sharma,RH leg-spin,high
+Kuldeep Yadav,LH wrist-spin,high
+YS Chahal|Yuzvendra Chahal,RH leg-spin,high
+E Malinga|Eshan Malinga,pace,medium
+PJ Cummins|Pat Cummins,RH pace,high
+Mohammed Shami,RH pace,high
+VG Arora|Vaibhav Arora,RH pace,high
+K Rabada|Kagiso Rabada,RH pace,high
+AR Patel|Axar Patel,LH orthodox,high
+Prince Yadav,pace,medium
+TA Boult|Trent Boult,LH pace,high
+Mukesh Kumar,RH pace,high
+Avesh Khan,RH pace,high
+A Kamboj|Anshul Kamboj,RH pace,high
+RA Jadeja|Ravindra Jadeja,LH orthodox,high
+DL Chahar|Deepak Chahar,RH pace,high
+Ravi Bishnoi,RH leg-spin,high
+KK Ahmed|Khaleel Ahmed,LH pace,high
+HH Pandya|Hardik Pandya,RH pace,high
+MA Starc|Mitchell Starc,LH pace,high
+SN Thakur|Shardul Thakur,RH pace,high
+HV Patel|Harshal Patel,RH pace,high
+Sandeep Sharma,RH pace,high
+TU Deshpande|Tushar Deshpande,RH pace,high
+MJ Santner|Mitchell Santner,LH orthodox,high
+Kartik Tyagi,RH pace,high
+CV Varun|Varun Chakaravarthy,RH leg-spin,high
+Vijaykumar Vyshak,RH pace,high
+Yash Dayal,LH pace,high
+L Ngidi|Lungi Ngidi,RH pace,high
+V Nigam|Vipraj Nigam,RH leg-spin,medium
+M Pathirana|Matheesha Pathirana,RH pace,high
+R Sai Kishore|Sai Kishore,LH orthodox,high
+Nandre Burger,LH pace,high
+Harshit Rana,RH pace,high
+Sakib Hussain,pace,medium
+M Theekshana,RH off-spin,high
+Rasikh Salam Dar|Rasikh Salam,RH pace,high
+XC Bartlett|Xavier Bartlett,RH pace,high
+PWH de Silva,RH leg-spin,high
+R Shepherd|Romario Shepherd,RH pace,high
+Arshad Khan,LH pace,medium
+Azmatullah Omarzai,RH pace,high
+AM Ghazanfar,RH off-spin,medium
+Jason Holder,RH pace,high
+JD Unadkat|Jaydev Unadkat,LH pace,high
+J Overton|Jamie Overton,RH pace,high
+Mukesh Choudhary,LH pace,high
+AS Roy|Anukul Roy,LH orthodox,high
+Zeeshan Ansari,RH leg-spin,medium
+T Natarajan|Natarajan,LH pace,high
+Harsh Dubey,LH orthodox,high
+Nitish Reddy|Nithish Kumar Reddy,RH pace,medium
+Ashwani Kumar,LH pace,high
+R Ashwin,RH off-spin,high
+Harpreet Brar,LH orthodox,high
+C Bosch|Corbin Bosch,RH pace,high
+Mohsin Khan,LH pace,high
+Praful Hinge,pace,medium
+MM Sharma,RH pace,high
+Gurjapneet Singh,LH pace,medium
+Jacob Duffy,RH pace,high
+R Parag|Riyan Parag,spin,medium
+MP Yadav|Mayank Yadav,RH pace,high
+Akeal Hosein,LH orthodox,high
+WG Jacks|Will Jacks,RH off-spin,high
+LH Ferguson|Lockie Ferguson,RH pace,high
+MP Stoinis|Marcus Stoinis,RH pace,high
+SH Johnson|Spencer Johnson,LH pace,high
+Cameron Green,RH pace,high
+Ashok Sharma,pace,medium
+KA Jamieson|Kyle Jamieson,RH pace,high
+M Siddharth|Manimaran Siddharth,LH orthodox,medium
+Akash Deep,RH pace,high
+Shahbaz Ahmed,LH orthodox,high
+Washington Sundar,RH off-spin,high
+I Sharma,RH pace,high
+AD Russell,RH pace,high
+Akash Singh,LH pace,medium
+PVD Chameera,RH pace,high
+AK Markram|Aiden Markram,RH off-spin,high
+Fazalhaq Farooqi,LH pace,high
+MM Ali,RH off-spin,high
+Akash Madhwal,RH pace,high
+Abhishek Sharma,LH orthodox,high
+KV Sharma,RH leg-spin,medium
+Auqib Nabi,RH pace,high
+GJ Maxwell,RH off-spin,high
+G Coetzee,RH pace,high
+SM Curran,LH pace,high
+V Puthur,LH wrist-spin,high
+A Nortje|Anrich Nortje,RH pace,high
+Yudhvir Singh,RH pace,high
+Yash Thakur,RH pace,high
+Mustafizur Rahman,LH pace,high
+W O'Rourke,RH pace,high
+Simarjeet Singh,RH pace,high
+Matt Henry,RH pace,high
+LS Livingstone,spin,medium
+A Zampa,RH leg-spin,high
+K Kartikeya,LH orthodox,high
+S Dube|Shivam Dube,pace,high
+Blessing Muzarabani,RH pace,high
+Manav Suthar,LH orthodox,medium
+Dasun Shanaka,RH pace,high
+N Rana|Nitish Rana,RH off-spin,high
+George Linde,LH orthodox,high
+K Khejroliya|Kulwant Khejroliya,LH pace,high
+KT Maphaka,LH pace,high
+RD Chahar|Rahul Chahar,RH leg-spin,high
+Mayank Markande,RH leg-spin,high
+David Payne,LH pace,high
+Dilshan Madushanka,LH pace,high
+Ben Dwarshuis,LH pace,high
+N Thushara,RH pace,high
+NT Ellis,RH pace,high
+Arjun Tendulkar,LH pace,high
+RJ Gleeson,RH pace,high
+Adam Milne,RH pace,high
+Karim Janat,pace,high
+Tim David,RH off-spin,medium
