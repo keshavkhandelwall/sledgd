@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { ratingColor } from "../components/cricket";
+import { authFetch, isLoggedIn } from "../services/auth";
 
-const API = "http://localhost:4000";
-
-// Temp username — replace with real auth later
-const USERNAME = localStorage.getItem("sledgd_username") || "you";
+const API = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
 
 function timeAgo(date: string): string {
   const diff = Date.now() - new Date(date).getTime();
@@ -57,7 +56,7 @@ interface Mood {
 
 const SENTIMENT_STYLE: Record<Sentiment["label"], { color: string; text: string }> = {
   positive: { color: "#4ade80", text: "Positive" },
-  neutral:  { color: "rgba(255,255,255,0.45)", text: "Neutral" },
+  neutral:  { color: "rgb(var(--fg) / 0.45)", text: "Neutral" },
   negative: { color: "#f87171", text: "Negative" },
 };
 
@@ -67,20 +66,20 @@ function MoodCard({ mood }: { mood: Mood }) {
     ["positive", mood.positive], ["neutral", mood.neutral], ["negative", mood.negative],
   ];
   return (
-    <div style={{ background: "var(--bg-card)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 16, padding: "14px 16px", marginBottom: 16 }}>
+    <div style={{ background: "var(--bg-card)", border: "1px solid rgb(var(--fg) / 0.06)", borderRadius: 16, padding: "14px 16px", marginBottom: 16 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
         <div>
-          <div style={{ fontSize: 9, fontWeight: 800, color: "rgba(255,255,255,0.35)", letterSpacing: "0.14em", textTransform: "uppercase" }}>
+          <div style={{ fontSize: 9, fontWeight: 800, color: "rgb(var(--fg) / 0.35)", letterSpacing: "0.14em", textTransform: "uppercase" }}>
             Community mood · AI
           </div>
-          <div style={{ fontSize: 18, fontWeight: 800, color: "#fff", marginTop: 2 }}>{mood.emoji} {mood.label}</div>
+          <div style={{ fontSize: 18, fontWeight: 800, color: "var(--text-primary)", marginTop: 2 }}>{mood.emoji} {mood.label}</div>
         </div>
-        <div style={{ fontSize: 10, color: "rgba(255,255,255,0.35)", fontWeight: 600, textAlign: "right" }}>
+        <div style={{ fontSize: 10, color: "rgb(var(--fg) / 0.35)", fontWeight: 600, textAlign: "right" }}>
           from {mood.comments} comment{mood.comments !== 1 ? "s" : ""}<br />
           score {mood.score > 0 ? "+" : ""}{mood.score.toFixed(2)}
         </div>
       </div>
-      <div style={{ display: "flex", height: 8, borderRadius: 4, overflow: "hidden", background: "rgba(255,255,255,0.05)" }}>
+      <div style={{ display: "flex", height: 8, borderRadius: 4, overflow: "hidden", background: "rgb(var(--fg) / 0.05)" }}>
         {bars.map(([k, pct]) => pct > 0 && (
           <div key={k} title={`${SENTIMENT_STYLE[k].text} ${pct}%`} style={{ width: `${pct}%`, background: SENTIMENT_STYLE[k].color }} />
         ))}
@@ -90,7 +89,7 @@ function MoodCard({ mood }: { mood: Mood }) {
           <span key={k} style={{ fontSize: 10, fontWeight: 700, color: SENTIMENT_STYLE[k].color }}>{SENTIMENT_STYLE[k].text} {pct}%</span>
         ))}
       </div>
-      <div style={{ fontSize: 9, color: "rgba(255,255,255,0.2)", marginTop: 8 }}>
+      <div style={{ fontSize: 9, color: "rgb(var(--fg) / 0.2)", marginTop: 8 }}>
         Comments are classified by a sentiment model tuned for cricket talk, including Hinglish.
       </div>
     </div>
@@ -124,10 +123,11 @@ export default function MatchReviews({ matchId }: { matchId: string }) {
   const [hoverRating, setHoverRating] = useState(0);
   const [showForm, setShowForm]   = useState(false);
 
-  // Username prompt
-  const [username, setUsername]   = useState(localStorage.getItem("sledgd_username") || "");
-  const [askName, setAskName]     = useState(!localStorage.getItem("sledgd_username"));
-  const [nameInput, setNameInput] = useState("");
+  // Posting, liking and reporting need a logged-in account
+  const navigate = useNavigate();
+  const loggedIn = isLoggedIn();
+  const username = loggedIn ? localStorage.getItem("sledgd_username") || "" : "";
+  const [notice, setNotice] = useState("");
 
   const myReview = reviews.find(r => r.username === username);
 
@@ -148,81 +148,61 @@ export default function MatchReviews({ matchId }: { matchId: string }) {
     setLoading(false);
   }
 
-  function saveName() {
-    if (!nameInput.trim()) return;
-    const n = nameInput.trim().replace(/\s+/g, "_").toLowerCase();
-    localStorage.setItem("sledgd_username", n);
-    setUsername(n);
-    setAskName(false);
-    setShowForm(true);
-  }
-
   async function submitReview() {
-    if (!myRating || !username) return;
+    if (!myRating || !loggedIn) return;
     setSubmitting(true);
+    setNotice("");
     try {
-      const res = await fetch(`${API}/api/reviews/${matchId}`, {
+      const res = await authFetch(`/api/reviews/${matchId}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, rating: myRating, comment, team: "" }),
+        body: JSON.stringify({ rating: myRating, comment, team: "" }),
       });
       const data = await res.json();
       if (data.success) {
         setComment("");
         setMyRating(0);
         setShowForm(false);
+        if (data.held) setNotice(data.message);
         await fetchReviews();
-      }
-    } catch {}
+      } else setNotice(data.error || "Couldn't post your review");
+    } catch { setNotice("Couldn't reach Sledgd. Try again."); }
     setSubmitting(false);
   }
 
-  async function toggleLike(review: Review) {
-    if (!username) return;
+  async function react(review: Review, kind: "like" | "dislike") {
+    if (!loggedIn) return navigate("/");
     try {
-      const res = await fetch(`${API}/api/reviews/${matchId}/${review._id}/like`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username }),
-      });
+      const res = await authFetch(`/api/reviews/${matchId}/${review._id}/${kind}`, { method: "POST" });
       const data = await res.json();
-      if (data.success) {
-        setReviews(prev => prev.map(r =>
-          r._id === review._id
-            ? { ...r, likes: data.liked ? [...r.likes, username] : r.likes.filter(u => u !== username), likesCount: data.likes, dislikes: r.dislikes.filter(u => u !== username), dislikesCount: data.dislikes }
-            : r
-        ));
-      }
+      if (!data.success) return setNotice(data.error || "");
+      const on = kind === "like" ? data.liked : data.disliked;
+      setReviews(prev => prev.map(r => {
+        if (r._id !== review._id) return r;
+        const likes = r.likes.filter(u => u !== username);
+        const dislikes = r.dislikes.filter(u => u !== username);
+        if (on) (kind === "like" ? likes : dislikes).push(username);
+        return { ...r, likes, dislikes, likesCount: data.likes, dislikesCount: data.dislikes };
+      }));
     } catch {}
   }
+  const toggleLike = (review: Review) => react(review, "like");
+  const toggleDislike = (review: Review) => react(review, "dislike");
 
-  async function toggleDislike(review: Review) {
-    if (!username) return;
+  async function reportReview(review: Review) {
+    if (!loggedIn) return navigate("/");
+    if (!confirm(`Report @${review.username}'s review as abusive or spam?`)) return;
     try {
-      const res = await fetch(`${API}/api/reviews/${matchId}/${review._id}/dislike`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username }),
-      });
+      const res = await authFetch(`/api/reviews/${matchId}/${review._id}/report`, { method: "POST" });
       const data = await res.json();
-      if (data.success) {
-        setReviews(prev => prev.map(r =>
-          r._id === review._id
-            ? { ...r, dislikes: data.disliked ? [...r.dislikes, username] : r.dislikes.filter(u => u !== username), dislikesCount: data.dislikes, likes: r.likes.filter(u => u !== username), likesCount: data.likes }
-            : r
-        ));
-      }
+      setNotice(data.success ? "Thanks, we'll take a look." : data.error || "");
+      if (data.hidden) await fetchReviews();
     } catch {}
   }
 
   async function deleteReview(review: Review) {
     if (!confirm("Delete your review?")) return;
     try {
-      await fetch(`${API}/api/reviews/${matchId}/${review._id}`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username }),
-      });
+      await authFetch(`/api/reviews/${matchId}/${review._id}`, { method: "DELETE" });
       await fetchReviews();
     } catch {}
   }
@@ -234,18 +214,18 @@ export default function MatchReviews({ matchId }: { matchId: string }) {
       {/* Header row */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
         <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-          <span style={{ fontSize: 15, fontWeight: 800, color: "#fff" }}>Reviews</span>
-          <span style={{ fontSize: 11, color: "rgba(255,255,255,0.3)", fontWeight: 600 }}>{reviews.length} of {reviews.length}</span>
+          <span style={{ fontSize: 15, fontWeight: 800, color: "var(--text-primary)" }}>Reviews</span>
+          <span style={{ fontSize: 11, color: "rgb(var(--fg) / 0.3)", fontWeight: 600 }}>{reviews.length} of {reviews.length}</span>
         </div>
 
         {/* Sort tabs */}
-        <div style={{ display: "flex", gap: 2, background: "var(--bg-card)", borderRadius: 10, padding: 3, border: "1px solid rgba(255,255,255,0.06)" }}>
+        <div style={{ display: "flex", gap: 2, background: "var(--bg-card)", borderRadius: 10, padding: 3, border: "1px solid rgb(var(--fg) / 0.06)" }}>
           {(["likes","recent"] as const).map(s => (
             <button key={s} onClick={() => setSort(s)} style={{
               padding: "5px 12px", borderRadius: 8, border: "none", cursor: "pointer",
               fontSize: 9, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.1em",
               background: sort === s ? "var(--accent)" : "transparent",
-              color: sort === s ? "#fff" : "rgba(255,255,255,0.35)",
+              color: sort === s ? "var(--on-accent)" : "rgb(var(--fg) / 0.35)",
               transition: "all 0.15s",
             }}>
               {s === "likes" ? "Most Liked" : "Recent"}
@@ -256,43 +236,38 @@ export default function MatchReviews({ matchId }: { matchId: string }) {
 
       {mood && <MoodCard mood={mood} />}
 
-      {/* Username prompt */}
-      {askName && (
-        <div style={{ background: "var(--bg-card)", border: "1px solid var(--accent-border)", borderRadius: 16, padding: "16px 18px", marginBottom: 16 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: "#fff", marginBottom: 8 }}>Choose a username to post reviews</div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <input
-              value={nameInput}
-              onChange={e => setNameInput(e.target.value)}
-              onKeyDown={e => e.key === "Enter" && saveName()}
-              placeholder="e.g. rohit_fan99"
-              style={{ flex: 1, background: "var(--bg-input)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "9px 14px", color: "#fff", fontSize: 12, outline: "none", fontFamily: "inherit" }}
-            />
-            <button onClick={saveName} style={{ padding: "9px 18px", background: "var(--accent)", border: "none", borderRadius: 10, color: "#fff", fontSize: 11, fontWeight: 800, cursor: "pointer" }}>Set</button>
-          </div>
+      {notice && (
+        <div style={{ background: "var(--bg-card)", border: "1px solid var(--accent-border)", borderRadius: 12, padding: "10px 14px", marginBottom: 12, fontSize: 12, color: "var(--text-primary)" }}>{notice}</div>
+      )}
+
+      {/* Login prompt */}
+      {!loggedIn && (
+        <div style={{ background: "var(--bg-card)", border: "1px solid var(--accent-border)", borderRadius: 16, padding: "14px 18px", marginBottom: 16, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text-primary)" }}>Log in to write reviews and react to others</div>
+          <button onClick={() => navigate("/")} style={{ padding: "9px 18px", background: "var(--accent)", border: "none", borderRadius: 10, color: "var(--on-accent)", fontSize: 11, fontWeight: 800, cursor: "pointer", flexShrink: 0 }}>Log in</button>
         </div>
       )}
 
       {/* Post review button / form */}
-      {!askName && !showForm && !myReview && (
+      {loggedIn && !showForm && !myReview && (
         <button onClick={() => setShowForm(true)} style={{
           width: "100%", padding: "12px", background: "var(--bg-card)",
-          border: "1px dashed rgba(255,255,255,0.1)", borderRadius: 14,
-          color: "rgba(255,255,255,0.35)", fontSize: 11, fontWeight: 700,
+          border: "1px dashed rgb(var(--fg) / 0.1)", borderRadius: 14,
+          color: "rgb(var(--fg) / 0.35)", fontSize: 11, fontWeight: 700,
           cursor: "pointer", marginBottom: 16, textAlign: "center",
           letterSpacing: "0.06em", textTransform: "uppercase",
         }}>+ Write a Review</button>
       )}
 
-      {!askName && showForm && (
-        <div style={{ background: "var(--bg-card)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 16, padding: "16px 18px", marginBottom: 16 }}>
-          <div style={{ fontSize: 10, fontWeight: 700, color: "rgba(255,255,255,0.3)", textTransform: "uppercase", letterSpacing: "0.14em", marginBottom: 12 }}>
+      {loggedIn && showForm && (
+        <div style={{ background: "var(--bg-card)", border: "1px solid rgb(var(--fg) / 0.08)", borderRadius: 16, padding: "16px 18px", marginBottom: 16 }}>
+          <div style={{ fontSize: 10, fontWeight: 700, color: "rgb(var(--fg) / 0.3)", textTransform: "uppercase", letterSpacing: "0.14em", marginBottom: 12 }}>
             Reviewing as @{username}
           </div>
 
           {/* Star rating picker */}
           <div style={{ marginBottom: 12 }}>
-            <div style={{ fontSize: 10, color: "rgba(255,255,255,0.4)", marginBottom: 6, fontWeight: 600 }}>Match Rating (1–10)</div>
+            <div style={{ fontSize: 10, color: "rgb(var(--fg) / 0.4)", marginBottom: 6, fontWeight: 600 }}>Match Rating (1–10)</div>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               {[1,2,3,4,5,6,7,8,9,10].map(n => {
                 const rc = ratingColor(n);
@@ -305,7 +280,7 @@ export default function MatchReviews({ matchId }: { matchId: string }) {
                     style={{
                       width: 36, height: 36, borderRadius: 9, border: "none", cursor: "pointer",
                       background: active || (displayRating >= n && displayRating > 0) ? rc.bg : "var(--bg-input)",
-                      color: active || (displayRating >= n && displayRating > 0) ? rc.text : "rgba(255,255,255,0.3)",
+                      color: active || (displayRating >= n && displayRating > 0) ? rc.text : "rgb(var(--fg) / 0.3)",
                       fontSize: 12, fontWeight: 800,
                       transition: "all 0.1s",
                       outline: myRating === n ? `2px solid ${rc.bg}` : "none",
@@ -325,22 +300,22 @@ export default function MatchReviews({ matchId }: { matchId: string }) {
             rows={3}
             maxLength={500}
             style={{
-              width: "100%", background: "var(--bg-input)", border: "1px solid rgba(255,255,255,0.08)",
-              borderRadius: 10, padding: "10px 14px", color: "#fff", fontSize: 12,
+              width: "100%", background: "var(--bg-input)", border: "1px solid rgb(var(--fg) / 0.08)",
+              borderRadius: 10, padding: "10px 14px", color: "var(--text-primary)", fontSize: 12,
               outline: "none", resize: "none", fontFamily: "inherit",
               boxSizing: "border-box",
             }}
           />
-          <div style={{ fontSize: 9, color: "rgba(255,255,255,0.2)", textAlign: "right", marginTop: 4 }}>{comment.length}/500</div>
+          <div style={{ fontSize: 9, color: "rgb(var(--fg) / 0.2)", textAlign: "right", marginTop: 4 }}>{comment.length}/500</div>
 
           <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-            <button onClick={() => setShowForm(false)} style={{ flex: 1, padding: "10px", background: "var(--bg-input)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 10, color: "rgba(255,255,255,0.4)", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>Cancel</button>
+            <button onClick={() => setShowForm(false)} style={{ flex: 1, padding: "10px", background: "var(--bg-input)", border: "1px solid rgb(var(--fg) / 0.08)", borderRadius: 10, color: "rgb(var(--fg) / 0.4)", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>Cancel</button>
             <button
               onClick={submitReview}
               disabled={!myRating || submitting}
               style={{
                 flex: 2, padding: "10px", background: myRating ? "var(--accent)" : "#2a2a2a",
-                border: "none", borderRadius: 10, color: myRating ? "#fff" : "rgba(255,255,255,0.2)",
+                border: "none", borderRadius: 10, color: myRating ? "var(--on-accent)" : "rgb(var(--fg) / 0.2)",
                 fontSize: 11, fontWeight: 800, cursor: myRating ? "pointer" : "default",
                 transition: "background 0.15s",
               }}
@@ -351,12 +326,12 @@ export default function MatchReviews({ matchId }: { matchId: string }) {
 
       {/* Review list */}
       {loading ? (
-        <div style={{ textAlign: "center", padding: "32px 0", color: "rgba(255,255,255,0.2)", fontSize: 12 }}>Loading reviews...</div>
+        <div style={{ textAlign: "center", padding: "32px 0", color: "rgb(var(--fg) / 0.2)", fontSize: 12 }}>Loading reviews...</div>
       ) : reviews.length === 0 ? (
         <div style={{ textAlign: "center", padding: "40px 0" }}>
           <div style={{ fontSize: 28, marginBottom: 10 }}>💬</div>
-          <div style={{ fontSize: 12, color: "rgba(255,255,255,0.3)", fontWeight: 600 }}>No reviews yet</div>
-          <div style={{ fontSize: 10, color: "rgba(255,255,255,0.15)", marginTop: 4 }}>Be the first to review this match</div>
+          <div style={{ fontSize: 12, color: "rgb(var(--fg) / 0.3)", fontWeight: 600 }}>No reviews yet</div>
+          <div style={{ fontSize: 10, color: "rgb(var(--fg) / 0.15)", marginTop: 4 }}>Be the first to review this match</div>
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
@@ -367,14 +342,14 @@ export default function MatchReviews({ matchId }: { matchId: string }) {
             return (
               <div key={review._id} style={{
                 padding: "16px 0",
-                borderBottom: i < reviews.length - 1 ? "1px solid rgba(255,255,255,0.05)" : "none",
+                borderBottom: i < reviews.length - 1 ? "1px solid rgb(var(--fg) / 0.05)" : "none",
               }}>
                 <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
                   <Avatar username={review.username} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     {/* Top row */}
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: isMe ? "var(--accent)" : "#fff" }}>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: isMe ? "var(--accent)" : "var(--text-primary)" }}>
                         @{review.username}
                       </span>
                       {isMe && <span style={{ fontSize: 8, fontWeight: 800, color: "var(--accent)", letterSpacing: "0.1em", border: "1px solid var(--accent-border)", padding: "1px 6px", borderRadius: 4 }}>YOU</span>}
@@ -386,13 +361,13 @@ export default function MatchReviews({ matchId }: { matchId: string }) {
                           padding: "1px 6px", borderRadius: 4,
                         }}>{SENTIMENT_STYLE[review.sentiment.label].text}</span>
                       )}
-                      <span style={{ fontSize: 9, color: "rgba(255,255,255,0.2)", marginLeft: "auto" }}>{timeAgo(review.createdAt)}</span>
+                      <span style={{ fontSize: 9, color: "rgb(var(--fg) / 0.2)", marginLeft: "auto" }}>{timeAgo(review.createdAt)}</span>
                       <RatingPip rating={review.rating} />
                     </div>
 
                     {/* Comment */}
                     {review.comment && (
-                      <p style={{ margin: "0 0 10px 0", fontSize: 13, color: "rgba(255,255,255,0.75)", lineHeight: 1.5, wordBreak: "break-word" }}>
+                      <p style={{ margin: "0 0 10px 0", fontSize: 13, color: "rgb(var(--fg) / 0.75)", lineHeight: 1.5, wordBreak: "break-word" }}>
                         {review.comment}
                       </p>
                     )}
@@ -403,9 +378,9 @@ export default function MatchReviews({ matchId }: { matchId: string }) {
                       <button onClick={() => toggleLike(review)} style={{
                         display: "flex", alignItems: "center", gap: 5,
                         background: liked ? "var(--accent-dim)" : "transparent",
-                        border: liked ? "1px solid var(--accent-border)" : "1px solid rgba(255,255,255,0.08)",
+                        border: liked ? "1px solid var(--accent-border)" : "1px solid rgb(var(--fg) / 0.08)",
                         borderRadius: 8, padding: "5px 10px", cursor: "pointer",
-                        color: liked ? "var(--accent)" : "rgba(255,255,255,0.3)",
+                        color: liked ? "var(--accent)" : "rgb(var(--fg) / 0.3)",
                         fontSize: 11, fontWeight: 700, transition: "all 0.15s",
                       }}>
                         <svg width="12" height="12" viewBox="0 0 24 24" fill={liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
@@ -416,21 +391,31 @@ export default function MatchReviews({ matchId }: { matchId: string }) {
                       <button onClick={() => toggleDislike(review)} style={{
                         display: "flex", alignItems: "center", gap: 5,
                         background: disliked ? "rgba(229,57,53,0.12)" : "transparent",
-                        border: disliked ? "1px solid rgba(229,57,53,0.3)" : "1px solid rgba(255,255,255,0.08)",
+                        border: disliked ? "1px solid rgba(229,57,53,0.3)" : "1px solid rgb(var(--fg) / 0.08)",
                         borderRadius: 8, padding: "5px 10px", cursor: "pointer",
-                        color: disliked ? "#E53935" : "rgba(255,255,255,0.3)",
+                        color: disliked ? "#E53935" : "rgb(var(--fg) / 0.3)",
                         fontSize: 11, fontWeight: 700, transition: "all 0.15s",
                       }}>
                         <svg width="12" height="12" viewBox="0 0 24 24" fill={disliked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>
                         {review.dislikesCount || 0}
                       </button>
 
+                      {/* Report (others' reviews) */}
+                      {!isMe && (
+                        <button onClick={() => reportReview(review)} title="Report abuse or spam" style={{
+                          marginLeft: "auto", background: "transparent", border: "1px solid rgb(var(--fg) / 0.06)",
+                          borderRadius: 8, padding: "5px 10px", cursor: "pointer",
+                          color: "rgb(var(--fg) / 0.2)", fontSize: 9, fontWeight: 700,
+                          textTransform: "uppercase", letterSpacing: "0.08em",
+                        }}>Report</button>
+                      )}
+
                       {/* Delete (own review only) */}
                       {isMe && (
                         <button onClick={() => deleteReview(review)} style={{
-                          marginLeft: "auto", background: "transparent", border: "1px solid rgba(255,255,255,0.06)",
+                          marginLeft: "auto", background: "transparent", border: "1px solid rgb(var(--fg) / 0.06)",
                           borderRadius: 8, padding: "5px 10px", cursor: "pointer",
-                          color: "rgba(255,255,255,0.2)", fontSize: 9, fontWeight: 700,
+                          color: "rgb(var(--fg) / 0.2)", fontSize: 9, fontWeight: 700,
                           textTransform: "uppercase", letterSpacing: "0.08em",
                         }}>Delete</button>
                       )}

@@ -22,7 +22,7 @@ interface Match {
 
 type Tab = "international" | "ipl";
 
-const API = "http://localhost:4000/api/match-centre";
+const API = `${import.meta.env.VITE_API_URL ?? "http://localhost:4000"}/api/match-centre`;
 
 // ── Helpers ───────────────────────────────────────────────────
 const hasScore = (s?: string) => !!s && /\d/.test(s) && !/yet to bat/i.test(s);
@@ -58,14 +58,14 @@ function MatchRow({ match, tag, onClick }: { match: Match; tag?: string; onClick
       onMouseLeave={() => setHov(false)}
       style={{
         background: "var(--bg-card-grad)",
-        border: `1px solid ${hov ? "rgba(255,255,255,0.15)" : "var(--border)"}`,
+        border: `1px solid ${hov ? "rgb(var(--fg) / 0.15)" : "var(--border)"}`,
         borderRadius: "var(--radius-lg)", padding: "14px 16px", cursor: "pointer",
         transition: "all 0.2s ease-in-out",
         boxShadow: hov ? "0 8px 24px rgba(0,0,0,0.5)" : "0 4px 12px rgba(0,0,0,0.3)",
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 12 }}>
-        <span style={{ fontSize: "9px", fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(255,255,255,0.4)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+        <span style={{ fontSize: "9px", fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgb(var(--fg) / 0.4)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {tag ? `${tag} · ` : ""}{match.date}{match.matchType ? ` · ${match.matchType}` : ""}
         </span>
         {match.is_live && (
@@ -79,8 +79,8 @@ function MatchRow({ match, tag, onClick }: { match: Match; tag?: string; onClick
       {[{ name: t1, s: match.team1_score }, { name: t2, s: match.team2_score }].map(({ name, s }) => (
         <div key={name} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
           <TeamBadge teamName={name} size={26} />
-          <span style={{ flex: 1, minWidth: 0, fontSize: "13px", fontWeight: 600, color: teamWon(match, name) ? "#fff" : "rgba(255,255,255,0.7)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</span>
-          <span style={{ fontSize: "13px", fontWeight: 700, color: "#fff", fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>{score(s)}</span>
+          <span style={{ flex: 1, minWidth: 0, fontSize: "13px", fontWeight: 600, color: teamWon(match, name) ? "var(--text-primary)" : "rgb(var(--fg) / 0.7)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</span>
+          <span style={{ fontSize: "13px", fontWeight: 700, color: "var(--text-primary)", fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>{score(s)}</span>
         </div>
       ))}
 
@@ -90,7 +90,7 @@ function MatchRow({ match, tag, onClick }: { match: Match; tag?: string; onClick
         </div>
       )}
       {match.venue && match.venue !== "TBA" && (
-        <div style={{ marginTop: 4, fontSize: "10px", color: "rgba(255,255,255,0.35)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{match.venue}</div>
+        <div style={{ marginTop: 4, fontSize: "10px", color: "rgb(var(--fg) / 0.35)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{match.venue}</div>
       )}
     </div>
   );
@@ -109,7 +109,7 @@ const grid: React.CSSProperties = { display: "grid", gridTemplateColumns: "repea
 
 function Empty({ text }: { text: string }) {
   return (
-    <div style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)", borderRadius: 18, padding: 32, marginTop: 24, textAlign: "center", color: "rgba(255,255,255,0.3)", fontSize: 12, fontWeight: 700 }}>
+    <div style={{ background: "rgb(var(--fg) / 0.02)", border: "1px solid rgb(var(--fg) / 0.05)", borderRadius: 18, padding: 32, marginTop: 24, textAlign: "center", color: "rgb(var(--fg) / 0.3)", fontSize: 12, fontWeight: 700 }}>
       {text}
     </div>
   );
@@ -160,9 +160,9 @@ function IplSeasonView({ matches, open }: { matches: Match[]; open: (m: Match) =
 
   const chip = (id: "all" | "playoffs", label: string) => (
     <button onClick={() => setFilter(id)} style={{
-      background: filter === id ? "var(--accent-dim)" : "rgba(255,255,255,0.03)",
-      border: `1px solid ${filter === id ? "var(--accent-border)" : "rgba(255,255,255,0.08)"}`,
-      color: filter === id ? "var(--accent)" : "rgba(255,255,255,0.5)",
+      background: filter === id ? "var(--accent-dim)" : "rgb(var(--fg) / 0.03)",
+      border: `1px solid ${filter === id ? "var(--accent-border)" : "rgb(var(--fg) / 0.08)"}`,
+      color: filter === id ? "var(--accent)" : "rgb(var(--fg) / 0.5)",
       borderRadius: 100, padding: "6px 14px", fontSize: 11, fontWeight: 800, cursor: "pointer",
     }}>{label}</button>
   );
@@ -174,8 +174,8 @@ function IplSeasonView({ matches, open }: { matches: Match[]; open: (m: Match) =
           <TeamBadge teamName={champion} size={44} />
           <div style={{ minWidth: 0 }}>
             <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: "-0.02em", color: "var(--accent)", textTransform: "uppercase" }}>IPL 2026 Champions</div>
-            <div style={{ fontFamily: "var(--font-display)", fontSize: 24, letterSpacing: "-0.02em", color: "#fff" }}>{champion}</div>
-            <div style={{ fontSize: 11, color: "rgba(255,255,255,0.5)" }}>{final!.status} · {final!.team1} vs {final!.team2}</div>
+            <div style={{ fontFamily: "var(--font-display)", fontSize: 24, letterSpacing: "-0.02em", color: "var(--text-primary)" }}>{champion}</div>
+            <div style={{ fontSize: 11, color: "rgb(var(--fg) / 0.5)" }}>{final!.status} · {final!.team1} vs {final!.team2}</div>
           </div>
         </div>
       )}
@@ -213,25 +213,25 @@ export default function MatchCentre() {
 
   const tabBtn = (id: Tab, label: string) => (
     <button onClick={() => setParams({ tab: id }, { replace: true })} style={{
-      flex: 1, padding: "10px 0", background: tab === id ? "rgba(255,255,255,0.06)" : "transparent",
-      border: "none", borderRadius: 10, color: tab === id ? "#fff" : "rgba(255,255,255,0.4)",
+      flex: 1, padding: "10px 0", background: tab === id ? "rgb(var(--fg) / 0.06)" : "transparent",
+      border: "none", borderRadius: 10, color: tab === id ? "var(--text-primary)" : "rgb(var(--fg) / 0.4)",
       fontSize: 12, fontWeight: 800, letterSpacing: "0.05em", cursor: "pointer",
     }}>{label}</button>
   );
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", fontFamily: "var(--font-main)", paddingBottom: 88 }}>
+    <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "var(--text-primary)", fontFamily: "var(--font-main)", paddingBottom: 88 }}>
       <nav style={{
         position: "sticky", top: 0, zIndex: 100, display: "flex", alignItems: "center", gap: 14,
         padding: "0 24px", height: 56, background: "var(--nav-bg)", backdropFilter: "blur(20px)",
-        borderBottom: "1px solid rgba(255,255,255,0.05)",
+        borderBottom: "1px solid rgb(var(--fg) / 0.05)",
       }}>
-        <button onClick={() => navigate("/home")} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.6)", fontSize: 14, fontWeight: 700, cursor: "pointer", padding: 0 }}>← Back</button>
-        <span style={{ fontFamily: "var(--font-display)", fontSize: 20, fontWeight: 800, color: "#fff", letterSpacing: "-0.03em" }}>Match Centre</span>
+        <button onClick={() => navigate("/home")} style={{ background: "none", border: "none", color: "rgb(var(--fg) / 0.6)", fontSize: 14, fontWeight: 700, cursor: "pointer", padding: 0 }}>← Back</button>
+        <span style={{ fontFamily: "var(--font-display)", fontSize: 20, fontWeight: 800, color: "var(--text-primary)", letterSpacing: "-0.03em" }}>Match Centre</span>
       </nav>
 
       <div style={{ maxWidth: 1100, margin: "0 auto", padding: "16px 24px 0" }}>
-        <div style={{ display: "flex", gap: 4, padding: 4, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 14 }}>
+        <div style={{ display: "flex", gap: 4, padding: 4, background: "rgb(var(--fg) / 0.03)", border: "1px solid rgb(var(--fg) / 0.06)", borderRadius: 14 }}>
           {tabBtn("international", "International")}
           {tabBtn("ipl", "IPL 2026 Season")}
         </div>

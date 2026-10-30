@@ -1,5 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { saveSession, clearSession } from "../services/auth";
+
+const API = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
 
 const T = {
   base: "#0a0c12", card: "rgba(255,255,255,0.05)", cardHover: "rgba(255,255,255,0.09)", elevated: "#141722", input: "rgba(255,255,255,0.05)",
@@ -203,16 +206,19 @@ function WaitlistForm() {
   );
 }
 
-function AuthModal({ onClose, mode, setMode }: { onClose: () => void; mode: "login" | "signup"; setMode: (m: "login" | "signup") => void }) {
+// Sign up is email + password first; the username is chosen on the next step,
+// once the user has committed to creating an account.
+function AuthModal({ onClose, mode, setMode, initialEmail = "", initialPassword = "" }: { onClose: () => void; mode: "login" | "signup"; setMode: (m: "login" | "signup") => void; initialEmail?: string; initialPassword?: string }) {
   const navigate = useNavigate();
-  const [step, setStep] = useState<"auth" | "pick">("auth");
+  const prefilled = !!initialEmail.trim() && !!initialPassword.trim();
+  const [step, setStep] = useState<"auth" | "username" | "pick">(mode === "signup" && prefilled ? "username" : "auth");
   const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState(initialEmail);
+  const [password, setPassword] = useState(initialPassword);
   const [iplTeam, setIplTeam] = useState("");
   const [natTeam, setNatTeam] = useState("");
   const [focused, setFocused] = useState("");
-  const [authMode, setAuthMode] = useState<"login" | "signup">("login");
+  const [busy, setBusy] = useState(false);
   const [bgIndex, setBgIndex] = useState(0);
   const [fadeIn, setFadeIn] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
@@ -232,39 +238,59 @@ function AuthModal({ onClose, mode, setMode }: { onClose: () => void; mode: "log
 
   const inp = (name: string): React.CSSProperties => ({ width: "100%", padding: "13px 16px", background: focused === name ? "rgba(255,255,255,0.07)" : T.input, border: `1px solid ${focused === name ? T.accentBorder : T.border}`, borderRadius: 10, color: T.textPrimary, fontSize: 14, fontFamily: FB, outline: "none", boxSizing: "border-box", transition: "all 0.2s" });
 
-  const handleAuth = async (e: React.FormEvent) => {
+  const login = async () => {
+    if (!email.trim() || !password.trim()) { setErrorMsg("Please fill all fields"); return; }
+    setBusy(true);
+    try {
+      const res = await fetch(`${API}/api/auth/login`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier: email.trim(), password })
+      });
+      const data = await res.json();
+      if (data.success) {
+        saveSession(data.token, data.user);
+        localStorage.setItem("sledgd_onboarded", "true");
+        navigate("/home");
+      } else setErrorMsg(data.error === "Invalid credentials" ? "Wrong email or password" : data.error || "Login failed");
+    } catch { setErrorMsg("Couldn't reach Sledgd. Try again."); }
+    setBusy(false);
+  };
+
+  // Log In from the hero card: the details are already typed, so go straight in
+  useEffect(() => { if (mode === "login" && prefilled) login(); }, []);
+
+  const handleAuth = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
-    if (mode === "signup") {
-      if (!username.trim() || !email.trim() || !password.trim()) { setErrorMsg("Please fill all fields"); return; }
-      try {
-        const res = await fetch("http://localhost:4000/api/auth/signup", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ identifier: email, username: username.trim(), password })
-        });
-        const data = await res.json();
-        if (data.success) {
-          localStorage.setItem("sledgd_username", data.user.username);
-          localStorage.setItem("sledgd_userId", data.user.id);
-          setStep("pick");
-        } else setErrorMsg(data.error || "Signup failed");
-      } catch (err: any) { setErrorMsg("Network error"); }
-    } else {
-      if (!email.trim() || !password.trim()) { setErrorMsg("Please fill all fields"); return; }
-      try {
-        const res = await fetch("http://localhost:4000/api/auth/login", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ identifier: email, password })
-        });
-        const data = await res.json();
-        if (data.success) {
-          localStorage.setItem("sledgd_username", data.user.username);
-          localStorage.setItem("sledgd_userId", data.user.id);
-          localStorage.setItem("sledgd_onboarded", "true");
-          navigate("/home");
-        } else setErrorMsg(data.error || "Login failed");
-      } catch (err: any) { setErrorMsg("Network error"); }
-    }
+    if (mode === "login") { login(); return; }
+    if (!email.trim() || !password.trim()) { setErrorMsg("Please fill all fields"); return; }
+    if (password.length < 6) { setErrorMsg("Password must be at least 6 characters"); return; }
+    setStep("username");
+  };
+
+  const handleSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg("");
+    const u = username.trim().replace(/\s+/g, "_").toLowerCase();
+    if (u.length < 3) { setErrorMsg("Username needs at least 3 characters"); return; }
+    if (!/^[a-z0-9_]+$/.test(u)) { setErrorMsg("Only letters, numbers and underscores"); return; }
+    setBusy(true);
+    try {
+      const res = await fetch(`${API}/api/auth/signup`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier: email.trim(), username: u, password })
+      });
+      const data = await res.json();
+      if (data.success) {
+        saveSession(data.token, data.user);
+        localStorage.setItem("sledgd_onboarded", "true");
+        setStep("pick");
+      } else if (data.error === "Identifier already registered") {
+        setStep("auth");
+        setErrorMsg("That email or phone is already registered. Log in instead.");
+      } else setErrorMsg(data.error || "Signup failed");
+    } catch { setErrorMsg("Couldn't reach Sledgd. Try again."); }
+    setBusy(false);
   };
 
   const handlePick = () => {
@@ -304,14 +330,29 @@ function AuthModal({ onClose, mode, setMode }: { onClose: () => void; mode: "log
             </div>
             <form onSubmit={handleAuth} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {errorMsg && <div style={{ color: T.live, fontSize: 13, textAlign: "center" }}>{errorMsg}</div>}
-              {mode === "signup" && <input placeholder="Username" value={username} onChange={e => setUsername(e.target.value)} onFocus={() => setFocused("u")} onBlur={() => setFocused("")} style={inp("u")} />}
               <input placeholder="Email or Phone Number" type="text" value={email} onChange={e => setEmail(e.target.value)} onFocus={() => setFocused("e")} onBlur={() => setFocused("")} style={inp("e")} />
               <input placeholder="Password" type="password" value={password} onChange={e => setPassword(e.target.value)} onFocus={() => setFocused("p")} onBlur={() => setFocused("")} style={inp("p")} />
-              <button type="submit" style={{ width: "100%", padding: 15, background: T.accent, border: "none", borderRadius: 10, color: "#fff", fontFamily: FB, fontSize: 14, fontWeight: 800, cursor: "pointer", marginTop: 4 }}>
-                {mode === "login" ? "Log In →" : "Create Account →"}
+              <button type="submit" disabled={busy} style={{ width: "100%", padding: 15, background: T.accent, border: "none", borderRadius: 10, color: "#fff", fontFamily: FB, fontSize: 14, fontWeight: 800, cursor: busy ? "wait" : "pointer", opacity: busy ? 0.7 : 1, marginTop: 4 }}>
+                {mode === "login" ? (busy ? "Logging in…" : "Log In →") : "Create Account →"}
               </button>
             </form>
-            <p onClick={() => { localStorage.setItem("sledgd_username", "Guest"); navigate("/home"); }} style={{ textAlign: "center", marginTop: 14, fontSize: 12, color: T.textMuted, cursor: "pointer", textDecoration: "underline" }}>Continue as guest</p>
+            <p onClick={() => { clearSession(); localStorage.setItem("sledgd_username", "Guest"); navigate("/home"); }} style={{ textAlign: "center", marginTop: 14, fontSize: 12, color: T.textMuted, cursor: "pointer", textDecoration: "underline" }}>Continue as guest</p>
+          </>
+        ) : step === "username" ? (
+          <>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+              <span style={{ fontFamily: FH, fontSize: 28, letterSpacing: "-0.02em", color: T.textPrimary }}>PICK A USERNAME</span>
+              <button onClick={onClose} style={{ background: "none", border: "none", color: T.textMuted, fontSize: 22, cursor: "pointer" }}>×</button>
+            </div>
+            <div style={{ fontSize: 13, color: T.textMuted, marginBottom: 20 }}>This is how other fans will see you on Sledgd.</div>
+            <form onSubmit={handleSignup} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              {errorMsg && <div style={{ color: T.live, fontSize: 13, textAlign: "center" }}>{errorMsg}</div>}
+              <input autoFocus placeholder="Username" value={username} onChange={e => setUsername(e.target.value)} onFocus={() => setFocused("u")} onBlur={() => setFocused("")} style={inp("u")} />
+              <button type="submit" disabled={busy} style={{ width: "100%", padding: 15, background: T.accent, border: "none", borderRadius: 10, color: "#fff", fontFamily: FB, fontSize: 14, fontWeight: 800, cursor: busy ? "wait" : "pointer", opacity: busy ? 0.7 : 1, marginTop: 4 }}>
+                {busy ? "Creating account…" : "Finish Sign Up →"}
+              </button>
+            </form>
+            <p onClick={() => { setErrorMsg(""); setStep("auth"); }} style={{ textAlign: "center", marginTop: 14, fontSize: 12, color: T.textMuted, cursor: "pointer", textDecoration: "underline" }}>← Back</p>
           </>
         ) : (
           <>
@@ -352,6 +393,8 @@ function AuthModal({ onClose, mode, setMode }: { onClose: () => void; mode: "log
 export default function Landing() {
   const [showAuth, setShowAuth] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "signup">("signup");
+  const [heroEmail, setHeroEmail] = useState("");
+  const [heroPassword, setHeroPassword] = useState("");
   const [bgIndex, setBgIndex] = useState(0);
   const [bgFade, setBgFade] = useState(true);
   const STADIUMS = ["/stadium1.jpg", "/stadium2.jpg", "/stadium3.jpg"];
@@ -364,7 +407,9 @@ export default function Landing() {
     return () => clearInterval(t);
   }, []);
 
-  const openAuth = (m: "login" | "signup") => { setAuthMode(m); setShowAuth(true); };
+  // Buttons elsewhere on the page open a blank form; only the hero card hands over what was typed
+  const openAuth = (m: "login" | "signup") => { setHeroEmail(""); setHeroPassword(""); setAuthMode(m); setShowAuth(true); };
+  const submitHeroCard = (e: React.FormEvent) => { e.preventDefault(); setShowAuth(true); };
 
   return (
     <div style={{ minHeight: "100vh", background: T.base, color: T.textPrimary, fontFamily: FB }}>
@@ -399,11 +444,6 @@ export default function Landing() {
 
           {/* LEFT */}
           <div style={{ flex: "1 1 400px", animation: "fadeUp 0.7s ease both" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 20 }}>
-              <span style={{ width: 8, height: 8, borderRadius: "50%", background: T.live, boxShadow: `0 0 10px ${T.live}`, display: "inline-block", animation: "pulse 1.5s infinite" }} />
-              <span style={{ fontFamily: FB, fontSize: 11, fontWeight: 700, letterSpacing: "0.25em", color: T.live, textTransform: "uppercase" }}>IPL 2026 Season Live</span>
-            </div>
-
             <h1 style={{ fontFamily: FH, fontSize: "clamp(58px,9vw,96px)", letterSpacing: "-0.02em", lineHeight: 0.95, marginBottom: 20 }}>
               <span style={{ color: T.textPrimary }}>RATE</span><br />
               <span style={{ color: T.accent }}>MATCHES.</span><br />
@@ -413,7 +453,7 @@ export default function Landing() {
             </h1>
 
             <p style={{ fontFamily: FB, fontSize: 16, color: T.textSec, lineHeight: 1.7, marginBottom: 32, maxWidth: 420 }}>
-              The cricket fan's platform for IPL 2026. Rate every player, every match. See what fans think. Build your cricket identity.
+              The cricket fan's platform. Rate every player, every match. See what fans think. Build your cricket identity.
             </p>
 
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 36 }}>
@@ -445,14 +485,13 @@ export default function Landing() {
                   </button>
                 ))}
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 11 }}>
-                {authMode === "signup" && <input placeholder="Username" style={{ width: "100%", padding: "13px 16px", background: T.input, border: `1px solid ${T.border}`, borderRadius: 10, color: T.textPrimary, fontSize: 14, fontFamily: FB, outline: "none" }} />}
-                <input placeholder="Email or Phone Number" type={authMode === "signup" ? "email" : "text"} style={{ width: "100%", padding: "13px 16px", background: T.input, border: `1px solid ${T.border}`, borderRadius: 10, color: T.textPrimary, fontSize: 14, fontFamily: FB, outline: "none" }} />
-                <input placeholder="Password" type="password" style={{ width: "100%", padding: "13px 16px", background: T.input, border: `1px solid ${T.border}`, borderRadius: 10, color: T.textPrimary, fontSize: 14, fontFamily: FB, outline: "none" }} />
-                <button onClick={() => openAuth(authMode)} style={{ width: "100%", padding: 14, background: T.accent, border: "none", borderRadius: 10, color: "#fff", fontFamily: FB, fontSize: 14, fontWeight: 800, cursor: "pointer", marginTop: 2 }}>
+              <form onSubmit={submitHeroCard} style={{ display: "flex", flexDirection: "column", gap: 11 }}>
+                <input placeholder="Email or Phone Number" type="text" value={heroEmail} onChange={e => setHeroEmail(e.target.value)} style={{ width: "100%", padding: "13px 16px", background: T.input, border: `1px solid ${T.border}`, borderRadius: 10, color: T.textPrimary, fontSize: 14, fontFamily: FB, outline: "none" }} />
+                <input placeholder="Password" type="password" value={heroPassword} onChange={e => setHeroPassword(e.target.value)} style={{ width: "100%", padding: "13px 16px", background: T.input, border: `1px solid ${T.border}`, borderRadius: 10, color: T.textPrimary, fontSize: 14, fontFamily: FB, outline: "none" }} />
+                <button type="submit" style={{ width: "100%", padding: 14, background: T.accent, border: "none", borderRadius: 10, color: "#fff", fontFamily: FB, fontSize: 14, fontWeight: 800, cursor: "pointer", marginTop: 2 }}>
                   {authMode === "signup" ? "Create Account →" : "Log In →"}
                 </button>
-              </div>
+              </form>
               <p style={{ textAlign: "center", marginTop: 14, fontSize: 12, color: T.textMuted, fontFamily: FB }}>
                 {authMode === "signup" ? "Already have an account? " : "New here? "}
                 <span onClick={() => setAuthMode(authMode === "signup" ? "login" : "signup")} style={{ color: T.accent, cursor: "pointer", fontWeight: 700 }}>{authMode === "signup" ? "Log In" : "Sign Up"}</span>
@@ -483,7 +522,7 @@ export default function Landing() {
             <span style={{ color: T.textPrimary }}>JOIN THE </span><span style={{ color: T.accent }}>SLEDGD</span><br />
             <span style={{ color: T.textPrimary }}>COMMUNITY</span>
           </div>
-          <p style={{ fontFamily: FB, fontSize: 16, color: T.textSec, lineHeight: 1.7, marginBottom: 36, maxWidth: 440, margin: "0 auto 36px" }}>IPL 2026 starts March 28. Be the first cricket fan rating platform. Free forever.</p>
+          <p style={{ fontFamily: FB, fontSize: 16, color: T.textSec, lineHeight: 1.7, marginBottom: 36, maxWidth: 440, margin: "0 auto 36px" }}>Be part of the first cricket fan rating platform. Free forever.</p>
           <WaitlistForm />
           <p style={{ fontFamily: FB, fontSize: 12, color: T.textFaint, marginTop: 20 }}>No spam. No credit card. Just cricket. 🏏</p>
         </div>
@@ -493,9 +532,14 @@ export default function Landing() {
       <footer style={{ padding: "28px 32px", textAlign: "center", borderTop: `1px solid ${T.border}` }}>
         <div style={{ fontFamily: FH, fontSize: 22, fontWeight: 800, letterSpacing: "-0.04em", color: T.textPrimary, marginBottom: 6 }}>sledgd<span style={{ color: T.accent }}>.</span></div>
         <p style={{ fontFamily: FB, fontSize: 12, color: T.textFaint }}>© 2026 Sledgd · Built for cricket fans</p>
+        <p style={{ fontFamily: FB, fontSize: 12, marginTop: 10, display: "flex", gap: 18, justifyContent: "center", flexWrap: "wrap" }}>
+          <a href="/insights" style={{ color: T.accent, textDecoration: "none", fontWeight: 700 }}>Fan Pulse · for teams &amp; broadcasters</a>
+          <a href="/privacy" style={{ color: T.textMuted, textDecoration: "none" }}>Privacy</a>
+          <a href="/terms" style={{ color: T.textMuted, textDecoration: "none" }}>Terms</a>
+        </p>
       </footer>
 
-      {showAuth && <AuthModal onClose={() => setShowAuth(false)} mode={authMode} setMode={setAuthMode} />}
+      {showAuth && <AuthModal onClose={() => setShowAuth(false)} mode={authMode} setMode={setAuthMode} initialEmail={heroEmail} initialPassword={heroPassword} />}
     </div>
   );
 }

@@ -3,42 +3,14 @@
    ============================================================ */
 
 :root {
-  /* ── Backgrounds: "Stadium Floodlights" ──
-     A near-black base lit from the top corners: white floodlight on the left and the
-     user's team colour (--accent, set by ThemeHandler) on the right. */
-  --bg-base:       #0a0c12;
-  --page-bg:
-    radial-gradient(620px 380px at 8% -70px, rgba(255,255,255,0.15), transparent 70%),
-    radial-gradient(680px 420px at 96% -70px, color-mix(in srgb, var(--accent) 42%, transparent), transparent 70%),
-    #0a0c12;
-  --bg-card:       rgba(255,255,255,0.045);
-  --bg-card-grad:  linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.035) 100%);
-  --bg-card-hover: rgba(255,255,255,0.08);
-  --bg-elevated:   #141722;   /* modals */
-  --bg-surface:    rgba(255,255,255,0.05);
-  --bg-input:      rgba(255,255,255,0.05);
-  --bg-pill:       rgba(255,255,255,0.06);
-  --nav-bg:        rgba(10,12,18,0.72);
-
-  /* ── Accent: default pink-red; the user's team colour replaces it (ThemeHandler) ── */
+  /* ── Accent: default pink-red. src/theme.ts replaces these with the user's team colour,
+        adjusted per mode so it stays readable, and sets --on-accent (text on top of it). ── */
   --accent:        #E94560;
+  --on-accent:     #ffffff;
   --accent-dim:    rgba(233,69,96,0.1);
   --accent-border: rgba(233,69,96,0.25);
   --accent-glow:   0 0 24px rgba(233,69,96,0.35);
-
-  /* ── Text ── */
-  --text-primary:   #ffffff;
-  --text-secondary: #c9d1e0;
-  --text-muted:     rgba(201,209,224,0.55);
-  --text-faint:     rgba(201,209,224,0.22);
-
-  /* ── Borders ── */
-  --border:         rgba(255,255,255,0.10);
-  --border-strong:  rgba(255,255,255,0.18);
-
-  /* ── Live ── */
-  --live:     #b6ff3b;
-  --live-dim: rgba(182,255,59,0.14);
+  --shadow-accent: 0 8px 32px rgba(233,69,96,0.25);
 
   /* ── Rating colours ── */
   --rating-low:   #e53935;
@@ -56,10 +28,100 @@
   /* ── Font ── */
   --font-main:    'Sora', 'Inter', sans-serif;
   --font-display: 'Sora', 'Inter', sans-serif;
+}
 
-  /* ── Shadows ── */
-  --shadow-accent: 0 8px 32px rgba(233,69,96,0.25);
+/* ============================================================
+   DARK ("Stadium Floodlights") is the default.
+   [data-theme="dark"] also re-applies it inside a light page, e.g. for the share card image.
+   ============================================================ */
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+
+  /* --fg is the ink colour as an "R G B" triplet: white here, slate in light mode.
+     Use rgb(var(--fg) / 0.5) for any translucent text, border or fill. */
+  --fg: 255 255 255;
+
+  /* A near-black base lit from the top corners: white floodlight on the left and the
+     user's team colour (--accent) on the right. */
+  --bg-base:       #0a0c12;
+  --page-bg:
+    radial-gradient(620px 380px at 8% -70px, rgba(255,255,255,0.15), transparent 70%),
+    radial-gradient(680px 420px at 96% -70px, color-mix(in srgb, var(--accent) 42%, transparent), transparent 70%),
+    #0a0c12;
+  --bg-card:       rgba(255,255,255,0.045);
+  --bg-card-grad:  linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.035) 100%);
+  --bg-card-hover: rgba(255,255,255,0.08);
+  --bg-elevated:   #141722;   /* modals */
+  --bg-surface:    rgba(255,255,255,0.05);
+  --bg-input:      rgba(255,255,255,0.05);
+  --bg-pill:       rgba(255,255,255,0.06);
+  --nav-bg:        rgba(10,12,18,0.72);
+
+  --text-primary:   #ffffff;
+  --text-secondary: #c9d1e0;
+  --text-muted:     rgba(201,209,224,0.55);
+  --text-faint:     rgba(201,209,224,0.22);
+
+  --border:         rgba(255,255,255,0.10);
+  --border-strong:  rgba(255,255,255,0.18);
+
+  --live:     #b6ff3b;
+  --live-dim: rgba(182,255,59,0.14);
+
+  /* Status colours (text, chips, bars) */
+  --ok:     #4ade80;
+  --bad:    #f87171;
+  --warn:   #fbbf24;
+  --info:   #38bdf8;
+  --info-2: #60a5fa;
+  --pink:   #f472b6;
+  --violet: #a78bfa;
+
   --shadow-card:   0 18px 44px rgba(0,0,0,0.42);
+}
+
+/* ============================================================
+   LIGHT: the same layout on a pale, daylight page. Ink is slate, cards are frosted white,
+   and the team colour glows in the top-right corner.
+   ============================================================ */
+:root[data-theme="light"], [data-theme="light"] {
+  color-scheme: light;
+  --fg: 15 23 42;
+
+  --bg-base:       #eef1f8;
+  --page-bg:
+    radial-gradient(620px 380px at 8% -70px, rgba(255,255,255,0.95), transparent 70%),
+    radial-gradient(680px 420px at 96% -70px, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%),
+    #eef1f8;
+  --bg-card:       rgba(255,255,255,0.72);
+  --bg-card-grad:  linear-gradient(160deg, rgba(255,255,255,0.97) 0%, rgba(255,255,255,0.72) 100%);
+  --bg-card-hover: rgba(255,255,255,0.95);
+  --bg-elevated:   #ffffff;
+  --bg-surface:    rgba(15,23,42,0.045);
+  --bg-input:      rgba(15,23,42,0.05);
+  --bg-pill:       rgba(15,23,42,0.06);
+  --nav-bg:        rgba(238,241,248,0.78);
+
+  --text-primary:   #0f172a;
+  --text-secondary: #334155;
+  --text-muted:     rgba(15,23,42,0.58);
+  --text-faint:     rgba(15,23,42,0.28);
+
+  --border:         rgba(15,23,42,0.10);
+  --border-strong:  rgba(15,23,42,0.20);
+
+  --live:     #4d7c0f;
+  --live-dim: rgba(77,124,15,0.14);
+
+  --ok:     #15803d;
+  --bad:    #dc2626;
+  --warn:   #b45309;
+  --info:   #0369a1;
+  --info-2: #1d4ed8;
+  --pink:   #be185d;
+  --violet: #6d28d9;
+
+  --shadow-card:   0 14px 34px rgba(15,23,42,0.10);
 }
 
 /* ── Base ── */
@@ -77,7 +139,7 @@ body {
 /* ── Scrollbar ── */
 ::-webkit-scrollbar { width: 4px; height: 0; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: rgb(var(--fg) / 0.12); border-radius: 4px; }
 
 /* ── Selection ── */
 ::selection { background: var(--accent-dim); color: var(--accent); }
@@ -116,12 +178,18 @@ body {
   display: flex; z-index: 100;
 }
 
-/* Older WebViews without color-mix(): same floodlights with a fixed accent */
+/* Older WebViews without color-mix(): same lighting with a fixed accent */
 @supports not (color: color-mix(in srgb, red 50%, blue)) {
-  :root {
+  :root, [data-theme="dark"] {
     --page-bg:
       radial-gradient(620px 380px at 8% -70px, rgba(255,255,255,0.15), transparent 70%),
       radial-gradient(680px 420px at 96% -70px, rgba(233,69,96,0.36), transparent 70%),
       #0a0c12;
+  }
+  :root[data-theme="light"], [data-theme="light"] {
+    --page-bg:
+      radial-gradient(620px 380px at 8% -70px, rgba(255,255,255,0.95), transparent 70%),
+      radial-gradient(680px 420px at 96% -70px, rgba(233,69,96,0.2), transparent 70%),
+      #eef1f8;
   }
 }

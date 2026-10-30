@@ -5,7 +5,7 @@ import { BottomNav } from "../components/Navigation";
 import { TEAM_MAP } from "../data/teams";
 
 
-const API = "http://localhost:4000";
+const API = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
 
 export default function Rankings() {
   const navigate = useNavigate();
@@ -33,31 +33,31 @@ export default function Rankings() {
 
   return (
     <div style={{ 
-      minHeight: "100vh", background: "var(--page-bg)", color: "#fff", 
+      minHeight: "100vh", background: "var(--page-bg)", color: "var(--text-primary)", 
       fontFamily: "var(--font-main)", paddingBottom: 100 
     }}>
       {/* Header */}
       <div style={{ 
         position: "sticky", top: 0, zIndex: 50, 
-        background: "rgba(18,18,20,0.85)", backdropFilter: "blur(20px)", 
-        borderBottom: "1px solid rgba(255,255,255,0.06)", 
+        background: "var(--nav-bg)", backdropFilter: "blur(20px)", 
+        borderBottom: "1px solid rgb(var(--fg) / 0.06)", 
         padding: "0 20px", height: 60, display: "flex", alignItems: "center" 
       }}>
         <div style={{ width: 3, height: 16, background: "var(--accent)", marginRight: 10 }} />
-        <span style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 800, color: "#fff", letterSpacing: "-0.03em" }}>Leaderboards</span>
+        <span style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 800, color: "var(--text-primary)", letterSpacing: "-0.03em" }}>Leaderboards</span>
       </div>
 
       <div style={{ maxWidth: 600, margin: "0 auto", padding: "20px" }}>
         {loading ? (
-          <div style={{ textAlign: "center", padding: "60px 0", color: "rgba(255,255,255,0.2)" }}>Loading rankings...</div>
+          <div style={{ textAlign: "center", padding: "60px 0", color: "rgb(var(--fg) / 0.2)" }}>Loading rankings...</div>
         ) : (
           <div>
-            <div style={{ fontSize: 9, color: "rgba(255,255,255,0.25)", marginBottom: 16, textTransform: "uppercase", letterSpacing: "0.14em" }}>Best rated matches by community</div>
+            <div style={{ fontSize: 9, color: "rgb(var(--fg) / 0.25)", marginBottom: 16, textTransform: "uppercase", letterSpacing: "0.14em" }}>Best rated matches by community</div>
             {matchRankings.length === 0 ? (
               <div style={{ textAlign: "center", padding: "60px 0" }}>
                 <div style={{ fontSize: 40, marginBottom: 16 }}>🏆</div>
-                <div style={{ fontSize: 13, fontWeight: 700, color: "rgba(255,255,255,0.3)" }}>No match rankings yet</div>
-                <div style={{ fontSize: 11, color: "rgba(255,255,255,0.15)", marginTop: 6 }}>Review matches to build the leaderboard</div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: "rgb(var(--fg) / 0.3)" }}>No match rankings yet</div>
+                <div style={{ fontSize: 11, color: "rgb(var(--fg) / 0.15)", marginTop: 6 }}>Review matches to build the leaderboard</div>
               </div>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -75,15 +75,15 @@ export default function Rankings() {
                     >
                       <div style={{ 
                         width: 40, height: 40, borderRadius: 12, 
-                        background: "rgba(255,255,255,0.03)", display: "flex", 
+                        background: "rgb(var(--fg) / 0.03)", display: "flex", 
                         alignItems: "center", justifyContent: "center",
-                        fontSize: i < 3 ? 20 : 13, color: i < 3 ? "var(--accent)" : "rgba(255,255,255,0.3)", fontWeight: 900
+                        fontSize: i < 3 ? 20 : 13, color: i < 3 ? "var(--accent)" : "rgb(var(--fg) / 0.3)", fontWeight: 900
                       }}>
                         {i < 3 ? medals[i] : i + 1}
                       </div>
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: 15, fontWeight: 800, color: "#fff", letterSpacing: "-0.01em" }}>{m.matchName}</div>
-                        <div style={{ fontSize: 10, color: "rgba(255,255,255,0.3)", fontWeight: 700, textTransform: "uppercase", marginTop: 4, letterSpacing: "0.05em" }}>{m.reviewCount} EXPERT REVIEWS</div>
+                        <div style={{ fontSize: 15, fontWeight: 800, color: "var(--text-primary)", letterSpacing: "-0.01em" }}>{m.matchName}</div>
+                        <div style={{ fontSize: 10, color: "rgb(var(--fg) / 0.3)", fontWeight: 700, textTransform: "uppercase", marginTop: 4, letterSpacing: "0.05em" }}>{m.reviewCount} EXPERT REVIEWS</div>
                       </div>
                       <div style={{ 
                         padding: "8px 12px", borderRadius: 12, background: rc.bg, 

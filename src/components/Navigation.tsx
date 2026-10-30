@@ -14,8 +14,8 @@ export function BottomNav({ active }: { active: string }) {
     <div style={{
       position: "fixed", bottom: 18, left: "50%", transform: "translateX(-50%)",
       width: "calc(100% - 32px)", maxWidth: 420,
-      background: "rgba(255,255,255,0.07)", backdropFilter: "blur(22px)", WebkitBackdropFilter: "blur(22px)",
-      border: "1px solid rgba(255,255,255,0.12)", borderRadius: 26,
+      background: "rgb(var(--fg) / 0.07)", backdropFilter: "blur(22px)", WebkitBackdropFilter: "blur(22px)",
+      border: "1px solid rgb(var(--fg) / 0.12)", borderRadius: 26,
       display: "flex", justifyContent: "space-around", padding: "7px",
       boxShadow: "0 18px 44px rgba(0,0,0,0.5)", zIndex: 1000,
     }}>
@@ -30,7 +30,7 @@ export function BottomNav({ active }: { active: string }) {
               display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
               borderRadius: 20,
               background: on ? "var(--accent-dim)" : "none",
-              color: on ? "var(--accent)" : "rgba(255,255,255,0.45)",
+              color: on ? "var(--accent)" : "rgb(var(--fg) / 0.45)",
               transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
             }}
           >

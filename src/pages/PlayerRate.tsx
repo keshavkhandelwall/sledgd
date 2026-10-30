@@ -2,16 +2,17 @@ import { useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { SQUADS, getSquadKey, getPlayerImg, type Player } from "../data/squads";
 import { TeamBadge, ratingColor } from "../components/cricket";
+import { authFetch, isLoggedIn } from "../services/auth";
 
 // ── Brand ─────────────────────────────────────────────────────
 const B = {
-  bg:      "#0a0c12",
-  surface: "#141722",
-  s2:      "rgba(255,255,255,0.07)",
-  border:  "rgba(255,255,255,0.10)",
-  white:   "#FFFFFF",
-  dim:     "rgba(255,255,255,0.4)",
-  dimmer:  "rgba(255,255,255,0.18)",
+  bg:      "var(--bg-base)",
+  surface: "var(--bg-elevated)",
+  s2:      "rgb(var(--fg) / 0.07)",
+  border:  "rgb(var(--fg) / 0.10)",
+  white:   "var(--text-primary)",
+  dim:     "rgb(var(--fg) / 0.4)",
+  dimmer:  "rgb(var(--fg) / 0.18)",
   green:   "#00FF1E",
   red:     "#FF3B3B",
 }
@@ -191,7 +192,7 @@ function TeamTab({ label, active, color, onClick, teamKey }: { label: string; ac
   return (
     <button onClick={onClick} style={{
       flex: 1, padding: "10px 8px", border: "none",
-      background: active ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.03)",
+      background: active ? "rgb(var(--fg) / 0.08)" : "rgb(var(--fg) / 0.03)",
       borderBottom: active ? `2px solid ${color}` : "2px solid transparent",
       color: active ? B.white : B.dim,
       fontFamily: F.b, fontSize: 13, fontWeight: 700,
@@ -246,8 +247,8 @@ export default function PlayerRate() {
     const logs = JSON.parse(localStorage.getItem("loggedMatches") || "[]");
     localStorage.setItem("loggedMatches", JSON.stringify([matchLog, ...logs.filter((m: any) => m.id !== id)]));
     try {
-      await fetch(`${API}/api/save-ratings`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
+      if (isLoggedIn()) await authFetch("/api/save-ratings", {
+        method: "POST",
         body: JSON.stringify({ matchId: id, team: currentLabel, ratings }),
       });
     } catch {}
@@ -261,7 +262,7 @@ export default function PlayerRate() {
       {/* Header */}
       <div style={{
         position: "sticky", top: 0, zIndex: 100,
-        background: "rgba(10,10,10,0.96)", backdropFilter: "blur(20px)",
+        background: "var(--nav-bg)", backdropFilter: "blur(20px)",
         borderBottom: `1px solid ${B.border}`,
       }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 20px 10px" }}>

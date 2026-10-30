@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { BottomNav } from "../components/Navigation";
 
+const API = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
+
 interface PlayerData {
   name: string;
   teams: string[];
@@ -44,12 +46,12 @@ function NavBar() {
       display: "flex", alignItems: "center", justifyContent: "space-between",
       padding: "0 20px", height: "56px",
       background: "var(--nav-bg)", backdropFilter: "blur(20px)",
-      borderBottom: "1px solid rgba(255,255,255,0.05)"
+      borderBottom: "1px solid rgb(var(--fg) / 0.05)"
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
         <span onClick={() => navigate("/")} style={{
           fontFamily: "var(--font-display)", fontSize: "24px", fontWeight: 800,
-          color: "#fff", letterSpacing: "-0.04em", cursor: "pointer",
+          color: "var(--text-primary)", letterSpacing: "-0.04em", cursor: "pointer",
         }}>sledgd<span style={{ color: "var(--accent)" }}>.</span></span>
         <span style={{
           fontSize: "8px", fontWeight: 800, letterSpacing: "0.2em", color: "var(--accent)",
@@ -57,13 +59,13 @@ function NavBar() {
           padding: "2px 7px", borderRadius: "100px"
         }}>BETA</span>
       </div>
-      <span style={{ fontSize: "11px", fontWeight: 800, color: "rgba(255,255,255,0.3)", letterSpacing: "0.1em" }}>
+      <span style={{ fontSize: "11px", fontWeight: 800, color: "rgb(var(--fg) / 0.3)", letterSpacing: "0.1em" }}>
         PLAYER IMPACT
       </span>
       <button onClick={() => navigate("/profile")} style={{
         width: "34px", height: "34px", borderRadius: "50%",
         background: "var(--accent)",
-        border: "none", color: "#fff", fontWeight: 800, fontSize: "13px",
+        border: "none", color: "var(--on-accent)", fontWeight: 800, fontSize: "13px",
         cursor: "pointer", boxShadow: "var(--shadow-accent)"
       }}>U</button>
     </nav>
@@ -80,7 +82,7 @@ function ImpactRing({ score }: { score: number }) {
   return (
     <div style={{ position: "relative", width: "130px", height: "130px", flexShrink: 0 }}>
       <svg width="130" height="130" viewBox="0 0 130 130">
-        <circle cx="65" cy="65" r={r} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="10"/>
+        <circle cx="65" cy="65" r={r} fill="none" stroke="rgb(var(--fg) / 0.06)" strokeWidth="10"/>
         <circle cx="65" cy="65" r={r} fill="none" stroke={color} strokeWidth="10"
           strokeDasharray={`${fill} ${circ}`}
           strokeDashoffset={circ / 4}
@@ -95,7 +97,7 @@ function ImpactRing({ score }: { score: number }) {
         <div style={{ fontSize: "32px", fontWeight: 900, color, fontFamily: "var(--font-display)", lineHeight: 1 }}>
           {score}
         </div>
-        <div style={{ fontSize: "8px", fontWeight: 800, color: "rgba(255,255,255,0.3)", letterSpacing: "0.15em", textTransform: "uppercase" }}>
+        <div style={{ fontSize: "8px", fontWeight: 800, color: "rgb(var(--fg) / 0.3)", letterSpacing: "0.15em", textTransform: "uppercase" }}>
           Impact
         </div>
       </div>
@@ -109,14 +111,14 @@ function StatRow({ label, value, sub, highlight }: { label: string; value: strin
     <div style={{
       display: "flex", justifyContent: "space-between", alignItems: "center",
       padding: "10px 0",
-      borderBottom: "1px solid rgba(255,255,255,0.04)",
+      borderBottom: "1px solid rgb(var(--fg) / 0.04)",
     }}>
-      <span style={{ fontSize: "11px", color: "rgba(255,255,255,0.35)", fontWeight: 600 }}>{label}</span>
+      <span style={{ fontSize: "11px", color: "rgb(var(--fg) / 0.35)", fontWeight: 600 }}>{label}</span>
       <div style={{ textAlign: "right" }}>
-        <span style={{ fontSize: "14px", fontWeight: 800, color: highlight ? "var(--accent)" : "#fff" }}>
+        <span style={{ fontSize: "14px", fontWeight: 800, color: highlight ? "var(--accent)" : "var(--text-primary)" }}>
           {value}
         </span>
-        {sub && <div style={{ fontSize: "9px", color: "rgba(255,255,255,0.25)", marginTop: "1px" }}>{sub}</div>}
+        {sub && <div style={{ fontSize: "9px", color: "rgb(var(--fg) / 0.25)", marginTop: "1px" }}>{sub}</div>}
       </div>
     </div>
   );
@@ -134,7 +136,7 @@ function ImpactBar({ label, wins, losses, unit = "" }: {
   return (
     <div style={{ marginBottom: "16px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-        <span style={{ fontSize: "10px", color: "rgba(255,255,255,0.35)", fontWeight: 700 }}>{label}</span>
+        <span style={{ fontSize: "10px", color: "rgb(var(--fg) / 0.35)", fontWeight: 700 }}>{label}</span>
         <span style={{ fontSize: "10px", fontWeight: 800, color: isPositive ? "#4ade80" : "#f87171" }}>
           {isPositive ? "▲" : "▼"} {wins > losses ? `+${(wins - losses).toFixed(1)}` : (wins - losses).toFixed(1)}{unit}
         </span>
@@ -142,14 +144,14 @@ function ImpactBar({ label, wins, losses, unit = "" }: {
       <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           <span style={{ fontSize: "9px", color: "#4ade80", width: "36px", textAlign: "right", fontWeight: 700 }}>WIN</span>
-          <div style={{ flex: 1, height: "6px", borderRadius: "3px", background: "rgba(255,255,255,0.06)", overflow: "hidden" }}>
+          <div style={{ flex: 1, height: "6px", borderRadius: "3px", background: "rgb(var(--fg) / 0.06)", overflow: "hidden" }}>
             <div style={{ width: `${wPct}%`, height: "100%", background: "#4ade80", borderRadius: "3px", transition: "width 0.8s ease" }} />
           </div>
           <span style={{ fontSize: "10px", fontWeight: 800, color: "#4ade80", width: "40px" }}>{wins.toFixed(1)}{unit}</span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           <span style={{ fontSize: "9px", color: "#f87171", width: "36px", textAlign: "right", fontWeight: 700 }}>LOSS</span>
-          <div style={{ flex: 1, height: "6px", borderRadius: "3px", background: "rgba(255,255,255,0.06)", overflow: "hidden" }}>
+          <div style={{ flex: 1, height: "6px", borderRadius: "3px", background: "rgb(var(--fg) / 0.06)", overflow: "hidden" }}>
             <div style={{ width: `${lPct}%`, height: "100%", background: "#f87171", borderRadius: "3px", transition: "width 0.8s ease" }} />
           </div>
           <span style={{ fontSize: "10px", fontWeight: 800, color: "#f87171", width: "40px" }}>{losses.toFixed(1)}{unit}</span>
@@ -168,7 +170,7 @@ function PlayerSearch({ onSelect }: { onSelect: (name: string) => void }) {
   useEffect(() => {
     if (query.length < 2) { setResults([]); return; }
     const t = setTimeout(() => {
-      fetch(`http://localhost:4000/api/ipl/search?q=${encodeURIComponent(query)}`)
+      fetch(`${API}/api/ipl/search?q=${encodeURIComponent(query)}`)
         .then(r => r.json())
         .then(d => setResults(d.players || []))
         .catch(() => setResults([]));
@@ -180,12 +182,12 @@ function PlayerSearch({ onSelect }: { onSelect: (name: string) => void }) {
     <div style={{ position: "relative", margin: "20px 20px 0" }}>
       <div style={{
         display: "flex", alignItems: "center", gap: "10px",
-        background: "rgba(255,255,255,0.05)", border: `1px solid ${focused ? "rgba(227,111,71,0.4)" : "rgba(255,255,255,0.08)"}`,
+        background: "rgb(var(--fg) / 0.05)", border: `1px solid ${focused ? "rgba(227,111,71,0.4)" : "rgb(var(--fg) / 0.08)"}`,
         borderRadius: "14px", padding: "12px 16px",
         boxShadow: focused ? "0 0 0 3px rgba(227,111,71,0.08)" : "none",
         transition: "all 0.2s",
       }}>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="2" strokeLinecap="round">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgb(var(--fg) / 0.3)" strokeWidth="2" strokeLinecap="round">
           <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
         </svg>
         <input
@@ -196,12 +198,12 @@ function PlayerSearch({ onSelect }: { onSelect: (name: string) => void }) {
           placeholder="Search any IPL player…"
           style={{
             flex: 1, background: "none", border: "none", outline: "none",
-            color: "#fff", fontSize: "14px", fontFamily: "var(--font-main)",
+            color: "var(--text-primary)", fontSize: "14px", fontFamily: "var(--font-main)",
           }}
         />
         {query && (
           <button onClick={() => { setQuery(""); setResults([]); }}
-            style={{ background: "none", border: "none", color: "rgba(255,255,255,0.3)", cursor: "pointer", fontSize: "16px", lineHeight: 1 }}>
+            style={{ background: "none", border: "none", color: "rgb(var(--fg) / 0.3)", cursor: "pointer", fontSize: "16px", lineHeight: 1 }}>
             ×
           </button>
         )}
@@ -211,7 +213,7 @@ function PlayerSearch({ onSelect }: { onSelect: (name: string) => void }) {
       {results.length > 0 && focused && (
         <div style={{
           position: "absolute", top: "calc(100% + 6px)", left: 0, right: 0,
-          background: "#1a1a2e", border: "1px solid rgba(255,255,255,0.08)",
+          background: "var(--bg-elevated)", border: "1px solid rgb(var(--fg) / 0.08)",
           borderRadius: "14px", overflow: "hidden", zIndex: 50,
           boxShadow: "0 16px 40px rgba(0,0,0,0.5)",
         }}>
@@ -220,21 +222,21 @@ function PlayerSearch({ onSelect }: { onSelect: (name: string) => void }) {
               onClick={() => { onSelect(p.name); setQuery(p.name); setResults([]); }}
               style={{
                 padding: "12px 16px", cursor: "pointer",
-                borderBottom: i < results.length - 1 ? "1px solid rgba(255,255,255,0.04)" : "none",
+                borderBottom: i < results.length - 1 ? "1px solid rgb(var(--fg) / 0.04)" : "none",
                 display: "flex", justifyContent: "space-between", alignItems: "center",
               }}
-              onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.background = "rgba(255,255,255,0.04)"; }}
+              onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.background = "rgb(var(--fg) / 0.04)"; }}
               onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.background = "transparent"; }}
             >
               <div>
-                <div style={{ fontSize: "13px", fontWeight: 800, color: "#fff" }}>{p.name}</div>
-                <div style={{ fontSize: "9px", color: "rgba(255,255,255,0.25)", marginTop: "2px" }}>
+                <div style={{ fontSize: "13px", fontWeight: 800, color: "var(--text-primary)" }}>{p.name}</div>
+                <div style={{ fontSize: "9px", color: "rgb(var(--fg) / 0.25)", marginTop: "2px" }}>
                   {p.teams?.slice(-1)[0] || "IPL"}
                 </div>
               </div>
               <div style={{ textAlign: "right" }}>
                 <div style={{ fontSize: "10px", color: "var(--accent)", fontWeight: 700 }}>{p.bat?.runs || 0} runs</div>
-                <div style={{ fontSize: "9px", color: "rgba(255,255,255,0.25)" }}>{p.bowl?.wickets || 0} wkts</div>
+                <div style={{ fontSize: "9px", color: "rgb(var(--fg) / 0.25)" }}>{p.bowl?.wickets || 0} wkts</div>
               </div>
             </div>
           ))}
@@ -262,26 +264,26 @@ function PlayerCard({ player }: { player: PlayerData }) {
       }}>
         <ImpactRing score={impact.impactScore} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: "22px", fontWeight: 900, color: "#fff", fontFamily: "var(--font-display)", letterSpacing: "-0.02em", lineHeight: 1.1 }}>
+          <div style={{ fontSize: "22px", fontWeight: 900, color: "var(--text-primary)", fontFamily: "var(--font-display)", letterSpacing: "-0.02em", lineHeight: 1.1 }}>
             {player.name}
           </div>
-          <div style={{ fontSize: "10px", color: "rgba(255,255,255,0.3)", marginTop: "4px", lineHeight: 1.6 }}>
+          <div style={{ fontSize: "10px", color: "rgb(var(--fg) / 0.3)", marginTop: "4px", lineHeight: 1.6 }}>
             {player.teams?.slice(-2).join(" · ")}
           </div>
           <div style={{ display: "flex", gap: "10px", marginTop: "10px", flexWrap: "wrap" }}>
             <div style={{ textAlign: "center" }}>
               <div style={{ fontSize: "16px", fontWeight: 900, color: "var(--accent)" }}>{bat.runs}</div>
-              <div style={{ fontSize: "8px", color: "rgba(255,255,255,0.25)", fontWeight: 700, textTransform: "uppercase" }}>Runs</div>
+              <div style={{ fontSize: "8px", color: "rgb(var(--fg) / 0.25)", fontWeight: 700, textTransform: "uppercase" }}>Runs</div>
             </div>
-            <div style={{ width: "1px", background: "rgba(255,255,255,0.07)" }} />
+            <div style={{ width: "1px", background: "rgb(var(--fg) / 0.07)" }} />
             <div style={{ textAlign: "center" }}>
               <div style={{ fontSize: "16px", fontWeight: 900, color: "var(--accent)" }}>{bowl.wickets}</div>
-              <div style={{ fontSize: "8px", color: "rgba(255,255,255,0.25)", fontWeight: 700, textTransform: "uppercase" }}>Wickets</div>
+              <div style={{ fontSize: "8px", color: "rgb(var(--fg) / 0.25)", fontWeight: 700, textTransform: "uppercase" }}>Wickets</div>
             </div>
-            <div style={{ width: "1px", background: "rgba(255,255,255,0.07)" }} />
+            <div style={{ width: "1px", background: "rgb(var(--fg) / 0.07)" }} />
             <div style={{ textAlign: "center" }}>
               <div style={{ fontSize: "16px", fontWeight: 900, color: "var(--accent)" }}>{bat.matches}</div>
-              <div style={{ fontSize: "8px", color: "rgba(255,255,255,0.25)", fontWeight: 700, textTransform: "uppercase" }}>Matches</div>
+              <div style={{ fontSize: "8px", color: "rgb(var(--fg) / 0.25)", fontWeight: 700, textTransform: "uppercase" }}>Matches</div>
             </div>
           </div>
         </div>
@@ -289,14 +291,14 @@ function PlayerCard({ player }: { player: PlayerData }) {
 
       {/* Tab switcher */}
       <div style={{
-        display: "flex", background: "rgba(255,255,255,0.04)",
+        display: "flex", background: "rgb(var(--fg) / 0.04)",
         borderRadius: "12px", padding: "4px", marginBottom: "14px",
       }}>
         {tabs.map(t => (
           <button key={t} onClick={() => setTab(t)} style={{
             flex: 1, padding: "9px", borderRadius: "8px", border: "none",
             background: tab === t ? "var(--accent-dim)" : "transparent",
-            color: tab === t ? "var(--accent)" : "rgba(255,255,255,0.3)",
+            color: tab === t ? "var(--accent)" : "rgb(var(--fg) / 0.3)",
             fontFamily: "var(--font-main)", fontWeight: 800, fontSize: "10px",
             letterSpacing: "0.1em", textTransform: "uppercase", cursor: "pointer",
             transition: "all 0.2s",
@@ -316,7 +318,7 @@ function PlayerCard({ player }: { player: PlayerData }) {
         {/* ── IMPACT TAB ── */}
         {tab === "impact" && (
           <div>
-            <div style={{ fontSize: "10px", fontWeight: 800, color: "rgba(255,255,255,0.3)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "16px" }}>
+            <div style={{ fontSize: "10px", fontWeight: 800, color: "rgb(var(--fg) / 0.3)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "16px" }}>
               Win Impact Analysis
             </div>
 
@@ -337,7 +339,7 @@ function PlayerCard({ player }: { player: PlayerData }) {
               losses={impact.wicketsInLosses}
             />
 
-            <div style={{ height: "1px", background: "rgba(255,255,255,0.05)", margin: "16px 0" }} />
+            <div style={{ height: "1px", background: "rgb(var(--fg) / 0.05)", margin: "16px 0" }} />
 
             <StatRow label="Win Contribution Rate" value={`${impact.winContribRate}%`}
               sub="% of innings where team won" highlight />
@@ -353,7 +355,7 @@ function PlayerCard({ player }: { player: PlayerData }) {
         {/* ── BATTING TAB ── */}
         {tab === "batting" && (
           <div>
-            <div style={{ fontSize: "10px", fontWeight: 800, color: "rgba(255,255,255,0.3)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "16px" }}>
+            <div style={{ fontSize: "10px", fontWeight: 800, color: "rgb(var(--fg) / 0.3)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "16px" }}>
               Batting Career · IPL
             </div>
             <StatRow label="Matches"     value={bat.matches} />
@@ -370,7 +372,7 @@ function PlayerCard({ player }: { player: PlayerData }) {
         {/* ── BOWLING TAB ── */}
         {tab === "bowling" && (
           <div>
-            <div style={{ fontSize: "10px", fontWeight: 800, color: "rgba(255,255,255,0.3)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "16px" }}>
+            <div style={{ fontSize: "10px", fontWeight: 800, color: "rgb(var(--fg) / 0.3)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "16px" }}>
               Bowling Career · IPL
             </div>
             <StatRow label="Matches"      value={bowl.matches} />
@@ -392,7 +394,7 @@ function Leaderboard({ onSelect }: { onSelect: (name: string) => void }) {
   const [players, setPlayers] = useState<any[]>([]);
 
   useEffect(() => {
-    fetch("http://localhost:4000/api/ipl/leaderboard")
+    fetch(`${API}/api/ipl/leaderboard`)
       .then(r => r.json())
       .then(d => setPlayers(d.leaderboard || []))
       .catch(() => {});
@@ -402,42 +404,42 @@ function Leaderboard({ onSelect }: { onSelect: (name: string) => void }) {
 
   return (
     <div style={{ margin: "24px 20px 0" }}>
-      <div style={{ fontSize: "11px", fontWeight: 800, color: "rgba(255,255,255,0.3)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "12px" }}>
+      <div style={{ fontSize: "11px", fontWeight: 800, color: "rgb(var(--fg) / 0.3)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "12px" }}>
         🏆 Top Impact Players · IPL All-Time
       </div>
-      <div style={{ background: "rgba(255,255,255,0.025)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: "18px", overflow: "hidden" }}>
+      <div style={{ background: "rgb(var(--fg) / 0.025)", border: "1px solid rgb(var(--fg) / 0.07)", borderRadius: "18px", overflow: "hidden" }}>
         {players.slice(0, 10).map((p, i) => (
           <div key={p.name} onClick={() => onSelect(p.name)}
             style={{
               display: "flex", alignItems: "center", gap: "12px",
               padding: "12px 16px", cursor: "pointer",
-              borderBottom: i < 9 ? "1px solid rgba(255,255,255,0.04)" : "none",
+              borderBottom: i < 9 ? "1px solid rgb(var(--fg) / 0.04)" : "none",
               transition: "background 0.15s",
             }}
-            onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.background = "rgba(255,255,255,0.03)"; }}
+            onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.background = "rgb(var(--fg) / 0.03)"; }}
             onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.background = "transparent"; }}
           >
             {/* Rank */}
             <div style={{
               width: "24px", height: "24px", borderRadius: "8px", flexShrink: 0,
-              background: i < 3 ? "rgba(227,111,71,0.15)" : "rgba(255,255,255,0.05)",
+              background: i < 3 ? "rgba(227,111,71,0.15)" : "rgb(var(--fg) / 0.05)",
               display: "flex", alignItems: "center", justifyContent: "center",
               fontSize: "11px", fontWeight: 900,
-              color: i < 3 ? "var(--accent)" : "rgba(255,255,255,0.3)",
+              color: i < 3 ? "var(--accent)" : "rgb(var(--fg) / 0.3)",
             }}>
               {i + 1}
             </div>
             {/* Name + team */}
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: "13px", fontWeight: 800, color: "#fff", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.name}</div>
-              <div style={{ fontSize: "9px", color: "rgba(255,255,255,0.25)", marginTop: "1px" }}>{p.teams?.slice(-1)[0]}</div>
+              <div style={{ fontSize: "13px", fontWeight: 800, color: "var(--text-primary)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.name}</div>
+              <div style={{ fontSize: "9px", color: "rgb(var(--fg) / 0.25)", marginTop: "1px" }}>{p.teams?.slice(-1)[0]}</div>
             </div>
             {/* Stats */}
             <div style={{ textAlign: "right", flexShrink: 0 }}>
-              <div style={{ fontSize: "11px", fontWeight: 800, color: "rgba(255,255,255,0.5)" }}>
+              <div style={{ fontSize: "11px", fontWeight: 800, color: "rgb(var(--fg) / 0.5)" }}>
                 {p.runs} runs · {p.wickets} wkts
               </div>
-              <div style={{ fontSize: "9px", color: "rgba(255,255,255,0.25)", marginTop: "1px" }}>
+              <div style={{ fontSize: "9px", color: "rgb(var(--fg) / 0.25)", marginTop: "1px" }}>
                 SR diff: {parseFloat(p.srDifferential) > 0 ? "+" : ""}{p.srDifferential}
               </div>
             </div>
@@ -472,7 +474,7 @@ export default function PlayerProfile() {
     setLoading(true);
     setError("");
     setPlayerData(null);
-    fetch(`http://localhost:4000/api/ipl/player/${encodeURIComponent(selectedPlayer)}`)
+    fetch(`${API}/api/ipl/player/${encodeURIComponent(selectedPlayer)}`)
       .then(r => r.json())
       .then(d => {
         if (d.success) setPlayerData(d.player);
@@ -483,13 +485,13 @@ export default function PlayerProfile() {
   }, [selectedPlayer]);
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", fontFamily: "var(--font-main)", paddingBottom: "100px" }}>
+    <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "var(--text-primary)", fontFamily: "var(--font-main)", paddingBottom: "100px" }}>
       <NavBar />
 
       <PlayerSearch onSelect={setSelectedPlayer} />
 
       {loading && (
-        <div style={{ textAlign: "center", padding: "60px 20px", color: "rgba(255,255,255,0.3)", fontSize: "13px" }}>
+        <div style={{ textAlign: "center", padding: "60px 20px", color: "rgb(var(--fg) / 0.3)", fontSize: "13px" }}>
           <div style={{ fontSize: "32px", marginBottom: "12px" }}>🏏</div>
           Loading player data…
         </div>

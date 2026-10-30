@@ -28,7 +28,7 @@ function NavBar() {
       <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
         <span onClick={() => navigate("/")} style={{
           fontFamily: "var(--font-display)", fontSize: "25px", fontWeight: 800,
-          letterSpacing: "-0.04em", color: "#fff", cursor: "pointer",
+          letterSpacing: "-0.04em", color: "var(--text-primary)", cursor: "pointer",
         }}>sledgd<span style={{ color: "var(--accent)" }}>.</span></span>
         <span style={{
           fontSize: "9px", fontWeight: 700, letterSpacing: "0.16em", color: "var(--accent)",
@@ -38,8 +38,8 @@ function NavBar() {
       </div>
       <button onClick={() => navigate("/home")} style={{
         fontFamily: "var(--font-main)", padding: "8px 14px", borderRadius: "100px",
-        background: "rgba(255,255,255,0.07)", border: "1px solid var(--border)",
-        color: "rgba(255,255,255,0.85)", fontSize: "12px", fontWeight: 600,
+        background: "rgb(var(--fg) / 0.07)", border: "1px solid var(--border)",
+        color: "rgb(var(--fg) / 0.85)", fontSize: "12px", fontWeight: 600,
         cursor: "pointer",
       }}>Back</button>
     </nav>
@@ -53,14 +53,14 @@ function SmallTeamBadge({ team }: { team: string }) {
   return (
     <div style={{
       width: 22, height: 22, borderRadius: "50%", overflow: "hidden",
-      background: "#111", border: "1px solid rgba(255,255,255,0.1)",
+      background: "#111", border: "1px solid rgb(var(--fg) / 0.1)",
       display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
     }}>
       {flag && !err ? (
         <img src={flag} alt={team} onError={() => setErr(true)}
           style={{ width: "100%", height: "100%", objectFit: "contain" }} />
       ) : (
-        <span style={{ fontSize: 7, fontWeight: 900, color: "rgba(255,255,255,0.3)" }}>{shortTeam(team)}</span>
+        <span style={{ fontSize: 7, fontWeight: 900, color: "rgb(var(--fg) / 0.3)" }}>{shortTeam(team)}</span>
       )}
     </div>
   );
@@ -68,7 +68,7 @@ function SmallTeamBadge({ team }: { team: string }) {
 
 // ── Role Tag ─────────────────────────────────────────────────
 function RoleTag({ role }: { role: string }) {
-  const color = ROLE_COLORS[role] || "rgba(255,255,255,0.3)";
+  const color = ROLE_COLORS[role] || "rgb(var(--fg) / 0.3)";
   const label = ROLE_LABELS[role] || role;
   return (
     <span style={{
@@ -116,8 +116,8 @@ function OnboardingModal({ onClose }: { onClose: () => void }) {
     }}>
       <div style={{
         width: "100%", maxWidth: "420px",
-        background: "linear-gradient(160deg, #1c2030 0%, #12131c 100%)",
-        border: "1px solid rgba(255,255,255,0.08)", borderRadius: "24px",
+        background: "var(--bg-elevated)",
+        border: "1px solid rgb(var(--fg) / 0.08)", borderRadius: "24px",
         padding: "32px 28px", position: "relative",
       }}>
         {/* Step dots */}
@@ -125,7 +125,7 @@ function OnboardingModal({ onClose }: { onClose: () => void }) {
           {steps.map((_, i) => (
             <div key={i} style={{
               width: i === step ? 24 : 6, height: 6, borderRadius: 3,
-              background: i === step ? "var(--accent)" : "rgba(255,255,255,0.1)",
+              background: i === step ? "var(--accent)" : "rgb(var(--fg) / 0.1)",
               transition: "all 0.3s ease",
             }} />
           ))}
@@ -134,12 +134,12 @@ function OnboardingModal({ onClose }: { onClose: () => void }) {
         <div style={{ textAlign: "center" }}>
           <div style={{ fontSize: "48px", marginBottom: "16px" }}>{steps[step].icon}</div>
           <h3 style={{
-            fontSize: "18px", fontWeight: 900, color: "#fff",
+            fontSize: "18px", fontWeight: 900, color: "var(--text-primary)",
             fontFamily: "var(--font-display)", letterSpacing: "-0.02em",
             margin: "0 0 10px",
           }}>{steps[step].title}</h3>
           <p style={{
-            fontSize: "13px", color: "rgba(255,255,255,0.5)", lineHeight: 1.6,
+            fontSize: "13px", color: "rgb(var(--fg) / 0.5)", lineHeight: 1.6,
             margin: "0 0 28px",
           }}>{steps[step].desc}</p>
         </div>
@@ -148,15 +148,15 @@ function OnboardingModal({ onClose }: { onClose: () => void }) {
           {step > 0 && (
             <button onClick={() => setStep(step - 1)} style={{
               flex: 1, padding: "12px", borderRadius: "12px",
-              background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
-              color: "rgba(255,255,255,0.5)", fontSize: "12px", fontWeight: 700,
+              background: "rgb(var(--fg) / 0.04)", border: "1px solid rgb(var(--fg) / 0.08)",
+              color: "rgb(var(--fg) / 0.5)", fontSize: "12px", fontWeight: 700,
               cursor: "pointer",
             }}>Back</button>
           )}
           <button onClick={() => step < steps.length - 1 ? setStep(step + 1) : onClose()} style={{
             flex: 2, padding: "12px", borderRadius: "12px",
             background: "var(--accent)", border: "none",
-            color: "#fff", fontSize: "12px", fontWeight: 800,
+            color: "var(--on-accent)", fontSize: "12px", fontWeight: 800,
             cursor: "pointer", boxShadow: "var(--shadow-accent)",
             letterSpacing: "0.05em",
           }}>{step < steps.length - 1 ? "Next" : "Start Drafting →"}</button>
@@ -217,16 +217,16 @@ function XISlot({
       style={{
         display: "flex", alignItems: "center", gap: "10px",
         padding: "8px 12px", borderRadius: "12px",
-        background: placing ? "color-mix(in srgb, var(--accent) 8%, transparent)" : player ? "rgba(255,255,255,0.03)" : "rgba(255,255,255,0.015)",
-        border: `1px ${placing ? "dashed" : "solid"} ${placing ? "var(--accent)" : player ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.04)"}`,
+        background: placing ? "color-mix(in srgb, var(--accent) 8%, transparent)" : player ? "rgb(var(--fg) / 0.03)" : "rgb(var(--fg) / 0.015)",
+        border: `1px ${placing ? "dashed" : "solid"} ${placing ? "var(--accent)" : player ? "rgb(var(--fg) / 0.08)" : "rgb(var(--fg) / 0.04)"}`,
         cursor: placing ? "pointer" : "default",
         transition: "all 0.2s",
         minHeight: "42px", minWidth: 0,
       }}>
       <span style={{
         width: "22px", height: "22px", borderRadius: "8px",
-        background: player ? "var(--accent)" : "rgba(255,255,255,0.05)",
-        color: player ? "#fff" : placing ? "var(--accent)" : "rgba(255,255,255,0.15)",
+        background: player ? "var(--accent)" : "rgb(var(--fg) / 0.05)",
+        color: player ? "var(--text-primary)" : placing ? "var(--accent)" : "rgb(var(--fg) / 0.15)",
         display: "flex", alignItems: "center", justifyContent: "center",
         fontSize: isImpact ? "8px" : "10px", fontWeight: 900, flexShrink: 0,
       }}>{isImpact ? "IMP" : index + 1}</span>
@@ -235,9 +235,9 @@ function XISlot({
           <SmallTeamBadge team={player.team} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{
-              fontSize: "11px", fontWeight: 700, color: "#fff",
+              fontSize: "11px", fontWeight: 700, color: "var(--text-primary)",
               overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-            }}>{player.name} <span style={{ color: "rgba(255,255,255,0.35)", fontWeight: 600 }}>
+            }}>{player.name} <span style={{ color: "rgb(var(--fg) / 0.35)", fontWeight: 600 }}>
               {shortTeam(player.team)} '{String(player.season).slice(2)}</span></div>
             <div style={{ display: "flex", gap: "4px", alignItems: "center", marginTop: "2px", flexWrap: "wrap" }}>
               <PlayerTags player={player} />
@@ -260,7 +260,7 @@ function XISlot({
           Place here{group ? ` · ${POSITION_LABELS[group]}` : " · Impact"}{misfit ? " (out of position)" : ""}
         </span>
       ) : (
-        <span style={{ fontSize: "10px", color: "rgba(255,255,255,0.12)", fontWeight: 600, fontStyle: "italic" }}>
+        <span style={{ fontSize: "10px", color: "rgb(var(--fg) / 0.12)", fontWeight: 600, fontStyle: "italic" }}>
           {isImpact ? "Impact player" : group ? POSITION_LABELS[group] : "Empty slot"}
         </span>
       )}
@@ -273,10 +273,10 @@ function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactN
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "14px" }}>
       <div style={{ width: "2px", height: "12px", background: "var(--accent)" }} />
-      <h4 style={{ fontSize: "11px", fontWeight: 900, color: "#fff", textTransform: "uppercase", letterSpacing: "0.15em", margin: 0 }}>
+      <h4 style={{ fontSize: "11px", fontWeight: 900, color: "var(--text-primary)", textTransform: "uppercase", letterSpacing: "0.15em", margin: 0 }}>
         {children}
       </h4>
-      {aside && <span style={{ fontSize: "10px", color: "rgba(255,255,255,0.25)", fontWeight: 700 }}>{aside}</span>}
+      {aside && <span style={{ fontSize: "10px", color: "rgb(var(--fg) / 0.25)", fontWeight: 700 }}>{aside}</span>}
     </div>
   );
 }
@@ -287,13 +287,13 @@ function StrengthBar({ label, value, detail }: {
   return (
     <div style={{ flex: 1, minWidth: 0 }}>
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-        <span style={{ fontSize: "9px", fontWeight: 800, color: "rgba(255,255,255,0.4)", letterSpacing: "0.12em", textTransform: "uppercase" }}>{label}</span>
-        <span style={{ fontSize: "11px", fontWeight: 900, color: "#fff" }}>{Math.round(value * 100)}</span>
+        <span style={{ fontSize: "9px", fontWeight: 800, color: "rgb(var(--fg) / 0.4)", letterSpacing: "0.12em", textTransform: "uppercase" }}>{label}</span>
+        <span style={{ fontSize: "11px", fontWeight: 900, color: "var(--text-primary)" }}>{Math.round(value * 100)}</span>
       </div>
-      <div style={{ height: "6px", borderRadius: "3px", background: "rgba(255,255,255,0.06)", overflow: "hidden" }}>
+      <div style={{ height: "6px", borderRadius: "3px", background: "rgb(var(--fg) / 0.06)", overflow: "hidden" }}>
         <div style={{ width: `${value * 100}%`, height: "100%", background: "var(--accent)", borderRadius: "3px" }} />
       </div>
-      <div style={{ fontSize: "9px", color: "rgba(255,255,255,0.35)", marginTop: "6px", lineHeight: 1.5 }}>
+      <div style={{ fontSize: "9px", color: "rgb(var(--fg) / 0.35)", marginTop: "6px", lineHeight: 1.5 }}>
         {detail}
       </div>
     </div>
@@ -319,7 +319,7 @@ function ResultsScreen({
       <div style={{
         textAlign: "center", marginBottom: "32px",
         padding: "32px 24px", borderRadius: "24px",
-        background: "linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, transparent) 0%, rgba(255,255,255,0.03) 100%)",
+        background: "linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, transparent) 0%, rgb(var(--fg) / 0.03) 100%)",
         border: "1px solid var(--accent-border)",
       }}>
         <div style={{ fontSize: "10px", fontWeight: 800, color: "var(--accent)", letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: "16px" }}>
@@ -332,10 +332,10 @@ function ResultsScreen({
         }}>
           {fmtPct(result.exactUnbeatenPct)}%
         </div>
-        <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.4)", fontWeight: 700, marginTop: "8px" }}>
+        <div style={{ fontSize: "12px", color: "rgb(var(--fg) / 0.4)", fontWeight: 700, marginTop: "8px" }}>
           chance of going 14-0 unbeaten
         </div>
-        <div style={{ fontSize: "11px", color: "rgba(255,255,255,0.25)", marginTop: "4px" }}>
+        <div style={{ fontSize: "11px", color: "rgb(var(--fg) / 0.25)", marginTop: "4px" }}>
           Expected wins: {result.expectedWins.toFixed(1)} / 14 · unbeaten in {result.distribution[14].toLocaleString()} of {result.totalSims.toLocaleString()} simulations
         </div>
       </div>
@@ -344,7 +344,7 @@ function ResultsScreen({
       <div style={{ marginBottom: "28px" }}>
         <SectionTitle>Your 12, as the model sees it</SectionTitle>
         <div style={{
-          background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)",
+          background: "rgb(var(--fg) / 0.02)", border: "1px solid rgb(var(--fg) / 0.06)",
           borderRadius: "16px", padding: "16px",
         }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "16px" }}>
@@ -357,7 +357,7 @@ function ResultsScreen({
             <StrengthBar label="Bowling strike rate" value={xi.bowlingSrStr}
               detail={`${xi.bowlingSr.toFixed(1)} balls per wicket`} />
           </div>
-          <div style={{ fontSize: "9px", color: "rgba(255,255,255,0.35)", marginTop: "12px", lineHeight: 1.6 }}>
+          <div style={{ fontSize: "9px", color: "rgb(var(--fg) / 0.35)", marginTop: "12px", lineHeight: 1.6 }}>
             Batting counts slots 1-7: {xi.lineup.join(", ") || "—"}<br />
             Bowling counts your 5 leading wicket-takers: {xi.bowlers.join(", ") || "—"}
           </div>
@@ -368,8 +368,8 @@ function ResultsScreen({
             </div>
           )}
           {upgradeGain > 0.05 && (
-            <div style={{ fontSize: "10px", color: "rgba(255,255,255,0.5)", marginTop: "14px", lineHeight: 1.5 }}>
-              💡 Upgrading your <b style={{ color: "#fff" }}>{upgrade}</b> would help most: a 5-point lift adds about {upgradeGain.toFixed(1)} expected wins.
+            <div style={{ fontSize: "10px", color: "rgb(var(--fg) / 0.5)", marginTop: "14px", lineHeight: 1.5 }}>
+              💡 Upgrading your <b style={{ color: "var(--text-primary)" }}>{upgrade}</b> would help most: a 5-point lift adds about {upgradeGain.toFixed(1)} expected wins.
             </div>
           )}
         </div>
@@ -389,20 +389,20 @@ function ResultsScreen({
               border: `1px solid ${f.sampleWon ? "rgba(74,222,128,0.12)" : "rgba(248,113,113,0.12)"}`,
             }}>
               <span style={{
-                fontSize: "9px", fontWeight: 800, color: "rgba(255,255,255,0.2)",
+                fontSize: "9px", fontWeight: 800, color: "rgb(var(--fg) / 0.2)",
                 width: "20px", textAlign: "center",
               }}>M{f.match}</span>
               <SmallTeamBadge team={f.opponent} />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: "11px", fontWeight: 600, color: "rgba(255,255,255,0.6)" }}>
+                <div style={{ fontSize: "11px", fontWeight: 600, color: "rgb(var(--fg) / 0.6)" }}>
                   {f.home ? "vs" : "@"} {f.opponentName}
                 </div>
-                <div style={{ fontSize: "8px", color: "rgba(255,255,255,0.25)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                <div style={{ fontSize: "8px", color: "rgb(var(--fg) / 0.25)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {f.home ? "Your home ground" : f.venue}
                 </div>
               </div>
               <span style={{
-                fontSize: "9px", fontWeight: 700, color: "rgba(255,255,255,0.35)",
+                fontSize: "9px", fontWeight: 700, color: "rgb(var(--fg) / 0.35)",
               }}>P(win) {f.winProb.toFixed(0)}%</span>
               <span style={{
                 fontSize: "9px", fontWeight: 900, padding: "2px 8px", borderRadius: "6px",
@@ -419,7 +419,7 @@ function ResultsScreen({
       <div style={{ marginBottom: "28px" }}>
         <SectionTitle>Win Distribution</SectionTitle>
         <div style={{
-          background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)",
+          background: "rgb(var(--fg) / 0.02)", border: "1px solid rgb(var(--fg) / 0.06)",
           borderRadius: "16px", padding: "20px 16px",
         }}>
           <div style={{ display: "flex", alignItems: "flex-end", gap: "3px", height: "120px" }}>
@@ -435,7 +435,7 @@ function ResultsScreen({
                 }}>
                   {freq > 0 && (
                     <span style={{
-                      fontSize: "7px", color: "rgba(255,255,255,0.25)",
+                      fontSize: "7px", color: "rgb(var(--fg) / 0.25)",
                       fontWeight: 700, marginBottom: "2px",
                     }}>{pct}%</span>
                   )}
@@ -447,7 +447,7 @@ function ResultsScreen({
                       ? "linear-gradient(180deg, #4ade80, #16a34a)"
                       : wins >= 10
                         ? "var(--accent)"
-                        : "rgba(255,255,255,0.08)",
+                        : "rgb(var(--fg) / 0.08)",
                     transition: "height 0.5s ease",
                     boxShadow: isUnbeaten ? "0 0 12px rgba(74,222,128,0.4)" : "none",
                   }} />
@@ -460,11 +460,11 @@ function ResultsScreen({
               <div key={wins} style={{
                 flex: 1, textAlign: "center",
                 fontSize: "7px", fontWeight: 700,
-                color: wins === 14 ? "#4ade80" : "rgba(255,255,255,0.2)",
+                color: wins === 14 ? "#4ade80" : "rgb(var(--fg) / 0.2)",
               }}>{wins}</div>
             ))}
           </div>
-          <div style={{ textAlign: "center", fontSize: "9px", color: "rgba(255,255,255,0.2)", fontWeight: 600, marginTop: "8px" }}>
+          <div style={{ textAlign: "center", fontSize: "9px", color: "rgb(var(--fg) / 0.2)", fontWeight: 600, marginTop: "8px" }}>
             ← Wins per season →
           </div>
         </div>
@@ -478,11 +478,11 @@ function ResultsScreen({
             <div key={p.name} style={{
               display: "flex", alignItems: "center", gap: "6px",
               padding: "6px 10px", borderRadius: "10px",
-              background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)",
+              background: "rgb(var(--fg) / 0.03)", border: "1px solid rgb(var(--fg) / 0.06)",
             }}>
               <SmallTeamBadge team={p.team} />
-              <span style={{ fontSize: "10px", fontWeight: 700, color: "rgba(255,255,255,0.7)" }}>{p.name}</span>
-              <span style={{ fontSize: "9px", fontWeight: 700, color: "rgba(255,255,255,0.3)" }}>{shortTeam(p.team)} '{String(p.season).slice(2)}</span>
+              <span style={{ fontSize: "10px", fontWeight: 700, color: "rgb(var(--fg) / 0.7)" }}>{p.name}</span>
+              <span style={{ fontSize: "9px", fontWeight: 700, color: "rgb(var(--fg) / 0.3)" }}>{shortTeam(p.team)} '{String(p.season).slice(2)}</span>
             </div>
           ))}
         </div>
@@ -497,7 +497,7 @@ function ResultsScreen({
         <div style={{ fontSize: "9px", fontWeight: 900, color: "var(--accent)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "6px" }}>
           🤖 WHERE IS THE AI?
         </div>
-        <p style={{ fontSize: "11px", color: "rgba(255,255,255,0.45)", lineHeight: 1.6, margin: 0 }}>
+        <p style={{ fontSize: "11px", color: "rgb(var(--fg) / 0.45)", lineHeight: 1.6, margin: 0 }}>
           A squad model trained on 1,170 IPL matches ({result.model.trainingSeasons}) scores your 12 live against each franchise. It
           compares four squad features: batting average and strike rate weighted by batting order (with a penalty for batters moved
           from their usual spot), and bowling economy and strike rate, all from each player's own season. Home advantage, the venue
@@ -510,14 +510,14 @@ function ResultsScreen({
       <div style={{ display: "flex", gap: "10px" }}>
         <button onClick={onRedraft} style={{
           flex: 1, padding: "14px", borderRadius: "14px",
-          background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
-          color: "rgba(255,255,255,0.5)", fontSize: "12px", fontWeight: 800,
+          background: "rgb(var(--fg) / 0.04)", border: "1px solid rgb(var(--fg) / 0.08)",
+          color: "rgb(var(--fg) / 0.5)", fontSize: "12px", fontWeight: 800,
           cursor: "pointer", letterSpacing: "0.05em",
         }}>Edit XI</button>
         <button onClick={onNewSeason} style={{
           flex: 1, padding: "14px", borderRadius: "14px",
           background: "var(--accent)", border: "none",
-          color: "#fff", fontSize: "12px", fontWeight: 800,
+          color: "var(--on-accent)", fontSize: "12px", fontWeight: 800,
           cursor: "pointer", boxShadow: "var(--shadow-accent)",
           letterSpacing: "0.05em",
         }}>New Draft 🎲</button>
@@ -676,15 +676,15 @@ export default function Unbeaten() {
   if (simulating) {
     return (
       <div style={{
-        minHeight: "100vh", background: "var(--page-bg)", color: "#fff",
+        minHeight: "100vh", background: "var(--page-bg)", color: "var(--text-primary)",
         display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
         gap: "16px", fontFamily: "var(--font-main)",
       }}>
         <div style={{ fontSize: "48px", animation: "spin 1s linear infinite" }}>🏏</div>
-        <p style={{ fontSize: "14px", fontWeight: 700, color: "rgba(255,255,255,0.6)" }}>
+        <p style={{ fontSize: "14px", fontWeight: 700, color: "rgb(var(--fg) / 0.6)" }}>
           Simulating {SIMULATIONS.toLocaleString()} seasons...
         </p>
-        <p style={{ fontSize: "11px", color: "rgba(255,255,255,0.25)" }}>
+        <p style={{ fontSize: "11px", color: "rgb(var(--fg) / 0.25)" }}>
           ML model computing win probabilities for each fixture
         </p>
         <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
@@ -695,7 +695,7 @@ export default function Unbeaten() {
   // ── Results view ──
   if (simResult) {
     return (
-      <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", fontFamily: "var(--font-main)" }}>
+      <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "var(--text-primary)", fontFamily: "var(--font-main)" }}>
         <NavBar />
         <ResultsScreen result={simResult} squad={picks}
           onRedraft={() => setSimResult(null)} onNewSeason={handleNewDraft} />
@@ -707,20 +707,20 @@ export default function Unbeaten() {
   // ── Loading / error ──
   if (!ready) {
     return (
-      <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", fontFamily: "var(--font-main)" }}>
+      <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "var(--text-primary)", fontFamily: "var(--font-main)" }}>
         <NavBar />
         <div style={{ padding: "80px 24px", textAlign: "center" }}>
           {loadError ? (
             <>
               <p style={{ fontSize: "13px", color: "#f87171", fontWeight: 700, margin: "0 0 6px" }}>Couldn't start the draft</p>
-              <p style={{ fontSize: "11px", color: "rgba(255,255,255,0.35)", margin: "0 0 20px" }}>{loadError}</p>
+              <p style={{ fontSize: "11px", color: "rgb(var(--fg) / 0.35)", margin: "0 0 20px" }}>{loadError}</p>
               <button onClick={handleNewDraft} style={{
                 padding: "10px 18px", borderRadius: "12px", background: "var(--accent)", border: "none",
-                color: "#fff", fontSize: "12px", fontWeight: 800, cursor: "pointer",
+                color: "var(--on-accent)", fontSize: "12px", fontWeight: 800, cursor: "pointer",
               }}>Try again</button>
             </>
           ) : (
-            <p style={{ fontSize: "12px", color: "rgba(255,255,255,0.35)" }}>Spinning a team…</p>
+            <p style={{ fontSize: "12px", color: "rgb(var(--fg) / 0.35)" }}>Spinning a team…</p>
           )}
         </div>
       </div>
@@ -744,14 +744,14 @@ export default function Unbeaten() {
 
   // ── Draft view ──
   return (
-    <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", fontFamily: "var(--font-main)", paddingBottom: "88px" }}>
+    <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "var(--text-primary)", fontFamily: "var(--font-main)", paddingBottom: "88px" }}>
       {showOnboarding && <OnboardingModal onClose={handleCloseOnboarding} />}
       <NavBar />
 
       {/* League Header */}
       <div style={{
         margin: "20px 20px 0", padding: "20px",
-        background: "linear-gradient(160deg, color-mix(in srgb, var(--accent) 8%, transparent) 0%, rgba(255,255,255,0.03) 100%)",
+        background: "linear-gradient(160deg, color-mix(in srgb, var(--accent) 8%, transparent) 0%, rgb(var(--fg) / 0.03) 100%)",
         border: "1px solid var(--accent-border)", borderRadius: "20px",
       }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -761,16 +761,16 @@ export default function Unbeaten() {
             </div>
             <div style={{
               fontSize: "36px", fontWeight: 900, fontFamily: "var(--font-display)",
-              color: "#fff", letterSpacing: "-0.02em", lineHeight: 1.2,
+              color: "var(--text-primary)", letterSpacing: "-0.02em", lineHeight: 1.2,
             }}>IPL {LEAGUE_SEASON}</div>
-            <div style={{ fontSize: "11px", color: "rgba(255,255,255,0.3)", marginTop: "4px" }}>
+            <div style={{ fontSize: "11px", color: "rgb(var(--fg) / 0.3)", marginTop: "4px" }}>
               Hypothetical season · 14 matches against the 10 current franchises at their 2026 squad strength
             </div>
           </div>
           <button onClick={handleNewDraft} style={{
             padding: "10px 16px", borderRadius: "12px",
-            background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
-            color: "rgba(255,255,255,0.5)", fontSize: "11px", fontWeight: 700,
+            background: "rgb(var(--fg) / 0.04)", border: "1px solid rgb(var(--fg) / 0.08)",
+            color: "rgb(var(--fg) / 0.5)", fontSize: "11px", fontWeight: 700,
             cursor: "pointer", display: "flex", alignItems: "center", gap: "6px",
           }}>New draft</button>
         </div>
@@ -780,7 +780,7 @@ export default function Unbeaten() {
       <div style={{ margin: "16px 20px 0" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "10px" }}>
           <div style={{ width: "2px", height: "12px", background: "var(--accent)" }} />
-          <h3 style={{ fontSize: "12px", fontWeight: 900, color: "#fff", textTransform: "uppercase", letterSpacing: "0.12em", margin: 0 }}>
+          <h3 style={{ fontSize: "12px", fontWeight: 900, color: "var(--text-primary)", textTransform: "uppercase", letterSpacing: "0.12em", margin: 0 }}>
             Playing 12
           </h3>
           <span style={{
@@ -797,9 +797,9 @@ export default function Unbeaten() {
             <span key={r.label} style={{
               fontSize: "9px", fontWeight: 800, letterSpacing: "0.05em",
               padding: "4px 9px", borderRadius: "100px",
-              color: r.ok ? "#4ade80" : "rgba(255,255,255,0.5)",
-              background: r.ok ? "rgba(74,222,128,0.08)" : "rgba(255,255,255,0.03)",
-              border: `1px solid ${r.ok ? "rgba(74,222,128,0.25)" : "rgba(255,255,255,0.08)"}`,
+              color: r.ok ? "#4ade80" : "rgb(var(--fg) / 0.5)",
+              background: r.ok ? "rgba(74,222,128,0.08)" : "rgb(var(--fg) / 0.03)",
+              border: `1px solid ${r.ok ? "rgba(74,222,128,0.25)" : "rgb(var(--fg) / 0.08)"}`,
             }}>{r.ok ? "✓ " : ""}{r.label} {r.value}</span>
           ))}
         </div>
@@ -810,15 +810,15 @@ export default function Unbeaten() {
             padding: "10px 12px", marginBottom: "8px", borderRadius: "12px",
             background: "color-mix(in srgb, var(--accent) 8%, transparent)", border: "1px solid var(--accent-border)",
           }}>
-            <span style={{ fontSize: "11px", fontWeight: 700, color: "#fff" }}>
+            <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--text-primary)" }}>
               Choose a slot for <span style={{ color: "var(--accent)" }}>{pending.name}</span>
               {pending.position && pending.role !== "Bowl" && (
-                <span style={{ color: "rgba(255,255,255,0.4)", fontWeight: 600 }}> · usually bats {POSITION_LABELS[pending.position].toLowerCase()}</span>
+                <span style={{ color: "rgb(var(--fg) / 0.4)", fontWeight: 600 }}> · usually bats {POSITION_LABELS[pending.position].toLowerCase()}</span>
               )}
             </span>
             <button onClick={() => setPending(null)} style={{
-              padding: "4px 10px", borderRadius: "8px", background: "rgba(255,255,255,0.05)",
-              border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.6)",
+              padding: "4px 10px", borderRadius: "8px", background: "rgb(var(--fg) / 0.05)",
+              border: "1px solid rgb(var(--fg) / 0.1)", color: "rgb(var(--fg) / 0.6)",
               fontSize: "10px", fontWeight: 700, cursor: "pointer", flexShrink: 0,
             }}>Cancel</button>
           </div>
@@ -839,9 +839,9 @@ export default function Unbeaten() {
             width: "100%", padding: "14px", marginTop: "12px", borderRadius: "14px",
             background: canSimulate
               ? "linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #000000))"
-              : "rgba(255,255,255,0.03)",
-            border: canSimulate ? "none" : "1px solid rgba(255,255,255,0.06)",
-            color: canSimulate ? "#fff" : "rgba(255,255,255,0.15)",
+              : "rgb(var(--fg) / 0.03)",
+            border: canSimulate ? "none" : "1px solid rgb(var(--fg) / 0.06)",
+            color: canSimulate ? "var(--text-primary)" : "rgb(var(--fg) / 0.15)",
             fontSize: "13px", fontWeight: 900,
             cursor: canSimulate ? "pointer" : "default",
             letterSpacing: "0.08em", textTransform: "uppercase",
@@ -860,7 +860,7 @@ export default function Unbeaten() {
       {filledCount < SQUAD_SIZE && (
         <div style={{
           margin: "20px 20px 0", padding: "16px 18px", borderRadius: "18px",
-          background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)",
+          background: "rgb(var(--fg) / 0.03)", border: "1px solid rgb(var(--fg) / 0.08)",
           display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px",
           opacity: spinning ? 0.5 : 1, transition: "opacity 0.2s",
         }}>
@@ -872,7 +872,7 @@ export default function Unbeaten() {
               </div>
               <div style={{
                 fontSize: "19px", fontWeight: 800, fontFamily: "var(--font-display)",
-                color: "#fff", letterSpacing: "-0.02em", lineHeight: 1.2,
+                color: "var(--text-primary)", letterSpacing: "-0.02em", lineHeight: 1.2,
               }}>{spin && !spinning ? `${spin.teamName} ${spin.season}` : "Spinning…"}</div>
               {needed > 0 && needed >= SQUAD_SIZE - filledCount && (
                 <div style={{ fontSize: "10px", color: "#38bdf8", fontWeight: 700, marginTop: "6px" }}>
@@ -883,8 +883,8 @@ export default function Unbeaten() {
           </div>
           <button onClick={handleSkip} disabled={skipsLeft === 0 || spinning} style={{
             padding: "10px 14px", borderRadius: "12px", flexShrink: 0,
-            background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
-            color: skipsLeft ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.15)",
+            background: "rgb(var(--fg) / 0.04)", border: "1px solid rgb(var(--fg) / 0.08)",
+            color: skipsLeft ? "rgb(var(--fg) / 0.6)" : "rgb(var(--fg) / 0.15)",
             fontSize: "11px", fontWeight: 700,
             cursor: skipsLeft && !spinning ? "pointer" : "default",
           }}>⏭ Skip team ({skipsLeft})</button>
@@ -896,10 +896,10 @@ export default function Unbeaten() {
         <div style={{ margin: "16px 20px 0" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "10px" }}>
             <div style={{ width: "2px", height: "12px", background: "var(--accent)" }} />
-            <h3 style={{ fontSize: "12px", fontWeight: 900, color: "#fff", textTransform: "uppercase", letterSpacing: "0.12em", margin: 0 }}>
+            <h3 style={{ fontSize: "12px", fontWeight: 900, color: "var(--text-primary)", textTransform: "uppercase", letterSpacing: "0.12em", margin: 0 }}>
               Squad
             </h3>
-            <span style={{ fontSize: "10px", color: "rgba(255,255,255,0.2)", fontWeight: 700 }}>
+            <span style={{ fontSize: "10px", color: "rgb(var(--fg) / 0.2)", fontWeight: 700 }}>
               {sortedPlayers.length} players · stats from IPL {spin.season}
             </span>
           </div>
@@ -909,8 +909,8 @@ export default function Unbeaten() {
             display: "grid",
             gridTemplateColumns: "1fr 46px 42px 46px 38px 42px 34px",
             padding: "8px 10px", borderRadius: "10px 10px 0 0",
-            background: "rgba(255,255,255,0.03)",
-            borderBottom: "1px solid rgba(255,255,255,0.06)",
+            background: "rgb(var(--fg) / 0.03)",
+            borderBottom: "1px solid rgb(var(--fg) / 0.06)",
           }}>
             {([
               ["name", "Player"],
@@ -927,7 +927,7 @@ export default function Unbeaten() {
                 style={{
                   background: "none", border: "none", padding: 0, margin: 0,
                   fontSize: "8px", fontWeight: 900, letterSpacing: "0.1em",
-                  color: sortKey === key ? "var(--accent)" : "rgba(255,255,255,0.3)",
+                  color: sortKey === key ? "var(--accent)" : "rgb(var(--fg) / 0.3)",
                   cursor: key ? "pointer" : "default",
                   textTransform: "uppercase", textAlign: key === "name" ? "left" : "center",
                 }}
@@ -948,7 +948,7 @@ export default function Unbeaten() {
                     display: "grid",
                     gridTemplateColumns: "1fr 46px 42px 46px 38px 42px 34px",
                     padding: "10px 10px", alignItems: "center",
-                    borderBottom: "1px solid rgba(255,255,255,0.03)",
+                    borderBottom: "1px solid rgb(var(--fg) / 0.03)",
                     transition: "background 0.15s",
                     cursor: canAdd ? "pointer" : "default",
                     opacity: canAdd ? 1 : 0.4,
@@ -961,31 +961,31 @@ export default function Unbeaten() {
                   {/* Name + tags */}
                   <div style={{ display: "flex", flexDirection: "column", gap: "3px", minWidth: 0 }}>
                     <span style={{
-                      fontSize: "11px", fontWeight: 700, color: "#fff",
+                      fontSize: "11px", fontWeight: 700, color: "var(--text-primary)",
                       overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                     }}>{player.name}</span>
                     <PlayerTags player={player} />
                   </div>
 
                   {/* Stats */}
-                  <span style={{ fontSize: "11px", fontWeight: 700, color: "rgba(255,255,255,0.7)", textAlign: "center", fontVariantNumeric: "tabular-nums" }}>
+                  <span style={{ fontSize: "11px", fontWeight: 700, color: "rgb(var(--fg) / 0.7)", textAlign: "center", fontVariantNumeric: "tabular-nums" }}>
                     {player.runs}
                   </span>
-                  <span style={{ fontSize: "11px", fontWeight: 600, color: "rgba(255,255,255,0.5)", textAlign: "center", fontVariantNumeric: "tabular-nums" }}>
+                  <span style={{ fontSize: "11px", fontWeight: 600, color: "rgb(var(--fg) / 0.5)", textAlign: "center", fontVariantNumeric: "tabular-nums" }}>
                     {player.battingAvg.toFixed(1)}
                   </span>
                   <span style={{
                     fontSize: "11px", fontWeight: 700, textAlign: "center", fontVariantNumeric: "tabular-nums",
-                    color: player.strikeRate >= 150 ? "#4ade80" : player.strikeRate >= 130 ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.4)",
+                    color: player.strikeRate >= 150 ? "#4ade80" : player.strikeRate >= 130 ? "rgb(var(--fg) / 0.7)" : "rgb(var(--fg) / 0.4)",
                   }}>
                     {player.strikeRate.toFixed(1)}
                   </span>
-                  <span style={{ fontSize: "11px", fontWeight: 700, color: player.wickets >= 15 ? "#60a5fa" : "rgba(255,255,255,0.4)", textAlign: "center" }}>
+                  <span style={{ fontSize: "11px", fontWeight: 700, color: player.wickets >= 15 ? "#60a5fa" : "rgb(var(--fg) / 0.4)", textAlign: "center" }}>
                     {player.wickets || "—"}
                   </span>
                   <span style={{
                     fontSize: "11px", fontWeight: 600, textAlign: "center", fontVariantNumeric: "tabular-nums",
-                    color: player.economy > 0 && player.economy <= 7.5 ? "#4ade80" : "rgba(255,255,255,0.4)",
+                    color: player.economy > 0 && player.economy <= 7.5 ? "#4ade80" : "rgb(var(--fg) / 0.4)",
                   }}>
                     {player.economy > 0 ? player.economy.toFixed(1) : "—"}
                   </span>
@@ -997,9 +997,9 @@ export default function Unbeaten() {
                       onClick={(e) => { e.stopPropagation(); if (canAdd) selectPlayer(player); }}
                       style={{
                         width: "26px", height: "26px", borderRadius: "8px",
-                        background: canAdd ? "var(--accent)" : "rgba(255,255,255,0.03)",
+                        background: canAdd ? "var(--accent)" : "rgb(var(--fg) / 0.03)",
                         border: "none",
-                        color: canAdd ? "#fff" : "rgba(255,255,255,0.1)",
+                        color: canAdd ? "var(--on-accent)" : "rgb(var(--fg) / 0.1)",
                         fontSize: "14px", fontWeight: 700,
                         cursor: canAdd ? "pointer" : "default",
                         display: "flex", alignItems: "center", justifyContent: "center",

@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { BottomNav } from "../components/Navigation";
 import { TeamBadge } from "../components/cricket";
 
+const API = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
+
 interface Match {
   id: string;
   team1: string;
@@ -18,30 +20,6 @@ interface Match {
   series?: string;
   matchType?: string;
 }
-
-// ── Fallbacks ────────────────────────────────────────────────
-const UPCOMING_FALLBACK: Match[] = [
-  { id: "up1", team1: "IND", team2: "PAK", team1_full: "India", team2_full: "Pakistan", venue: "Nassau County", date: "Jun 15, 2026", status: "Jun 15 · 7:30 PM IST", series: "ICC T20 World Cup 2026" },
-  { id: "up2", team1: "AUS", team2: "ENG", team1_full: "Australia", team2_full: "England", venue: "Kensington Oval", date: "Jun 18, 2026", status: "Jun 18 · 7:30 PM IST", series: "ICC T20 World Cup 2026" },
-  { id: "up3", team1: "SA", team2: "NZ", team1_full: "South Africa", team2_full: "New Zealand", venue: "Wankhede", date: "Jun 19, 2026", status: "Jun 19 · 11:30 PM IST", series: "ICC T20 World Cup 2026" },
-];
-
-const PAST_FALLBACK: Match[] = [
-  { id: "p1", team1: "IND", team2: "PAK", team1_full: "India", team2_full: "Pakistan", venue: "Nassau County", date: "Sun Feb 16 2026", team1_score: "175/7 (20 ov)", team2_score: "114/10 (18 ov)", status: "India won by 61 runs", series: "ICC T20 World Cup 2026" },
-  { id: "p2", team1: "AFG", team2: "UGA", team1_full: "Afghanistan", team2_full: "Uganda", venue: "Arun Jaitley", date: "Mon Feb 17 2026", team1_score: "160/9 (20 ov)", team2_score: "162/5 (20 ov)", status: "Afghanistan won by 5 wkts", series: "ICC T20 World Cup 2026" },
-  { id: "p3", team1: "ENG", team2: "SCO", team1_full: "England", team2_full: "Scotland", venue: "Kensington Oval", date: "Mon Feb 17 2026", team1_score: "202/7 (20 ov)", team2_score: "178/10 (20 ov)", status: "England won by 24 runs", series: "ICC T20 World Cup 2026" },
-  { id: "p4", team1: "AUS", team2: "SL", team1_full: "Australia", team2_full: "Sri Lanka", venue: "Daren Sammy", date: "Tue Feb 18 2026", team1_score: "181/10 (20 ov)", team2_score: "184/2 (18 ov)", status: "Sri Lanka won by 8 wkts", series: "ICC T20 World Cup 2026" },
-  { id: "p5", team1: "SA", team2: "NZ", team1_full: "South Africa", team2_full: "New Zealand", venue: "Wankhede", date: "Tue Feb 18 2026", team1_score: "178/5 (20 ov)", team2_score: "161/8 (20 ov)", status: "South Africa won by 17 runs", series: "ICC T20 World Cup 2026" },
-  { id: "p6", team1: "WI", team2: "AFG", team1_full: "West Indies", team2_full: "Afghanistan", venue: "Brian Lara", date: "Wed Feb 19 2026", team1_score: "165/7 (20 ov)", team2_score: "158/10 (19.4 ov)", status: "West Indies won by 7 runs", series: "ICC T20 World Cup 2026" },
-];
-
-// Ratings per match
-const MATCH_RATINGS: Record<string, { rating: number; count: number }> = {
-  p1: { rating: 8.4, count: 2100 }, p2: { rating: 5.2, count: 371 },
-  p3: { rating: 6.8, count: 892 }, p4: { rating: 7.1, count: 543 },
-  p5: { rating: 6.2, count: 373 }, p6: { rating: 5.9, count: 214 },
-  up1: { rating: 0, count: 0 }, up2: { rating: 0, count: 0 }, up3: { rating: 0, count: 0 },
-};
 
 const HIGHLIGHTS = [
   { name: "V. Kohli", team: "IND", role: "Batsman", stat: "82 runs", detail: "off 54 balls · SR 151.8" },
@@ -160,7 +138,7 @@ function NavBar() {
       <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
         <span onClick={() => navigate("/")} style={{
           fontFamily: "var(--font-display)", fontSize: "25px", fontWeight: 800,
-          letterSpacing: "-0.04em", color: "#fff", cursor: "pointer",
+          letterSpacing: "-0.04em", color: "var(--text-primary)", cursor: "pointer",
         }}>sledgd<span style={{ color: "var(--accent)" }}>.</span></span>
         <span style={{
           fontSize: "9px", fontWeight: 700, letterSpacing: "0.16em", color: "var(--accent)",
@@ -170,8 +148,8 @@ function NavBar() {
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
         <button onClick={() => navigate("/match-centre")} style={{
-          fontFamily: "var(--font-main)", fontSize: "12px", fontWeight: 600, color: "rgba(255,255,255,0.85)",
-          background: "rgba(255,255,255,0.07)", border: "1px solid var(--border)", borderRadius: "100px",
+          fontFamily: "var(--font-main)", fontSize: "12px", fontWeight: 600, color: "rgb(var(--fg) / 0.85)",
+          background: "rgb(var(--fg) / 0.07)", border: "1px solid var(--border)", borderRadius: "100px",
           padding: "8px 14px", cursor: "pointer", whiteSpace: "nowrap",
         }}>
           Match Centre
@@ -179,7 +157,7 @@ function NavBar() {
         <button onClick={() => navigate("/profile")} aria-label="Profile" style={{
           width: "36px", height: "36px", borderRadius: "50%",
           background: "linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #ffffff))",
-          border: "none", color: "#fff", fontFamily: "var(--font-main)", fontWeight: 800, fontSize: "14px",
+          border: "none", color: "var(--on-accent)", fontFamily: "var(--font-main)", fontWeight: 800, fontSize: "14px",
           cursor: "pointer", boxShadow: "var(--shadow-accent)"
         }}>{initial}</button>
       </div>
@@ -196,8 +174,8 @@ function DateNav({ dates, selected, onChange }: {
   const canNext = idx < dates.length - 1;
   const navBtn = (enabled: boolean): React.CSSProperties => ({
     width: "40px", height: "40px", borderRadius: "14px",
-    background: "rgba(255,255,255,0.06)", border: "1px solid var(--border)",
-    color: enabled ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.18)",
+    background: "rgb(var(--fg) / 0.06)", border: "1px solid var(--border)",
+    color: enabled ? "rgb(var(--fg) / 0.75)" : "rgb(var(--fg) / 0.18)",
     display: "flex", alignItems: "center", justifyContent: "center",
     cursor: enabled ? "pointer" : "default", flexShrink: 0, transition: "all 0.15s",
   });
@@ -208,14 +186,14 @@ function DateNav({ dates, selected, onChange }: {
       </button>
       <div style={{
         flex: 1,
-        background: "rgba(255,255,255,0.06)", border: "1px solid var(--border)",
+        background: "rgb(var(--fg) / 0.06)", border: "1px solid var(--border)",
         borderRadius: "16px", padding: "12px 18px",
         display: "flex", alignItems: "center", justifyContent: "center", gap: "9px",
       }}>
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="2" strokeLinecap="round">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgb(var(--fg) / 0.35)" strokeWidth="2" strokeLinecap="round">
           <rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
         </svg>
-        <span style={{ fontSize: "13px", fontWeight: 700, color: "#fff", letterSpacing: "0.01em" }}>
+        <span style={{ fontSize: "13px", fontWeight: 700, color: "var(--text-primary)", letterSpacing: "0.01em" }}>
           {formatDateLabel(selected)}
         </span>
       </div>
@@ -228,10 +206,10 @@ function DateNav({ dates, selected, onChange }: {
 
 // ── Rating Badge ──────────────────────────────────────────────
 function RatingBadge({ rating, count }: { rating: number; count: number }) {
-  const color = rating >= 8 ? "#4ade80" : rating >= 6 ? "var(--accent)" : rating >= 4 ? "#facc15" : "rgba(255,255,255,0.3)";
+  const color = rating >= 8 ? "#4ade80" : rating >= 6 ? "var(--accent)" : rating >= 4 ? "#facc15" : "rgb(var(--fg) / 0.3)";
   if (rating === 0) return (
     <div style={{ textAlign: "center", minWidth: "52px" }}>
-      <div style={{ fontSize: "9px", color: "rgba(255,255,255,0.18)", fontWeight: 700 }}>—</div>
+      <div style={{ fontSize: "9px", color: "rgb(var(--fg) / 0.18)", fontWeight: 700 }}>—</div>
     </div>
   );
   return (
@@ -239,7 +217,7 @@ function RatingBadge({ rating, count }: { rating: number; count: number }) {
       <div style={{ fontSize: "26px", fontWeight: 900, color, lineHeight: 1, fontFamily: "var(--font-display)", letterSpacing: "-0.02em" }}>
         {rating.toFixed(1)}
       </div>
-      <div style={{ fontSize: "8px", color: "rgba(255,255,255,0.22)", fontWeight: 700, marginTop: "2px" }}>
+      <div style={{ fontSize: "8px", color: "rgb(var(--fg) / 0.22)", fontWeight: 700, marginTop: "2px" }}>
         {count >= 1000 ? `${(count / 1000).toFixed(1)}k` : count} ratings
       </div>
     </div>
@@ -251,7 +229,7 @@ function MatchCard({ match, onClick }: { match: Match; onClick: () => void }) {
   const [hov, setHov] = useState(false);
   const isLiveMatch = match.is_live;
   const isPast = !!match.team1_score && !!match.team2_score;
-  const ratingData = MATCH_RATINGS[match.id] || { rating: 0, count: 0 };
+  const ratingData = { rating: 0, count: 0 };   // community ratings aren't wired into the home cards yet
   const numComments = Math.floor(ratingData.count / 3.5) || 0; // Relative comment volume display
   const winner = isPast ? extractWinner(match.status || "") : "";
 
@@ -261,7 +239,7 @@ function MatchCard({ match, onClick }: { match: Match; onClick: () => void }) {
   const team1Won = statusLower.includes(t1name) && statusLower.includes("won");
   const team2Won = statusLower.includes(t2name) && statusLower.includes("won");
 
-  const color = ratingData.rating >= 8 ? "#4ade80" : ratingData.rating >= 6 ? "var(--accent)" : ratingData.rating >= 4 ? "#facc15" : "rgba(255,255,255,0.3)";
+  const color = ratingData.rating >= 8 ? "#4ade80" : ratingData.rating >= 6 ? "var(--accent)" : ratingData.rating >= 4 ? "#facc15" : "rgb(var(--fg) / 0.3)";
 
   return (
     <div
@@ -296,10 +274,10 @@ function MatchCard({ match, onClick }: { match: Match; onClick: () => void }) {
 
       {/* Top Details Center Aligned */}
       <div style={{ textAlign: "center", marginBottom: "18px" }}>
-        <div style={{ fontSize: "10px", color: "rgba(255,255,255,0.8)", fontWeight: 500, marginBottom: "3px", letterSpacing: "0.02em" }}>
+        <div style={{ fontSize: "10px", color: "rgb(var(--fg) / 0.8)", fontWeight: 500, marginBottom: "3px", letterSpacing: "0.02em" }}>
           {match.series || "Cricket Match"}
         </div>
-        <div style={{ fontSize: "8px", color: "rgba(255,255,255,0.4)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+        <div style={{ fontSize: "8px", color: "rgb(var(--fg) / 0.4)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
           {match.venue || match.date}
         </div>
       </div>
@@ -307,19 +285,19 @@ function MatchCard({ match, onClick }: { match: Match; onClick: () => void }) {
       {/* Center Logos */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "28px", marginBottom: "22px" }}>
         <TeamBadge teamName={match.team1_full || match.team1} size={44} />
-        <span style={{ fontSize: "11px", color: "rgba(255,255,255,0.5)", fontWeight: 700, letterSpacing: "0.05em" }}>VS</span>
+        <span style={{ fontSize: "11px", color: "rgb(var(--fg) / 0.5)", fontWeight: 700, letterSpacing: "0.05em" }}>VS</span>
         <TeamBadge teamName={match.team2_full || match.team2} size={44} />
       </div>
 
       {/* Team Names and Scores Column view */}
       <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginBottom: "16px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={{ fontSize: "12px", color: team1Won ? "#fff" : "rgba(255,255,255,0.7)", fontWeight: 600 }}>{match.team1_full || match.team1}</span>
-          <span style={{ fontSize: "13px", color: "#fff", fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{match.team1_score?.split(' ')[0] || "—"}</span>
+          <span style={{ fontSize: "12px", color: team1Won ? "var(--text-primary)" : "rgb(var(--fg) / 0.7)", fontWeight: 600 }}>{match.team1_full || match.team1}</span>
+          <span style={{ fontSize: "13px", color: "var(--text-primary)", fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{match.team1_score?.split(' ')[0] || "—"}</span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={{ fontSize: "12px", color: team2Won ? "#fff" : "rgba(255,255,255,0.7)", fontWeight: 600 }}>{match.team2_full || match.team2}</span>
-          <span style={{ fontSize: "13px", color: "#fff", fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{match.team2_score?.split(' ')[0] || "—"}</span>
+          <span style={{ fontSize: "12px", color: team2Won ? "var(--text-primary)" : "rgb(var(--fg) / 0.7)", fontWeight: 600 }}>{match.team2_full || match.team2}</span>
+          <span style={{ fontSize: "13px", color: "var(--text-primary)", fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{match.team2_score?.split(' ')[0] || "—"}</span>
         </div>
 
         {/* Match Status / Winner */}
@@ -336,7 +314,7 @@ function MatchCard({ match, onClick }: { match: Match; onClick: () => void }) {
         borderTop: "1px solid var(--border)", paddingTop: "14px", height: "46px"
       }}>
         {/* Users icon + count */}
-        <div style={{ display: "flex", alignItems: "center", gap: "5px", color: "rgba(255,255,255,0.6)", fontSize: "10px", fontWeight: 600, width: "33%" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "5px", color: "rgb(var(--fg) / 0.6)", fontSize: "10px", fontWeight: 600, width: "33%" }}>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
           {ratingData.count}
         </div>
@@ -349,7 +327,7 @@ function MatchCard({ match, onClick }: { match: Match; onClick: () => void }) {
         </div>
 
         {/* Comment icon + count */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "5px", color: "rgba(255,255,255,0.6)", fontSize: "10px", fontWeight: 600, width: "33%" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "5px", color: "rgb(var(--fg) / 0.6)", fontSize: "10px", fontWeight: 600, width: "33%" }}>
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" /></svg>
           {numComments}
         </div>
@@ -394,7 +372,7 @@ function LeaguesSection({ allMatches, onCardClick }: { allMatches: Match[]; onCa
     const timer = setTimeout(() => {
       setLoading(true);
       setIsSearching(true);
-      fetch(`http://localhost:4000/api/search/global?q=${encodeURIComponent(q)}`)
+      fetch(`${API}/api/search/global?q=${encodeURIComponent(q)}`)
         .then(r => r.json())
         .then(data => {
           if (data.success) {
@@ -414,30 +392,30 @@ function LeaguesSection({ allMatches, onCardClick }: { allMatches: Match[]; onCa
   return (
     <div style={{ margin: "32px 24px 0", display: "flex", flexDirection: "column", gap: "16px", position: "relative" }}>
       {/* Metrics Row (Static for the whole series) */}
-      <div style={{ display: "flex", background: "rgba(255,255,255,0.03)", borderRadius: "14px", border: "1px solid rgba(255,255,255,0.06)", overflow: "hidden" }}>
-        <div style={{ flex: 1, padding: "12px", textAlign: "center", background: "rgba(255,255,255,0.05)", borderRight: "1px solid rgba(255,255,255,0.04)" }}>
-          <div style={{ fontSize: "14px", fontWeight: 800, color: "#fff" }}>{allMatches.length}</div>
-          <div style={{ fontSize: "10px", fontWeight: 600, color: "rgba(255,255,255,0.5)" }}>Matches</div>
+      <div style={{ display: "flex", background: "rgb(var(--fg) / 0.03)", borderRadius: "14px", border: "1px solid rgb(var(--fg) / 0.06)", overflow: "hidden" }}>
+        <div style={{ flex: 1, padding: "12px", textAlign: "center", background: "rgb(var(--fg) / 0.05)", borderRight: "1px solid rgb(var(--fg) / 0.04)" }}>
+          <div style={{ fontSize: "14px", fontWeight: 800, color: "var(--text-primary)" }}>{allMatches.length}</div>
+          <div style={{ fontSize: "10px", fontWeight: 600, color: "rgb(var(--fg) / 0.5)" }}>Matches</div>
         </div>
-        <div style={{ flex: 1, padding: "12px", textAlign: "center", borderRight: "1px solid rgba(255,255,255,0.04)" }}>
-           <span style={{ fontSize: "14px", fontWeight: 800, color: liveMatches.length > 0 ? "var(--live)" : "rgba(255,255,255,0.4)" }}>{liveMatches.length}</span>
+        <div style={{ flex: 1, padding: "12px", textAlign: "center", borderRight: "1px solid rgb(var(--fg) / 0.04)" }}>
+           <span style={{ fontSize: "14px", fontWeight: 800, color: liveMatches.length > 0 ? "var(--live)" : "rgb(var(--fg) / 0.4)" }}>{liveMatches.length}</span>
            <div style={{ fontSize: "10px", fontWeight: 600, color: "var(--text-muted)" }}>Live</div>
         </div>
-        <div style={{ flex: 1, padding: "12px", textAlign: "center", borderRight: "1px solid rgba(255,255,255,0.04)" }}>
-          <div style={{ fontSize: "14px", fontWeight: 800, color: "rgba(255,255,255,0.8)" }}>{finishedMatches.length}</div>
+        <div style={{ flex: 1, padding: "12px", textAlign: "center", borderRight: "1px solid rgb(var(--fg) / 0.04)" }}>
+          <div style={{ fontSize: "14px", fontWeight: 800, color: "rgb(var(--fg) / 0.8)" }}>{finishedMatches.length}</div>
           <div style={{ fontSize: "10px", fontWeight: 600, color: "var(--text-muted)" }}>Finished</div>
         </div>
         <div style={{ flex: 1, padding: "12px", textAlign: "center" }}>
-          <div style={{ fontSize: "14px", fontWeight: 800, color: "rgba(255,255,255,0.8)" }}>{upcomingMatches.length}</div>
+          <div style={{ fontSize: "14px", fontWeight: 800, color: "rgb(var(--fg) / 0.8)" }}>{upcomingMatches.length}</div>
           <div style={{ fontSize: "10px", fontWeight: 600, color: "var(--text-muted)" }}>Upcoming</div>
         </div>
       </div>
 
       {/* Search Input Area */}
       <div style={{ position: "relative", zIndex: 50 }}>
-        <div style={{ position: "absolute", left: "14px", top: "14px", color: search ? "var(--accent)" : "rgba(255,255,255,0.3)" }}>
+        <div style={{ position: "absolute", left: "14px", top: "14px", color: search ? "var(--accent)" : "rgb(var(--fg) / 0.3)" }}>
           {loading ? (
-            <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid rgba(255,255,255,0.1)", borderTopColor: "var(--accent)", animation: "spin 0.6s linear infinite" }} />
+            <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid rgb(var(--fg) / 0.1)", borderTopColor: "var(--accent)", animation: "spin 0.6s linear infinite" }} />
           ) : (
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
           )}
@@ -448,9 +426,9 @@ function LeaguesSection({ allMatches, onCardClick }: { allMatches: Match[]; onCa
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           style={{ 
-            width: "100%", background: "rgba(255,255,255,0.03)", 
-            border: `1px solid ${search ? "var(--accent-dim)" : "rgba(255,255,255,0.08)"}`, 
-            borderRadius: "12px", padding: "14px 14px 14px 40px", fontSize: "13px", color: "#fff", 
+            width: "100%", background: "rgb(var(--fg) / 0.03)", 
+            border: `1px solid ${search ? "var(--accent-dim)" : "rgb(var(--fg) / 0.08)"}`, 
+            borderRadius: "12px", padding: "14px 14px 14px 40px", fontSize: "13px", color: "var(--text-primary)", 
             outline: "none", transition: "all 0.2s" 
           }}
         />
@@ -459,11 +437,11 @@ function LeaguesSection({ allMatches, onCardClick }: { allMatches: Match[]; onCa
         {isSearching && (
           <div style={{ 
             position: "absolute", top: "100%", left: 0, right: 0, marginTop: "8px",
-            background: "#161625", borderRadius: "16px", border: "1px solid rgba(255,255,255,0.08)",
+            background: "var(--bg-elevated)", borderRadius: "16px", border: "1px solid rgb(var(--fg) / 0.08)",
             boxShadow: "0 20px 40px rgba(0,0,0,0.5)", overflow: "hidden", zIndex: 100
           }}>
-            <div style={{ padding: "12px 16px", background: "rgba(255,255,255,0.02)", borderBottom: "1px solid rgba(255,255,255,0.04)", display: "flex", justifyContent: "space-between" }}>
-              <span style={{ fontSize: "10px", fontWeight: 800, color: "rgba(255,255,255,0.3)", textTransform: "uppercase", letterSpacing: "0.1em" }}>Search Results</span>
+            <div style={{ padding: "12px 16px", background: "rgb(var(--fg) / 0.02)", borderBottom: "1px solid rgb(var(--fg) / 0.04)", display: "flex", justifyContent: "space-between" }}>
+              <span style={{ fontSize: "10px", fontWeight: 800, color: "rgb(var(--fg) / 0.3)", textTransform: "uppercase", letterSpacing: "0.1em" }}>Search Results</span>
               <button onClick={() => setSearch("")} style={{ background: "none", border: "none", fontSize: "10px", color: "var(--accent)", fontWeight: 800, cursor: "pointer" }}>CLEAR</button>
             </div>
 
@@ -476,10 +454,10 @@ function LeaguesSection({ allMatches, onCardClick }: { allMatches: Match[]; onCa
                     <div key={p.name} onClick={() => { setSearch(""); navigate(`/player/${encodeURIComponent(p.name)}`); }} 
                       style={{ padding: "12px 16px", display: "flex", alignItems: "center", gap: "12px", cursor: "pointer", transition: "0.2s" }}
                       onMouseEnter={e => e.currentTarget.style.background = "color-mix(in srgb, var(--accent) 6%, transparent)"} onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
-                      <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(255,255,255,0.05)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px" }}>👤</div>
+                      <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgb(var(--fg) / 0.05)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px" }}>👤</div>
                       <div>
-                        <div style={{ fontSize: "13px", fontWeight: 700, color: "#fff" }}>{p.name}</div>
-                        <div style={{ fontSize: "10px", color: "rgba(255,255,255,0.4)" }}>{p.teams?.join(", ")}</div>
+                        <div style={{ fontSize: "13px", fontWeight: 700, color: "var(--text-primary)" }}>{p.name}</div>
+                        <div style={{ fontSize: "10px", color: "rgb(var(--fg) / 0.4)" }}>{p.teams?.join(", ")}</div>
                       </div>
                     </div>
                   ))}
@@ -488,7 +466,7 @@ function LeaguesSection({ allMatches, onCardClick }: { allMatches: Match[]; onCa
 
               {/* Matches Section */}
               {results.matches.length > 0 && (
-                <div style={{ padding: "8px 0", borderTop: results.players.length ? "1px solid rgba(255,255,255,0.04)" : "none" }}>
+                <div style={{ padding: "8px 0", borderTop: results.players.length ? "1px solid rgb(var(--fg) / 0.04)" : "none" }}>
                   <div style={{ padding: "4px 16px", fontSize: "9px", fontWeight: 800, color: "var(--accent)", textTransform: "uppercase" }}>Matches</div>
                   {results.matches.map(m => (
                     <div key={m.id} onClick={() => { 
@@ -503,12 +481,12 @@ function LeaguesSection({ allMatches, onCardClick }: { allMatches: Match[]; onCa
                     }}
                       style={{ padding: "12px 16px", display: "flex", alignItems: "center", gap: "12px", cursor: "pointer", transition: "0.2s" }}
                       onMouseEnter={e => e.currentTarget.style.background = "color-mix(in srgb, var(--accent) 6%, transparent)"} onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
-                      <div style={{ width: 32, height: 32, borderRadius: "8px", background: "rgba(255,255,255,0.05)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px" }}>
+                      <div style={{ width: 32, height: 32, borderRadius: "8px", background: "rgb(var(--fg) / 0.05)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px" }}>
                         {m.type === "live" ? "🔴" : "🏏"}
                       </div>
                       <div>
-                        <div style={{ fontSize: "13px", fontWeight: 700, color: "#fff" }}>{m.name || `${m.team1} vs ${m.team2}`}</div>
-                        <div style={{ fontSize: "10px", color: m.type === "live" ? "var(--accent)" : "rgba(255,255,255,0.4)" }}>
+                        <div style={{ fontSize: "13px", fontWeight: 700, color: "var(--text-primary)" }}>{m.name || `${m.team1} vs ${m.team2}`}</div>
+                        <div style={{ fontSize: "10px", color: m.type === "live" ? "var(--accent)" : "rgb(var(--fg) / 0.4)" }}>
                           {m.type === "live" ? (m.series || "Live Match") : `IPL ${m.season || ""} Match`}
                         </div>
                       </div>
@@ -518,7 +496,7 @@ function LeaguesSection({ allMatches, onCardClick }: { allMatches: Match[]; onCa
               )}
 
               {results.players.length === 0 && results.matches.length === 0 && !loading && (
-                <div style={{ padding: "32px", textAlign: "center", color: "rgba(255,255,255,0.3)", fontSize: "12px" }}>
+                <div style={{ padding: "32px", textAlign: "center", color: "rgb(var(--fg) / 0.3)", fontSize: "12px" }}>
                   No results found for "{search}"
                 </div>
               )}
@@ -547,6 +525,7 @@ export default function Home() {
   const [live, setLive] = useState<Match[]>([]);
   const [allMatches, setAllMatches] = useState<Match[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string>("");
 
   useEffect(() => {
@@ -554,21 +533,14 @@ export default function Home() {
       navigate("/onboarding");
       return;
     }
-    fetch("http://localhost:4000/api/world-cup-matches")
-      .then(r => r.json())
+    fetch(`${API}/api/world-cup-matches`)
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
       .then(data => {
-        if (!Array.isArray(data) || data.length === 0) {
-          setAllMatches([...PAST_FALLBACK, ...UPCOMING_FALLBACK]);
-          return;
-        }
-        const { live: l, upcoming, past } = classifyMatches(data);
+        const { live: l, upcoming, past } = classifyMatches(Array.isArray(data) ? data : []);
         setLive(l);
-        // Only real matches here — the demo fixtures are for when the backend is unreachable
         setAllMatches([...past, ...upcoming]);
       })
-      .catch(() => {
-        setAllMatches([...PAST_FALLBACK, ...UPCOMING_FALLBACK]);
-      })
+      .catch(() => setLoadError(true))
       .finally(() => setLoading(false));
   }, []);
 
@@ -591,15 +563,15 @@ export default function Home() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "12px", fontFamily: "var(--font-main)" }}>
+      <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "var(--text-primary)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "12px", fontFamily: "var(--font-main)" }}>
         <div style={{ fontSize: "40px" }}>🏏</div>
-        <p style={{ color: "rgba(255,255,255,0.4)", fontSize: "13px", margin: 0 }}>Loading matches…</p>
+        <p style={{ color: "rgb(var(--fg) / 0.4)", fontSize: "13px", margin: 0 }}>Loading matches…</p>
       </div>
     );
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "#fff", fontFamily: "var(--font-main)", paddingBottom: "88px" }}>
+    <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "var(--text-primary)", fontFamily: "var(--font-main)", paddingBottom: "88px" }}>
       <NavBar />
 
       {/* Live strip */}
@@ -628,7 +600,9 @@ export default function Home() {
             borderRadius: "var(--radius-xl)", padding: "36px", textAlign: "center",
             color: "var(--text-muted)", fontSize: "13px", fontWeight: 600,
           }}>
-            🏏 No matches on this date
+            {loadError ? "⚠️ Couldn't reach Sledgd. Check your connection and try again."
+              : dates.length === 0 ? "🏏 No matches right now. Check back on match day."
+              : "🏏 No matches on this date"}
           </div>
         )}
       </div>

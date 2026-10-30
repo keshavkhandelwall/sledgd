@@ -46,6 +46,9 @@ export default function MatchMomentum({ team1, team2, color1, color2, currentOve
     return points;
   }, [inputData, currentOver]);
 
+  // Without real ball-by-ball data the graph is illustrative only, and says so
+  const isConcept = !(inputData && inputData.length > 0);
+
   const width = 600;
   const height = 140;
   const padding = 20;
@@ -97,21 +100,24 @@ export default function MatchMomentum({ team1, team2, color1, color2, currentOve
 
   return (
     <div style={{
-      background: "rgba(0,0,0,0.25)", borderRadius: "var(--radius-xl)",
+      background: "var(--bg-surface)", borderRadius: "var(--radius-xl)",
       padding: "24px", marginBottom: "32px", border: "1px solid var(--border)",
       boxShadow: "inset 0 0 40px rgba(0,0,0,0.1)"
     }}>
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "20px", alignItems: "center" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "20px", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           <div style={{ width: "2px", height: "12px", background: "var(--accent)" }} />
           <h4 style={{ fontSize: "11px", fontWeight: 900, color: "var(--text-primary)", textTransform: "uppercase", letterSpacing: "0.2em", margin: 0 }}>Match Momentum</h4>
+          {isConcept && (
+            <span style={{ fontSize: "8px", fontWeight: 900, letterSpacing: "0.15em", textTransform: "uppercase", color: "var(--accent)", border: "1px solid var(--accent)", borderRadius: "100px", padding: "2px 7px" }}>Concept</span>
+          )}
         </div>
         <div style={{ display: "flex", gap: "16px" }}>
            <div style={{ fontSize: "9px", color: "var(--text-muted)", fontWeight: 800, display: "flex", alignItems: "center", gap: "4px" }}>
-             <div style={{ width: 6, height: 6, borderRadius: "50%", background: "rgba(255,255,255,0.4)" }} /> BATTING ADV
+             <div style={{ width: 6, height: 6, borderRadius: "50%", background: "rgb(var(--fg) / 0.4)" }} /> BATTING ADV
            </div>
            <div style={{ fontSize: "9px", color: "var(--text-muted)", fontWeight: 800, display: "flex", alignItems: "center", gap: "4px" }}>
-             <div style={{ width: 6, height: 6, borderRadius: "50%", background: "rgba(255,255,255,0.1)" }} /> BOWLING ADV
+             <div style={{ width: 6, height: 6, borderRadius: "50%", background: "rgb(var(--fg) / 0.1)" }} /> BOWLING ADV
            </div>
         </div>
       </div>
@@ -126,10 +132,10 @@ export default function MatchMomentum({ team1, team2, color1, color2, currentOve
           </defs>
 
           {/* Baseline */}
-          <line x1={padding} y1={centerY} x2={width - padding} y2={centerY} stroke="rgba(255,255,255,0.1)" strokeWidth="1" strokeDasharray="2 4" />
+          <line x1={padding} y1={centerY} x2={width - padding} y2={centerY} stroke="rgb(var(--fg) / 0.1)" strokeWidth="1" strokeDasharray="2 4" />
           
           {/* Mid-Innings Marker */}
-          <line x1={width / 2} y1={20} x2={width / 2} y2={height - 30} stroke="rgba(255,255,255,0.2)" strokeWidth="1.5" strokeDasharray="6 4" />
+          <line x1={width / 2} y1={20} x2={width / 2} y2={height - 30} stroke="rgb(var(--fg) / 0.2)" strokeWidth="1.5" strokeDasharray="6 4" />
           
           {/* Phase 1 (1st Innings) */}
           <path d={phase1.top} fill={phase1.battingColor} fillOpacity="0.3" />
@@ -147,20 +153,20 @@ export default function MatchMomentum({ team1, team2, color1, color2, currentOve
           {data.map((p, i) => p.type === "wicket" && (
             <g key={i}>
               {/* Position wicket relative to whether it's batting or bowling dominance point */}
-              <circle cx={getX(p.over)} cy={getY(p.value)} r="3" fill="#fff" fillOpacity="0.9" />
-              <circle cx={getX(p.over)} cy={getY(p.value)} r="5" stroke="#fff" strokeOpacity="0.25" fill="none" />
-              <line x1={getX(p.over)} y1={getY(p.value)} x2={getX(p.over)} y2={centerY} stroke="rgba(255,255,255,0.2)" strokeWidth="1" />
+              <circle cx={getX(p.over)} cy={getY(p.value)} r="3" fill="rgb(var(--fg) / 0.9)" />
+              <circle cx={getX(p.over)} cy={getY(p.value)} r="5" stroke="rgb(var(--fg) / 0.25)" fill="none" />
+              <line x1={getX(p.over)} y1={getY(p.value)} x2={getX(p.over)} y2={centerY} stroke="rgb(var(--fg) / 0.2)" strokeWidth="1" />
             </g>
           ))}
 
           {/* Team Context Labels */}
-          <text x={padding + 10} y={15} fontSize="9" fill="rgba(255,255,255,0.4)" fontWeight="800">{team1.toUpperCase()} BATTING</text>
-          <text x={width - padding - 10} y={15} fontSize="9" fill="rgba(255,255,255,0.4)" fontWeight="800" textAnchor="end">{team2.toUpperCase()} BATTING</text>
+          <text x={padding + 10} y={15} fontSize="9" fill="rgb(var(--fg) / 0.4)" fontWeight="800">{team1.toUpperCase()} BATTING</text>
+          <text x={width - padding - 10} y={15} fontSize="9" fill="rgb(var(--fg) / 0.4)" fontWeight="800" textAnchor="end">{team2.toUpperCase()} BATTING</text>
 
           {/* Timeline Labels */}
-          <text x={padding} y={height - 5} fontSize="8" fill="rgba(255,255,255,0.3)" fontWeight="900" letterSpacing="0.1em">OVER 0</text>
-          <text x={width / 2} y={height - 5} fontSize="9" fill="#fff" fillOpacity="0.5" fontWeight="900" textAnchor="middle" letterSpacing="0.1em">INNINGS BREAK</text>
-          <text x={width - padding} y={height - 5} fontSize="8" fill="rgba(255,255,255,0.3)" fontWeight="900" textAnchor="end" letterSpacing="0.1em">OVER 20</text>
+          <text x={padding} y={height - 5} fontSize="8" fill="rgb(var(--fg) / 0.3)" fontWeight="900" letterSpacing="0.1em">OVER 0</text>
+          <text x={width / 2} y={height - 5} fontSize="9" fill="rgb(var(--fg) / 0.5)" fontWeight="900" textAnchor="middle" letterSpacing="0.1em">INNINGS BREAK</text>
+          <text x={width - padding} y={height - 5} fontSize="8" fill="rgb(var(--fg) / 0.3)" fontWeight="900" textAnchor="end" letterSpacing="0.1em">OVER 20</text>
         </svg>
       </div>
 
@@ -168,6 +174,12 @@ export default function MatchMomentum({ team1, team2, color1, color2, currentOve
         <div style={{ fontSize: "9px", color: "var(--text-muted)", fontWeight: 700 }}>1st INNINGS</div>
         <div style={{ fontSize: "9px", color: "var(--text-muted)", fontWeight: 700 }}>2nd INNINGS</div>
       </div>
+
+      {isConcept && (
+        <p style={{ fontSize: "10px", color: "var(--text-muted)", margin: "12px 0 0", lineHeight: 1.5 }}>
+          Concept preview: this graph shows how momentum tracking will look. It isn't based on this match's ball-by-ball data yet.
+        </p>
+      )}
     </div>
   );
 }

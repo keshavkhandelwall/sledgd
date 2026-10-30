@@ -12,6 +12,8 @@ import Rankings from "./pages/Rankings";
 import Feed from "./pages/Feed";
 import MatchCentre from "./pages/MatchCentre";
 import Unbeaten from "./pages/Unbeaten";
+import Insights from "./pages/Insights";
+import { Privacy, Terms } from "./pages/Legal";
 import ThemeHandler from "./components/ThemeHandler";
 
 function App() {
@@ -46,6 +48,13 @@ function App() {
         <Route path="/feed" element={<Feed />} />
         <Route path="/match-centre" element={<MatchCentre />} />
         <Route path="/unbeaten" element={<Unbeaten />} />
+
+        {/* Fan Pulse: aggregated fan data for partners */}
+        <Route path="/insights" element={<Insights />} />
+        <Route path="/insights/:matchId" element={<Insights />} />
+
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
       </Routes>
     </BrowserRouter>
   );

@@ -3,13 +3,13 @@ import { TeamBadge } from "../components/cricket";
 
 // ── Design Tokens ───────────────────────────────────────────
 const B = {
-  bg:      "#0a0c12",
-  surface: "rgba(255,255,255,0.09)",
-  s2:      "rgba(255,255,255,0.035)",
-  border:  "rgba(255,255,255,0.10)",
+  bg:      "var(--bg-base)",
+  surface: "rgb(var(--fg) / 0.09)",
+  s2:      "rgb(var(--fg) / 0.035)",
+  border:  "rgb(var(--fg) / 0.10)",
   accent:  "var(--accent)",
-  white:   "#FFFFFF",
-  dim:     "rgba(255,255,255,0.3)",
+  white:   "var(--text-primary)",
+  dim:     "rgb(var(--fg) / 0.3)",
 };
 
 const F = {

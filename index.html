@@ -7,6 +7,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sledgd</title>
     <meta name="theme-color" content="#0a0c12" />
+    <meta name="description" content="The cricket fan's platform. Rate every match and player, see what fans think." />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link
@@ -14,6 +18,15 @@
   rel="stylesheet"
 />
 
+    <!-- Apply the saved (or device) theme before first paint so there is no flash -->
+    <script>
+      try {
+        var c = localStorage.getItem("sledgd_theme");
+        var light = c === "light" || (c !== "dark" && window.matchMedia("(prefers-color-scheme: light)").matches);
+        document.documentElement.dataset.theme = light ? "light" : "dark";
+        document.documentElement.style.colorScheme = light ? "light" : "dark";
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

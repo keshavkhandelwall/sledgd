@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { getPlayerImg, type Player } from "../data/squads";
 
 export function ratingColor(score: number) {
-  if (score === 0)   return { bg: "var(--bg-pill)", text: "rgba(255,255,255,0.3)" };
+  if (score === 0)   return { bg: "var(--bg-pill)", text: "rgb(var(--fg) / 0.3)" };
   if (score < 4.0)   return { bg: "var(--rating-low)", text: "#fff" };
   if (score < 7.0)   return { bg: "var(--rating-mid)", text: "#fff" };
   if (score < 9.0)   return { bg: "var(--rating-good)", text: "#fff" };
@@ -107,10 +107,10 @@ export function TeamBadge({ teamName, size = 32 }: { teamName: string; size?: nu
       style={{
         display: "flex", alignItems: "center", justifyContent: "center",
         width: size, height: size, borderRadius: "50%",
-        background: "#080808", border: "1.5px solid var(--border-strong)",
+        background: "var(--bg-elevated)", border: "1.5px solid var(--border-strong)",
         overflow: "hidden", flexShrink: 0,
         position: "relative",
-        boxShadow: "0 6px 16px rgba(0,0,0,0.5), inset 0 2px 8px rgba(255,255,255,0.02)",
+        boxShadow: "0 6px 16px rgba(0,0,0,0.5), inset 0 2px 8px rgb(var(--fg) / 0.02)",
       }}
     >
       {flag && !imgErr ? (
@@ -206,22 +206,22 @@ export function PlayerBubble({
     <div onClick={onClick} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, cursor: "pointer", userSelect: "none" }}>
       <div style={{ position: "relative", width: size, height: size }}>
         {isActive && (
-          <div style={{ position: "absolute", inset: -3, borderRadius: "50%", border: "2px solid rgba(255,255,255,0.5)", boxShadow: "0 0 18px rgba(255,255,255,0.12)", zIndex: 1, pointerEvents: "none" }} />
+          <div style={{ position: "absolute", inset: -3, borderRadius: "50%", border: "2px solid rgb(var(--fg) / 0.5)", boxShadow: "0 0 18px rgb(var(--fg) / 0.12)", zIndex: 1, pointerEvents: "none" }} />
         )}
-        <div style={{ width: size, height: size, borderRadius: "50%", overflow: "hidden", background: "var(--bg-input)", border: `2px solid ${isActive ? "rgba(255,255,255,0.3)" : "var(--border)"}`, transition: "border-color 0.2s" }}>
+        <div style={{ width: size, height: size, borderRadius: "50%", overflow: "hidden", background: "var(--bg-input)", border: `2px solid ${isActive ? "rgb(var(--fg) / 0.3)" : "var(--border)"}`, transition: "border-color 0.2s" }}>
           <PlayerPhoto player={player} size={size} isErr={imgErr} onErr={() => setImgErr(true)} />
         </div>
         <div style={{ position: "absolute", top: 4, left: 4, zIndex: 3, minWidth: 30, padding: "2px 6px", borderRadius: 6, background: rc.bg, color: rc.text, fontSize: 11, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 8px rgba(0,0,0,0.7)", lineHeight: 1 }}>
           {rating.toFixed(1)}
         </div>
         {player.isCaptain && (
-          <div style={{ position: "absolute", top: 4, right: 4, zIndex: 3, width: 18, height: 18, borderRadius: "50%", background: "var(--accent)", color: "#fff", fontSize: 8, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 6px rgba(0,0,0,0.6)" }}>C</div>
+          <div style={{ position: "absolute", top: 4, right: 4, zIndex: 3, width: 18, height: 18, borderRadius: "50%", background: "var(--accent)", color: "var(--on-accent)", fontSize: 8, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 6px rgba(0,0,0,0.6)" }}>C</div>
         )}
         {player.role === "WK" && (
-          <div style={{ position: "absolute", bottom: 4, right: 4, zIndex: 3, width: 18, height: 18, borderRadius: "50%", background: "var(--accent)", color: "#fff", fontSize: 7, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 6px rgba(227,111,71,0.5)" }}>WK</div>
+          <div style={{ position: "absolute", bottom: 4, right: 4, zIndex: 3, width: 18, height: 18, borderRadius: "50%", background: "var(--accent)", color: "var(--on-accent)", fontSize: 7, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 6px rgba(227,111,71,0.5)" }}>WK</div>
         )}
       </div>
-      <span style={{ fontSize: 10, fontWeight: 600, color: isActive ? "#fff" : "rgba(255,255,255,0.5)", textTransform: "uppercase", letterSpacing: "0.07em", textAlign: "center", lineHeight: 1.2, maxWidth: size + 16 }}>{player.shortName}</span>
+      <span style={{ fontSize: 10, fontWeight: 600, color: isActive ? "var(--text-primary)" : "rgb(var(--fg) / 0.5)", textTransform: "uppercase", letterSpacing: "0.07em", textAlign: "center", lineHeight: 1.2, maxWidth: size + 16 }}>{player.shortName}</span>
     </div>
   );
 }
@@ -257,10 +257,12 @@ export function CardBubble({ player, rating, size }: { player: Player; rating: n
                   setImgErr(true);
                 }
               }}
-              style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top" }}
+              // Most photos are head-and-shoulders portraits: zoom towards the face so it
+              // fills the small circle instead of being a few pixels wide
+              style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top", transform: "scale(1.35)", transformOrigin: "50% 28%" }}
             />
           ) : (
-            <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: size * 0.3, fontWeight: 700, color: "rgba(255,255,255,0.5)", background: "#222" }}>{initials}</div>
+            <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: size * 0.3, fontWeight: 700, color: "rgb(var(--fg) / 0.5)", background: "#222" }}>{initials}</div>
           )}
         </div>
         
@@ -272,7 +274,7 @@ export function CardBubble({ player, rating, size }: { player: Player; rating: n
             background: rc.bg, color: "#fff",
             fontSize: badgeFont + 1, fontWeight: 900,
             boxShadow: "0 4px 12px rgba(0,0,0,0.6)",
-            border: "1.5px solid #0B0B0C",
+            border: "1.5px solid var(--bg-base)",
             letterSpacing: "-0.02em"
           }}>{numRating.toFixed(1)}</div>
         )}
@@ -286,7 +288,7 @@ export function CardBubble({ player, rating, size }: { player: Player; rating: n
             fontSize: badgeFont, fontWeight: 900,
             display: "flex", alignItems: "center", justifyContent: "center",
             boxShadow: "0 4px 12px rgba(0,0,0,0.6)",
-            border: "1.5px solid #0B0B0C"
+            border: "1.5px solid var(--bg-base)"
           }}>C</div>
         )}
 
@@ -299,7 +301,7 @@ export function CardBubble({ player, rating, size }: { player: Player; rating: n
             fontSize: badgeFont - 2, fontWeight: 900,
             display: "flex", alignItems: "center", justifyContent: "center",
             boxShadow: "0 4px 12px rgba(0,0,0,0.6)",
-            border: "1.5px solid #0B0B0C"
+            border: "1.5px solid var(--bg-base)"
           }}>WK</div>
         ) : null}
       </div>

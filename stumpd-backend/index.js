@@ -6,108 +6,164 @@ import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
 import fetch from "node-fetch";
+import crypto from "crypto";
+import jwt from "jsonwebtoken";
+import rateLimit from "express-rate-limit";
+import webpush from "web-push";
 import { getMlPrediction } from "./services/mlPredictor.js";
 import { listSeasons, getSeason, spin, simulate, RULES, UnbeatenError } from "./services/unbeaten.js";
 import { warmUp } from "./services/mlWorker.js";
 import { scoreTexts, communityMood } from "./services/sentiment.js";
+import { moderationFlag, REPORTS_TO_HIDE } from "./services/moderation.js";
+import { makeInsights, toCsv } from "./services/insights.js";
 
 const app = express();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, ".env") });
 
-app.use(cors());
-app.use(express.json());
+// CORS_ORIGIN: comma-separated list of allowed frontends (unset = allow all, for local dev)
+app.use(cors(process.env.CORS_ORIGIN ? { origin: process.env.CORS_ORIGIN.split(",").map(o => o.trim()) } : undefined));
+app.use(express.json({ limit: "100kb" }));
+app.set("trust proxy", 1);   // behind Render / Railway's proxy: rate-limit by the real client IP
 
-// ============================================================
-// API KEY ROTATION
-// ============================================================
-const API_KEYS = [
-    process.env.CRICAPI_KEY_1 || "REMOVED_KEY",
-    process.env.CRICAPI_KEY_2 || "REMOVED_KEY",
-];
-const CRICAPI_BASE = "https://api.cricapi.com/v1";
-
-const keyState = {
-    current: 0,
-    calls: [0, 0],
-    exhausted: [false, false],
-    resetAt: getTodayMidnight()
-};
-
-function getTodayMidnight() {
-    const d = new Date();
-    d.setHours(23, 59, 59, 999);
-    return d.getTime();
+// Routes that spend CricAPI hits or wipe data. In production set ADMIN_TOKEN
+// and send it as the x-admin-token header; locally they stay open.
+function requireAdmin(req, res, next) {
+    const token = process.env.ADMIN_TOKEN;
+    if (token ? req.get("x-admin-token") === token : process.env.NODE_ENV !== "production") return next();
+    res.status(403).json({ error: "admin only" });
 }
 
-function resetKeyStateIfNewDay() {
-    if (Date.now() > keyState.resetAt) {
-        console.log("🌅 New day — resetting API key counters");
-        keyState.calls = [0, 0];
-        keyState.exhausted = [false, false];
-        keyState.current = 0;
-        keyState.resetAt = getTodayMidnight();
+// ============================================================
+// AUTH
+// Login / signup hand out a signed token; every write that acts as a user reads
+// the user from that token, never from the request body.
+// ============================================================
+const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString("hex");
+if (!process.env.JWT_SECRET) console.warn("⚠️ JWT_SECRET not set — using a random one, so logins reset on every restart");
+const TOKEN_TTL = "30d";
+
+const signToken = user => jwt.sign({ sub: String(user._id), username: user.username }, JWT_SECRET, { expiresIn: TOKEN_TTL });
+
+function readUser(req) {
+    const header = req.get("authorization") || "";
+    if (!header.startsWith("Bearer ")) return null;
+    try {
+        const { sub, username } = jwt.verify(header.slice(7), JWT_SECRET);
+        return { id: sub, username };
+    } catch {
+        return null;
     }
 }
 
-function getActiveKey() {
-    resetKeyStateIfNewDay();
-    if (!keyState.exhausted[keyState.current]) return API_KEYS[keyState.current];
-    const other = keyState.current === 0 ? 1 : 0;
-    if (!keyState.exhausted[other]) {
-        console.log(`🔄 Key ${keyState.current + 1} exhausted — switching to Key ${other + 1}`);
-        keyState.current = other;
-        return API_KEYS[other];
+function requireUser(req, res, next) {
+    req.user = readUser(req);
+    if (!req.user) return res.status(401).json({ success: false, error: "Please log in first" });
+    next();
+}
+
+// Brute-force and spam protection, per IP
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false, message: { success: false, error: "Too many attempts. Try again in a few minutes." } });
+const writeLimiter = rateLimit({ windowMs: 60 * 1000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false, message: { success: false, error: "You're going too fast. Slow down a little." } });
+
+// ============================================================
+// CRICAPI QUOTA
+// Every request to CricAPI costs one hit, and each key gets CRICAPI_DAILY_LIMIT
+// hits a day (free plan: 100). Usage lives in Mongo so a restart or a sleeping
+// free-tier host never forgets what it has spent; CricAPI's own info.hitsToday
+// overrides our count whenever a response carries it.
+// ============================================================
+const API_KEYS = [process.env.CRICAPI_KEY_1, process.env.CRICAPI_KEY_2].filter(Boolean);
+if (!API_KEYS.length) console.warn("⚠️ CRICAPI_KEY_1 / CRICAPI_KEY_2 not set — serving matches from DB only");
+const CRICAPI_BASE = process.env.CRICAPI_BASE || "https://api.cricapi.com/v1";   // override only to test against a mock
+const DAILY_LIMIT = Number(process.env.CRICAPI_DAILY_LIMIT) || 100;
+const SAFETY_BUFFER = 5;   // hits per key never spent, in case our count drifts from CricAPI's
+
+// CricAPI's quota day is assumed to roll over at 00:00 UTC
+const quotaDay = () => new Date().toISOString().slice(0, 10);
+
+function msToQuotaDayEnd() {
+    const end = new Date();
+    end.setUTCHours(24, 0, 0, 0);
+    return end.getTime() - Date.now();
+}
+
+async function hitsToday(keyIndex) {
+    const doc = await ApiUsage.findOne({ day: quotaDay(), keyIndex }).lean();
+    return doc?.hits || 0;
+}
+
+async function hitsLeft() {
+    let left = 0;
+    for (let i = 0; i < API_KEYS.length; i++) left += Math.max(0, DAILY_LIMIT - SAFETY_BUFFER - await hitsToday(i));
+    return left;
+}
+
+// First key that can still afford `cost` hits today, or null
+async function pickKey(cost) {
+    for (let i = 0; i < API_KEYS.length; i++) {
+        if (await hitsToday(i) + cost <= DAILY_LIMIT - SAFETY_BUFFER) return i;
     }
-    console.log("⚠️ Both API keys exhausted for today — serving from DB only");
     return null;
 }
 
-function recordAPICall(success) {
-    keyState.calls[keyState.current]++;
-    const used = keyState.calls[keyState.current];
-    console.log(`📊 Key ${keyState.current + 1} used ${used}/100 today`);
-    if (used >= 95) {
-        keyState.exhausted[keyState.current] = true;
-        console.log(`⚠️ Key ${keyState.current + 1} marked exhausted (safety buffer)`);
-    }
-    if (!success) {
-        keyState.exhausted[keyState.current] = true;
-        console.log(`❌ Key ${keyState.current + 1} returned error — marking exhausted`);
-    }
+async function recordHits(keyIndex, hits, reportedHitsToday = 0) {
+    const day = quotaDay();
+    const doc = await ApiUsage.findOneAndUpdate({ day, keyIndex }, { $inc: { hits } }, { upsert: true, new: true });
+    if (reportedHitsToday > doc.hits) await ApiUsage.updateOne({ day, keyIndex }, { $set: { hits: reportedHitsToday } });
+    console.log(`📊 Key ${keyIndex + 1} used ${Math.max(doc.hits, reportedHitsToday)}/${DAILY_LIMIT} today`);
+}
+
+async function markKeyExhausted(keyIndex) {
+    await ApiUsage.updateOne({ day: quotaDay(), keyIndex }, { $set: { hits: DAILY_LIMIT } }, { upsert: true });
+    console.log(`❌ Key ${keyIndex + 1} refused by CricAPI — parked until tomorrow`);
 }
 
 // ============================================================
 // SMART SCHEDULE
-// Peak window: 7:30 PM – 11:30 PM IST → fetch every 2 min
-// Off-peak: rest of day              → fetch every 60 min
-// Budget: ~120 peak + ~20 off-peak = ~140 calls/day (under 200)
+// Polls fast only while a match people follow is on, and spreads the day's
+// remaining hits over that time:
+//   hot  — an IPL / World Cup match is live or starts within 30 min → every 2+ min
+//   warm — only international matches are live                       → every 15 min
+//   idle — nothing on                                                → every 2 hours
+// Idle costs ~24 hits a day; the rest of both keys' budget goes to hot ticks.
 // ============================================================
-const PEAK_START_H = 19, PEAK_START_M = 30;  // 7:30 PM IST
-const PEAK_END_H = 23, PEAK_END_M = 30;  // 11:30 PM IST
-const PEAK_INTERVAL_MS = 2 * 60 * 1000;  // 2 min
-const OFFPEAK_INTERVAL_MS = 60 * 60 * 1000;  // 60 min
+const MIN_HOT_INTERVAL_MS = 2 * 60 * 1000;
+const WARM_INTERVAL_MS = 15 * 60 * 1000;
+const IDLE_INTERVAL_MS = 2 * 60 * 60 * 1000;
+const HOT_HORIZON_MS = 5 * 60 * 60 * 1000;   // one T20 plus slack; doubleheaders slow down in the evening
+const HOT_TICK_COST = 1.1;                    // currentMatches every tick, cricScore every 30 min
+const CRICSCORE_EVERY_MS = 30 * 60 * 1000;
+const FINISHED = /won|tied|no result|abandon|drawn|cancel/i;
 
-function isInPeakWindow() {
-    // Use IST (UTC+5:30)
-    const now = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
-    const h = now.getUTCHours(), m = now.getUTCMinutes();
-    const minutes = h * 60 + m;
-    const peakStart = PEAK_START_H * 60 + PEAK_START_M;
-    const peakEnd = PEAK_END_H * 60 + PEAK_END_M;
-    return minutes >= peakStart && minutes < peakEnd;
+// CricAPI's dateTimeGMT has no zone suffix ("2026-04-04T14:00:00")
+const parseGMT = s => s ? new Date(/Z$|[+-]\d\d:?\d\d$/.test(s) ? s : `${s}Z`) : null;
+
+async function getSyncMode() {
+    const live = await Match.find({ is_live: true, archiveOnly: { $ne: true } }, { category: 1 }).lean();
+    if (live.some(m => m.category !== "international")) return "hot";
+    const now = Date.now();
+    const upcoming = await Match.find(
+        { category: { $in: ["ipl", "worldcup"] }, is_live: false, archiveOnly: { $ne: true }, rawDate: { $ne: null } },
+        { rawDate: 1, status: 1 }
+    ).lean();
+    const startingSoon = upcoming.some(m => {
+        const start = parseGMT(m.rawDate)?.getTime();
+        return start && start - now < 30 * 60 * 1000 && now - start < 15 * 60 * 1000 && !FINISHED.test(m.status || "");
+    });
+    if (startingSoon) return "hot";
+    return live.length ? "warm" : "idle";
 }
 
-function getSyncInterval() {
-    return isInPeakWindow() ? PEAK_INTERVAL_MS : OFFPEAK_INTERVAL_MS;
-}
-
-function getNextSyncMs(lastSync) {
-    if (!lastSync) return 0;
-    const interval = getSyncInterval();
-    const elapsed = Date.now() - new Date(lastSync).getTime();
-    return Math.max(0, interval - elapsed);
+async function getSyncInterval(mode) {
+    if (mode === "warm") return WARM_INTERVAL_MS;
+    if (mode !== "hot") return IDLE_INTERVAL_MS;
+    const dayLeft = msToQuotaDayEnd();
+    const idleReserve = Math.ceil(dayLeft / IDLE_INTERVAL_MS) * 2;
+    const budget = await hitsLeft() - idleReserve;
+    if (budget <= 0) return IDLE_INTERVAL_MS;
+    return Math.max(MIN_HOT_INTERVAL_MS, Math.ceil(Math.min(HOT_HORIZON_MS, dayLeft) * HOT_TICK_COST / budget));
 }
 
 // ============================================================
@@ -137,22 +193,53 @@ const MatchSchema = new mongoose.Schema({
     category: String,
     seriesId: String,
     archiveOnly: Boolean,
+    rawDate: String,   // CricAPI dateTimeGMT; drives the "starting soon" check in getSyncMode
     lastUpdated: { type: Date, default: Date.now }
 });
 const Match = mongoose.model("Match", MatchSchema);
 
+// CricAPI hits spent per key per quota day
+const ApiUsageSchema = new mongoose.Schema({
+    day: String, keyIndex: Number, hits: { type: Number, default: 0 },
+});
+ApiUsageSchema.index({ day: 1, keyIndex: 1 }, { unique: true });
+const ApiUsage = mongoose.model("ApiUsage", ApiUsageSchema);
+
 const SyncLogSchema = new mongoose.Schema({
     type: { type: String, unique: true },
     lastSync: { type: Date, default: null },
+    lastCricScore: { type: Date, default: null },
     totalAPICalls: { type: Number, default: 0 },
     key1Calls: { type: Number, default: 0 },
     key2Calls: { type: Number, default: 0 },
 });
 const SyncLog = mongoose.model("SyncLog", SyncLogSchema);
 
-const Rating = mongoose.model("Rating", new mongoose.Schema({
-    matchId: String, ratings: Object, createdAt: { type: Date, default: Date.now }
-}));
+// Fan Meter: one vote per voter per match. voterId is the user's id, or an
+// anonymous id the browser keeps for guests. side is a position, not a team code.
+const FanVoteSchema = new mongoose.Schema({
+    matchId: String, voterId: String,
+    side: { type: String, enum: ["team1", "tourist", "team2"] },
+    updatedAt: { type: Date, default: Date.now },
+});
+FanVoteSchema.index({ matchId: 1, voterId: 1 }, { unique: true });
+const FanVote = mongoose.model("FanVote", FanVoteSchema);
+
+// Match reminders: one browser push subscription per match it asked to be reminded about
+const PushSubSchema = new mongoose.Schema({
+    matchId: String, endpoint: String, subscription: Object, userId: String,
+    notified: { type: Boolean, default: false }, createdAt: { type: Date, default: Date.now },
+});
+PushSubSchema.index({ matchId: 1, endpoint: 1 }, { unique: true });
+const PushSub = mongoose.model("PushSub", PushSubSchema);
+
+// Player ratings: one sheet per user per team per match ({ "Jasprit Bumrah": 9.4, ... })
+const RatingSchema = new mongoose.Schema({
+    matchId: { type: String, index: true }, userId: String, username: String, team: String,
+    ratings: Object, createdAt: { type: Date, default: Date.now },
+});
+RatingSchema.index({ matchId: 1, userId: 1, team: 1 });
+const Rating = mongoose.model("Rating", RatingSchema);
 
 // ── User Schema ───────────────────────────────────────────────────────────────
 const UserSchema = new mongoose.Schema({
@@ -172,6 +259,11 @@ const ReviewSchema = new mongoose.Schema({
     team: { type: String, default: "" },
     likes: { type: [String], default: [] },
     dislikes: { type: [String], default: [] },
+    userId: String,
+    // Moderation: hidden reviews are left out of every public list
+    reports: { type: [String], default: [] },
+    hidden: { type: Boolean, default: false },
+    flagReason: String,
     createdAt: { type: Date, default: Date.now },
     // Comment sentiment from the cricket-adapted VADER model (services/sentiment.js)
     sentiment: {
@@ -311,29 +403,40 @@ function isRelevantMatch(name = "", type = "", seriesName = "", seriesId = "") {
 // currentMatches: reliable live scores for ongoing matches
 // cricScore: IPL fixtures for next 7 days
 // ============================================================
-async function fetchFromAPIAndStore() {
-    const key = getActiveKey();
-    if (!key) return false;
-    console.log(`🌐 Fetching CricAPI (Key: ...${key.slice(-8)})`);
+const ALL_ENDPOINTS = ["currentMatches", "cricScore"];
+let syncInFlight = null;
+
+// Concurrent callers (scheduler, on-demand, admin) share one fetch
+function fetchFromAPIAndStore(endpoints = ALL_ENDPOINTS) {
+    syncInFlight ??= doFetchAndStore(endpoints).finally(() => { syncInFlight = null; });
+    return syncInFlight;
+}
+
+async function doFetchAndStore(endpoints) {
+    const keyIndex = await pickKey(endpoints.length);
+    if (keyIndex === null) {
+        console.log("⚠️ CricAPI quota used up for today — serving from DB only");
+        return false;
+    }
+    const key = API_KEYS[keyIndex];
+    console.log(`🌐 Fetching CricAPI ${endpoints.join(" + ")} (Key ${keyIndex + 1})`);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
     try {
-        const [r1, r2] = await Promise.all([
-            fetch(`${CRICAPI_BASE}/currentMatches?apikey=${key}&offset=0`, { signal: controller.signal }),
-            fetch(`${CRICAPI_BASE}/cricScore?apikey=${key}`, { signal: controller.signal }),
-        ]);
+        const [j1, j2] = await Promise.all(ALL_ENDPOINTS.map(ep => endpoints.includes(ep)
+            ? fetch(`${CRICAPI_BASE}/${ep}?apikey=${key}${ep === "currentMatches" ? "&offset=0" : ""}`, { signal: controller.signal }).then(r => r.json())
+            : { status: "skipped", data: [] }));
         clearTimeout(timer);
-        const [j1, j2] = await Promise.all([r1.json(), r2.json()]);
+        const replies = [j1, j2].filter(j => j.status !== "skipped");
 
-        if (j1.status === "failure" || j1.error?.includes("limit")) {
-            console.log(`⚠️ Key ...${key.slice(-8)} quota exceeded`);
-            recordAPICall(false);
-            const otherKey = getActiveKey();
-            if (!otherKey || otherKey === key) return false;
-            return fetchFromAPIAndStore();
+        const refused = replies.find(j => j.status === "failure");
+        if (refused) {
+            console.log(`⚠️ CricAPI refused Key ${keyIndex + 1}: ${refused.reason || refused.error || "no reason given"}`);
+            await markKeyExhausted(keyIndex);
+            return doFetchAndStore(endpoints);
         }
 
-        recordAPICall(true);
+        await recordHits(keyIndex, endpoints.length, Math.max(...replies.map(j => j.info?.hitsToday || 0)));
 
         // currentMatches: has real live scores — name, score[], matchStarted, matchEnded
         const fromCurrent = (j1.data || []).map(m => {
@@ -488,16 +591,17 @@ async function fetchFromAPIAndStore() {
             );
         }
 
-        // International matches that drop out of the API feed mid-game would stay "live" forever
-        await Match.updateMany(
-            { category: "international", is_live: true, lastUpdated: { $lt: new Date(Date.now() - 6 * 60 * 60 * 1000) } },
-            { $set: { is_live: false } }
-        );
+        // Matches that drop out of the API feed mid-game would stay "live" forever (and keep the scheduler hot)
+        const staleBefore = hours => new Date(Date.now() - hours * 60 * 60 * 1000);
+        await Match.updateMany({ category: "international", is_live: true, lastUpdated: { $lt: staleBefore(6) } }, { $set: { is_live: false } });
+        await Match.updateMany({ category: { $in: ["ipl", "worldcup"] }, is_live: true, lastUpdated: { $lt: staleBefore(1.5) } }, { $set: { is_live: false } });
 
-        const keyIndex = API_KEYS.indexOf(key);
         await SyncLog.findOneAndUpdate(
             { type: "currentMatches" },
-            { $set: { lastSync: new Date() }, $inc: { totalAPICalls: 1, ...(keyIndex === 0 ? { key1Calls: 1 } : { key2Calls: 1 }) } },
+            {
+                $set: { lastSync: new Date(), ...(endpoints.includes("cricScore") ? { lastCricScore: new Date() } : {}) },
+                $inc: { totalAPICalls: endpoints.length, [keyIndex === 0 ? "key1Calls" : "key2Calls"]: endpoints.length },
+            },
             { upsert: true }
         );
         const log = await SyncLog.findOne({ type: "currentMatches" });
@@ -506,56 +610,53 @@ async function fetchFromAPIAndStore() {
     } catch (err) {
         clearTimeout(timer);
         console.error("❌ Fetch error:", err.message);
-        recordAPICall(false);
+        await recordHits(keyIndex, endpoints.length).catch(() => {});   // the request may still have counted
         return false;
     }
 }
 
-// One-shot check used by API routes (non-blocking, won't double-fire scheduler)
-async function syncMatchesIfStale() {
-    try {
-        const log = await SyncLog.findOne({ type: "currentMatches" });
-        if (!log?.lastSync) return; // scheduler handles first sync
-        const elapsed = Date.now() - new Date(log.lastSync).getTime();
-        const interval = getSyncInterval();
-        if (elapsed > interval) {
-            console.log(`🔄 [on-demand] stale by ${Math.round(elapsed / 60000)}min — syncing`);
-            fetchFromAPIAndStore().catch(console.error);
-        }
-    } catch (err) {
-        console.error("❌ Sync check error:", err.message);
-    }
-}
-
 // ── Main scheduler loop ───────────────────────────────────────────────────────
-// Fires immediately on boot, then schedules the next run dynamically
-// so it always respects the current peak/off-peak interval.
+// Every tick re-reads the DB to decide hot / warm / idle, so the pace follows
+// the fixture list rather than a fixed clock window. All users are served from
+// Mongo; only this loop (and the admin routes) ever call CricAPI.
 let schedulerTimer = null;
+const schedulerState = { mode: "idle", nextAt: 0 };
 
 async function runScheduler() {
-    const peak = isInPeakWindow();
-    const label = peak ? "🔴 PEAK (2 min)" : "🟡 OFF-PEAK (60 min)";
-    console.log(`⏰ Scheduler tick [${label}] — ${new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" })}`);
-
+    clearTimeout(schedulerTimer);
+    let mode = "idle";
     try {
-        await fetchFromAPIAndStore();
+        mode = await getSyncMode();
+        const log = await SyncLog.findOne({ type: "currentMatches" }).lean();
+        const fixturesStale = !log?.lastCricScore || Date.now() - new Date(log.lastCricScore).getTime() > CRICSCORE_EVERY_MS;
+        await fetchFromAPIAndStore(mode === "idle" || fixturesStale ? ALL_ENDPOINTS : ["currentMatches"]);
+        mode = await getSyncMode();   // the fetch may have started or ended a match
     } catch (err) {
         console.error("❌ Scheduler fetch error:", err);
     }
-
-    // Schedule next run at the correct interval for THAT future moment
-    // Re-evaluate peak/off-peak at next tick so transitions are seamless
-    const interval = getSyncInterval();
-    console.log(`⏭  Next sync in ${Math.round(interval / 60000)} min`);
+    const interval = await getSyncInterval(mode).catch(() => IDLE_INTERVAL_MS);
+    Object.assign(schedulerState, { mode, nextAt: Date.now() + interval });
+    console.log(`⏰ [${mode}] next sync in ${Math.round(interval / 60000)} min — ${await hitsLeft().catch(() => "?")} hits left today`);
     schedulerTimer = setTimeout(runScheduler, interval);
 }
 
+// Called by user-facing routes: only kicks the loop if its timer has died
+function syncMatchesIfStale() {
+    if (schedulerState.nextAt && Date.now() > schedulerState.nextAt + 5 * 60 * 1000) {
+        console.log("🔄 [on-demand] scheduler overdue — syncing");
+        runScheduler().catch(console.error);
+    }
+    return Promise.resolve();
+}
+
 async function startScheduler() {
-    // On boot: check if we have a recent sync and skip the first fetch if fresh
+    // On boot: skip the first fetch if the DB is still fresh for the current mode
     try {
         const log = await SyncLog.findOne({ type: "currentMatches" });
-        const waitMs = getNextSyncMs(log?.lastSync ?? null);
+        const interval = await getSyncInterval(await getSyncMode());
+        const waitMs = log?.lastSync ? Math.max(0, interval - (Date.now() - new Date(log.lastSync).getTime())) : 0;
         if (waitMs > 0) {
+            schedulerState.nextAt = Date.now() + waitMs;
             console.log(`✅ DB is fresh — first sync in ${Math.round(waitMs / 60000)} min`);
             schedulerTimer = setTimeout(runScheduler, waitMs);
         } else {
@@ -579,41 +680,46 @@ const FALLBACK = [
 // ============================================================
 // ROUTES — AUTH
 // ============================================================
-app.post("/api/auth/signup", async (req, res) => {
+const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
+
+app.post("/api/auth/signup", authLimiter, async (req, res) => {
     try {
-        const { identifier, username, password } = req.body;
+        const identifier = String(req.body.identifier || "").trim().toLowerCase();
+        const username = String(req.body.username || "").trim().toLowerCase();
+        const password = String(req.body.password || "");
         if (!identifier || !username || !password) return res.status(400).json({ success: false, error: "Missing required fields" });
-        const existing = await User.findOne({ identifier });
-        if (existing) return res.status(400).json({ success: false, error: "Identifier already registered" });
-        const salt = await bcrypt.genSalt(10);
-        const hashedPassword = await bcrypt.hash(password, salt);
+        if (!USERNAME_RE.test(username)) return res.status(400).json({ success: false, error: "Username: 3–20 letters, numbers or underscores" });
+        if (password.length < 6) return res.status(400).json({ success: false, error: "Password must be at least 6 characters" });
+        if (await User.exists({ identifier })) return res.status(400).json({ success: false, error: "Identifier already registered" });
+        if (await User.exists({ username })) return res.status(400).json({ success: false, error: "That username is taken" });
+        const hashedPassword = await bcrypt.hash(password, 10);
         const user = await new User({ identifier, username, password: hashedPassword }).save();
-        res.json({ success: true, user: { id: user._id, username: user.username } });
+        res.json({ success: true, token: signToken(user), user: { id: user._id, username: user.username } });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
     }
 });
 
-app.post("/api/auth/login", async (req, res) => {
+app.post("/api/auth/login", authLimiter, async (req, res) => {
     try {
-        const { identifier, password } = req.body;
+        const identifier = String(req.body.identifier || "").trim();
+        const password = String(req.body.password || "");
         if (!identifier || !password) return res.status(400).json({ success: false, error: "Missing required fields" });
-        const user = await User.findOne({ identifier });
-        if (!user) return res.status(400).json({ success: false, error: "Invalid credentials" });
-        const isMatch = await bcrypt.compare(password, user.password);
-        if (!isMatch) return res.status(400).json({ success: false, error: "Invalid credentials" });
-        res.json({ success: true, user: { id: user._id, username: user.username } });
+        // Accounts made before identifiers were lower-cased are still found
+        const user = await User.findOne({ identifier: { $in: [identifier, identifier.toLowerCase()] } });
+        if (!user || !(await bcrypt.compare(password, user.password))) return res.status(400).json({ success: false, error: "Invalid credentials" });
+        res.json({ success: true, token: signToken(user), user: { id: user._id, username: user.username } });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
     }
 });
+
+// Lets the app check a stored token is still valid
+app.get("/api/auth/me", requireUser, (req, res) => res.json({ success: true, user: req.user }));
 
 // ============================================================
 // ROUTES — MATCHES
 // ============================================================
-// Home page: IPL / World Cup only. International matches and the back-filled
-// IPL 2026 archive are listed in the Match Centre (/api/match-centre/*).
-const HOME_MATCH_FILTER = { category: { $ne: "international" }, archiveOnly: { $ne: true } };
 
 function toMatchCard(m) {
     return {
@@ -646,25 +752,40 @@ app.get("/api/match-centre/ipl-2026", async (req, res) => {
     }
 });
 
+// Home page = what's on now: matches live, from the last week or in the next two.
+// IPL / World Cup come first; in their off-season the current international
+// matches fill in, so the page never shows months-old games.
+const HOME_PAST_MS = 7 * 24 * 60 * 60 * 1000;
+const HOME_FUTURE_MS = 14 * 24 * 60 * 60 * 1000;
+
+// A match nobody has updated for a while is not really live any more
+function isReallyLive(m, now) {
+    const staleAfter = (m.category === "international" ? 6 : 1.5) * 60 * 60 * 1000;
+    return m.is_live === true && now - new Date(m.lastUpdated).getTime() < staleAfter;
+}
+
+function isCurrentMatch(m, now) {
+    if (isReallyLive(m, now)) return true;
+    const t = (parseGMT(m.rawDate) ?? new Date(m.date)).getTime();
+    return !isNaN(t) && t > now - HOME_PAST_MS && t < now + HOME_FUTURE_MS;
+}
+
 app.get("/api/world-cup-matches", async (req, res) => {
     try {
         syncMatchesIfStale().catch(console.error);
-        const matches = await Match.find(HOME_MATCH_FILTER, { _id: 0, __v: 0 }).sort({ is_live: -1, rawDate: -1, lastUpdated: -1 });
-        if (matches.length > 0) {
-            return res.json(matches.map(m => ({
-                id: m.matchId, team1: m.team1, team2: m.team2,
-                team1_full: m.team1_full, team2_full: m.team2_full,
-                venue: m.venue, date: m.date, is_live: m.is_live,
-                team1_score: m.team1_score, team2_score: m.team2_score,
-                status: m.status, series: m.series
-            })));
-        }
-        await fetchFromAPIAndStore();
-        const retry = await Match.find(HOME_MATCH_FILTER, { _id: 0, __v: 0 });
-        res.json(retry.length > 0 ? retry.map(m => ({ id: m.matchId, ...m.toObject() })) : FALLBACK);
+        const now = Date.now();
+        const current = (await Match.find({ archiveOnly: { $ne: true } }, { _id: 0, __v: 0 }).lean()).filter(m => isCurrentMatch(m, now));
+        const featured = current.filter(m => m.category !== "international");
+        res.json((featured.length ? featured : current).map(m => ({
+            id: m.matchId, team1: m.team1, team2: m.team2,
+            team1_full: m.team1_full, team2_full: m.team2_full,
+            venue: m.venue, date: m.date, is_live: isReallyLive(m, now),
+            team1_score: m.team1_score, team2_score: m.team2_score,
+            status: m.status, series: m.series
+        })));
     } catch (err) {
         console.error("❌", err.message);
-        res.json(FALLBACK);
+        res.status(500).json({ error: "Could not load matches" });
     }
 });
 
@@ -680,15 +801,128 @@ app.get("/api/match/:id", async (req, res) => {
            return res.json({ success: true, match: { id, team1: "LSG", team2: "SRH", team1_full: "Lucknow Super Giants", team2_full: "Sunrisers Hyderabad", venue: "BRSABV Ekana Stadium, Lucknow", date: "Apr 05, 2026", is_live: false, team1_score: "165/4 (20.0)", team2_score: "167/0 (9.4)", status: "SRH won by 10 wickets", series: "IPL 2026" } });
         }
 
-        res.json({ success: true, match: FALLBACK[0] });
+        res.status(404).json({ success: false, error: "Match not found" });
     } catch {
-        res.json({ success: true, match: FALLBACK[0] });
+        res.status(500).json({ success: false, error: "Could not load match" });
     }
 });
 
-app.post("/api/save-ratings", async (req, res) => {
+// ── Fan Meter ─────────────────────────────────────────────────
+async function fanMeterTally(matchId, voterId) {
+    const [groups, mine] = await Promise.all([
+        FanVote.aggregate([{ $match: { matchId } }, { $group: { _id: "$side", n: { $sum: 1 } } }]),
+        voterId ? FanVote.findOne({ matchId, voterId }, { side: 1 }).lean() : null,
+    ]);
+    const counts = { team1: 0, tourist: 0, team2: 0 };
+    groups.forEach(g => { if (g._id in counts) counts[g._id] = g.n; });
+    return { success: true, counts, total: counts.team1 + counts.tourist + counts.team2, mine: mine?.side ?? null };
+}
+
+app.get("/api/fan-meter/:matchId", async (req, res) => {
     try {
-        await new Rating(req.body).save();
+        res.json(await fanMeterTally(req.params.matchId, req.query.voter));
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+app.post("/api/fan-meter/:matchId", writeLimiter, async (req, res) => {
+    try {
+        const { side } = req.body;
+        // Logged-in fans vote as themselves; guests with the anonymous id their browser keeps
+        const user = readUser(req);
+        const voterId = user ? user.id : String(req.body.voterId || "").slice(0, 64);
+        if (!voterId || !["team1", "tourist", "team2"].includes(side)) return res.status(400).json({ success: false, error: "voterId and a valid side are required" });
+        await FanVote.findOneAndUpdate(
+            { matchId: req.params.matchId, voterId },
+            { side, updatedAt: new Date() },
+            { upsert: true }
+        );
+        res.json(await fanMeterTally(req.params.matchId, voterId));
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// ── Match reminders (web push) ────────────────────────────────
+// Enabled when VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY are set (npx web-push generate-vapid-keys).
+const PUSH_ENABLED = !!(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY);
+if (PUSH_ENABLED) {
+    webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:admin@sledgd.example", process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
+} else {
+    console.warn("⚠️ VAPID keys not set — match reminders are off");
+}
+const REMIND_BEFORE_MS = 15 * 60 * 1000;
+
+app.get("/api/push/public-key", (req, res) => {
+    if (!PUSH_ENABLED) return res.status(404).json({ success: false, error: "reminders are not configured" });
+    res.json({ success: true, key: process.env.VAPID_PUBLIC_KEY });
+});
+
+app.post("/api/push/subscribe", writeLimiter, async (req, res) => {
+    try {
+        if (!PUSH_ENABLED) return res.status(404).json({ success: false, error: "reminders are not configured" });
+        const { matchId, subscription } = req.body;
+        if (!matchId || !subscription?.endpoint || !subscription?.keys) return res.status(400).json({ success: false, error: "matchId and subscription required" });
+        await PushSub.findOneAndUpdate(
+            { matchId, endpoint: subscription.endpoint },
+            { matchId, endpoint: subscription.endpoint, subscription, userId: readUser(req)?.id, notified: false },
+            { upsert: true }
+        );
+        res.json({ success: true });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// Runs every few minutes: notifies everyone waiting on a match that starts within 15 min (or has just gone live)
+async function sendDueReminders() {
+    if (!PUSH_ENABLED || mongoose.connection.readyState !== 1) return;
+    const matchIds = await PushSub.distinct("matchId", { notified: false });
+    if (!matchIds.length) return;
+    const now = Date.now();
+    const matches = await Match.find({ matchId: { $in: matchIds } }).lean();
+    for (const m of matches) {
+        const start = parseGMT(m.rawDate)?.getTime();
+        const due = m.is_live || (start && start - now <= REMIND_BEFORE_MS && now - start < 3 * 60 * 60 * 1000);
+        if (!due) continue;
+        const payload = JSON.stringify({
+            title: `🏏 ${m.team1_full || m.team1} vs ${m.team2_full || m.team2}`,
+            body: m.is_live ? "It's live now. Rate it as it happens." : "Starts in a few minutes. Get ready to rate it.",
+            url: `/rate/${m.matchId}`,
+            tag: `match-${m.matchId}`,
+        });
+        const subs = await PushSub.find({ matchId: m.matchId, notified: false }).lean();
+        await Promise.all(subs.map(async s => {
+            try {
+                await webpush.sendNotification(s.subscription, payload);
+                await PushSub.updateOne({ _id: s._id }, { $set: { notified: true } });
+            } catch (err) {
+                // 404 / 410: the browser dropped the subscription
+                if (err.statusCode === 404 || err.statusCode === 410) await PushSub.deleteOne({ _id: s._id });
+                else console.error("❌ Push failed:", err.statusCode || err.message);
+            }
+        }));
+        console.log(`🔔 Sent ${subs.length} reminder(s) for ${m.name}`);
+    }
+}
+setInterval(() => sendDueReminders().catch(err => console.error("❌ Reminders:", err.message)), 5 * 60 * 1000);
+
+app.post("/api/save-ratings", writeLimiter, requireUser, async (req, res) => {
+    try {
+        const { matchId, team } = req.body;
+        const ratings = Object.fromEntries(
+            Object.entries(req.body.ratings || {})
+                .filter(([name, v]) => typeof name === "string" && name.length <= 60 && typeof v === "number" && v > 0 && v <= 10)
+                .slice(0, 30)
+                .map(([name, v]) => [name, Math.round(v * 10) / 10])
+        );
+        if (!matchId || !Object.keys(ratings).length) return res.status(400).json({ success: false, error: "matchId and at least one rating required" });
+        await Rating.findOneAndUpdate(
+            { matchId, userId: req.user.id, team: team || "" },
+            { matchId, userId: req.user.id, username: req.user.username, team: team || "", ratings, createdAt: new Date() },
+            { upsert: true }
+        );
         res.json({ success: true });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
@@ -705,7 +939,7 @@ app.get("/api/reviews/:matchId", async (req, res) => {
         const { matchId } = req.params;
         const { sort = "likes" } = req.query;
         const reviews = await Review.aggregate([
-            { $match: { matchId } },
+            { $match: { matchId, hidden: { $ne: true } } },
             { $addFields: { likesCount: { $size: "$likes" }, dislikesCount: { $size: "$dislikes" } } },
             { $sort: sort === "recent" ? { createdAt: -1 } : { likesCount: -1, createdAt: -1 } },
         ]);
@@ -729,99 +963,165 @@ app.get("/api/reviews/:matchId", async (req, res) => {
     }
 });
 
-// POST a new review (or update existing one for same user+match)
-app.post("/api/reviews/:matchId", async (req, res) => {
+// POST a new review (or update the user's existing one for this match)
+app.post("/api/reviews/:matchId", writeLimiter, requireUser, async (req, res) => {
     try {
         const { matchId } = req.params;
-        const { username, rating, comment, team } = req.body;
-        if (!username || !rating) return res.status(400).json({ success: false, error: "username and rating required" });
+        const { username, id: userId } = req.user;
+        const { rating, comment, team } = req.body;
+        if (!rating) return res.status(400).json({ success: false, error: "rating required" });
         if (rating < 1 || rating > 10) return res.status(400).json({ success: false, error: "rating must be 1-10" });
 
-        const text = (comment || "").trim();
+        const text = String(comment || "").trim().slice(0, 500);
         const [sentiment] = text ? (await scoreTexts([text])) || [] : [];
+        const flagReason = moderationFlag(text);
+        const fields = { rating, comment: text, team: team || "", sentiment, userId, createdAt: new Date(), hidden: !!flagReason, flagReason: flagReason || undefined };
 
         const existing = await Review.findOne({ matchId, username });
-        if (existing) {
-            existing.rating = rating;
-            existing.comment = comment || "";
-            existing.team = team || "";
-            existing.sentiment = sentiment;
-            existing.createdAt = new Date();
-            await existing.save();
-            return res.json({ success: true, review: existing, updated: true });
-        }
-
-        const review = await new Review({ matchId, username, rating, comment: comment || "", team: team || "", sentiment }).save();
-        res.json({ success: true, review, updated: false });
+        const review = existing
+            ? Object.assign(existing, fields, { reports: [] })
+            : new Review({ matchId, username, ...fields });
+        await review.save();
+        res.json({
+            success: true, review, updated: !!existing,
+            held: !!flagReason,
+            ...(flagReason ? { message: "Your review is being checked by a moderator before it appears." } : {}),
+        });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
     }
 });
 
-// POST like a review (toggles — click again to unlike)
-app.post("/api/reviews/:matchId/:reviewId/like", async (req, res) => {
+// Like / dislike toggle; liking removes a dislike and vice versa
+async function reactToReview(req, res, list, other) {
     try {
-        const { reviewId } = req.params;
-        const { username } = req.body;
-        if (!username) return res.status(400).json({ success: false, error: "username required" });
+        const { username } = req.user;
+        const review = await Review.findById(req.params.reviewId);
+        if (!review || review.hidden) return res.status(404).json({ success: false, error: "review not found" });
 
-        const review = await Review.findById(reviewId);
-        if (!review) return res.status(404).json({ success: false, error: "review not found" });
-
-        const likedIdx = review.likes.indexOf(username);
-        const dislikedIdx = review.dislikes.indexOf(username);
-
-        if (likedIdx > -1) {
-            review.likes.splice(likedIdx, 1);           // unlike
+        const had = review[list].indexOf(username);
+        if (had > -1) {
+            review[list].splice(had, 1);
         } else {
-            review.likes.push(username);
-            if (dislikedIdx > -1) review.dislikes.splice(dislikedIdx, 1); // remove dislike
+            review[list].push(username);
+            const otherIdx = review[other].indexOf(username);
+            if (otherIdx > -1) review[other].splice(otherIdx, 1);
         }
-
         await review.save();
-        res.json({ success: true, likes: review.likes.length, dislikes: review.dislikes.length, liked: likedIdx === -1 });
+        res.json({ success: true, likes: review.likes.length, dislikes: review.dislikes.length, [list === "likes" ? "liked" : "disliked"]: had === -1 });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
     }
-});
+}
 
-// POST dislike a review (toggles)
-app.post("/api/reviews/:matchId/:reviewId/dislike", async (req, res) => {
+app.post("/api/reviews/:matchId/:reviewId/like", writeLimiter, requireUser, (req, res) => reactToReview(req, res, "likes", "dislikes"));
+app.post("/api/reviews/:matchId/:reviewId/dislike", writeLimiter, requireUser, (req, res) => reactToReview(req, res, "dislikes", "likes"));
+
+// Report a review; enough reports from different users hide it until an admin decides
+app.post("/api/reviews/:matchId/:reviewId/report", writeLimiter, requireUser, async (req, res) => {
     try {
-        const { reviewId } = req.params;
-        const { username } = req.body;
-        if (!username) return res.status(400).json({ success: false, error: "username required" });
-
-        const review = await Review.findById(reviewId);
+        const { username } = req.user;
+        const review = await Review.findById(req.params.reviewId);
         if (!review) return res.status(404).json({ success: false, error: "review not found" });
-
-        const dislikedIdx = review.dislikes.indexOf(username);
-        const likedIdx = review.likes.indexOf(username);
-
-        if (dislikedIdx > -1) {
-            review.dislikes.splice(dislikedIdx, 1);     // un-dislike
-        } else {
-            review.dislikes.push(username);
-            if (likedIdx > -1) review.likes.splice(likedIdx, 1); // remove like
+        if (review.username === username) return res.status(400).json({ success: false, error: "You can't report your own review" });
+        if (!review.reports.includes(username)) review.reports.push(username);
+        if (review.reports.length >= REPORTS_TO_HIDE && !review.hidden) {
+            review.hidden = true;
+            review.flagReason = `reported by ${review.reports.length} users`;
         }
-
         await review.save();
-        res.json({ success: true, likes: review.likes.length, dislikes: review.dislikes.length, disliked: dislikedIdx === -1 });
+        res.json({ success: true, hidden: review.hidden });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
     }
 });
 
 // DELETE a review (only by the author)
-app.delete("/api/reviews/:matchId/:reviewId", async (req, res) => {
+app.delete("/api/reviews/:matchId/:reviewId", writeLimiter, requireUser, async (req, res) => {
     try {
-        const { reviewId } = req.params;
-        const { username } = req.body;
-        const review = await Review.findById(reviewId);
+        const review = await Review.findById(req.params.reviewId);
         if (!review) return res.status(404).json({ success: false, error: "not found" });
-        if (review.username !== username) return res.status(403).json({ success: false, error: "not your review" });
+        if (review.username !== req.user.username) return res.status(403).json({ success: false, error: "not your review" });
         await review.deleteOne();
         res.json({ success: true });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// ── Moderation queue (admin) ──────────────────────────────────
+app.get("/api/admin/reviews/flagged", requireAdmin, async (req, res) => {
+    const reviews = await Review.find({ hidden: true }).sort({ createdAt: -1 }).limit(200).lean();
+    res.json({ success: true, reviews });
+});
+
+app.post("/api/admin/reviews/:reviewId/:action", requireAdmin, async (req, res) => {
+    const { reviewId, action } = req.params;
+    if (!["hide", "restore"].includes(action)) return res.status(400).json({ success: false, error: "action must be hide or restore" });
+    const update = action === "hide"
+        ? { $set: { hidden: true, flagReason: "hidden by admin" } }
+        : { $set: { hidden: false, reports: [] }, $unset: { flagReason: 1 } };
+    const review = await Review.findByIdAndUpdate(reviewId, update, { new: true });
+    res.json({ success: !!review, review });
+});
+
+// ============================================================
+// FAN PULSE
+// Public dashboard data (aggregated, anonymous) and the partner API.
+// Partner keys: PARTNER_API_KEYS=key1,key2 — sent as the x-api-key header.
+// ============================================================
+const insights = makeInsights({ User, Review, Rating, FanVote, Match });
+const clampDays = (v, def, max) => Math.min(max, Math.max(1, parseInt(v) || def));
+
+app.get("/api/insights/overview", async (req, res) => {
+    try {
+        res.json({ success: true, ...(await insights.overview(clampDays(req.query.days, 14, 90))) });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+app.get("/api/insights/match/:matchId", async (req, res) => {
+    try {
+        res.json({ success: true, ...(await insights.match(req.params.matchId)) });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+const PARTNER_KEYS = (process.env.PARTNER_API_KEYS || "").split(",").map(k => k.trim()).filter(Boolean);
+function requirePartner(req, res, next) {
+    if (PARTNER_KEYS.includes(req.get("x-api-key"))) return next();
+    res.status(401).json({ success: false, error: "A valid x-api-key header is required" });
+}
+
+app.get("/api/partner/v1/overview", requirePartner, async (req, res) => {
+    try {
+        res.json({ success: true, ...(await insights.overview(clampDays(req.query.days, 30, 365))) });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+app.get("/api/partner/v1/matches/:matchId", requirePartner, async (req, res) => {
+    try {
+        res.json({ success: true, ...(await insights.match(req.params.matchId)) });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// Weekly report: ?days=7&format=csv downloads a spreadsheet, otherwise JSON
+app.get("/api/partner/v1/report", requirePartner, async (req, res) => {
+    try {
+        const days = clampDays(req.query.days, 7, 90);
+        const report = await insights.report(days);
+        if (req.query.format === "csv") {
+            res.setHeader("Content-Type", "text/csv; charset=utf-8");
+            res.setHeader("Content-Disposition", `attachment; filename="sledgd-fan-pulse-${days}d-${new Date().toISOString().slice(0, 10)}.csv"`);
+            return res.send(toCsv(report.matches));
+        }
+        res.json({ success: true, ...report });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
     }
@@ -841,8 +1141,12 @@ app.get("/api/health", async (req, res) => {
             ok: true,
             db: { totalMatches: matchCount, liveMatches: liveCount, totalReviews: reviewCount },
             sync: { lastSync: log?.lastSync || "never", minutesSinceSync: msSince ? Math.round(msSince / 60000) : null, totalAPICalls: log?.totalAPICalls || 0, key1Calls: log?.key1Calls || 0, key2Calls: log?.key2Calls || 0 },
-            keyStatus: { key1: `used ${keyState.calls[0]}/100 today — ${keyState.exhausted[0] ? "❌ exhausted" : "✅ active"}`, key2: `used ${keyState.calls[1]}/100 today — ${keyState.exhausted[1] ? "❌ exhausted" : "✅ active"}`, currentKey: `Key ${keyState.current + 1}` },
-            scheduler: { mode: isInPeakWindow() ? "🔴 PEAK — syncing every 2 min" : "🟡 OFF-PEAK — syncing every 60 min", nextIntervalMin: Math.round(getSyncInterval() / 60000), istTime: new Date(Date.now() + 5.5 * 60 * 60 * 1000).toUTCString() },
+            quota: {
+                day: quotaDay(),
+                keys: await Promise.all(API_KEYS.map(async (_, i) => `Key ${i + 1}: ${await hitsToday(i)}/${DAILY_LIMIT}`)),
+                hitsLeftToday: await hitsLeft(),
+            },
+            scheduler: { mode: schedulerState.mode, nextSyncInMin: schedulerState.nextAt ? Math.max(0, Math.round((schedulerState.nextAt - Date.now()) / 60000)) : null },
             time: new Date().toISOString()
         });
     } catch (err) {
@@ -850,7 +1154,7 @@ app.get("/api/health", async (req, res) => {
     }
 });
 
-app.post("/api/clean-db", async (req, res) => {
+app.post("/api/clean-db", requireAdmin, async (req, res) => {
     try {
         const before = await Match.countDocuments();
         await Match.deleteMany({});
@@ -865,7 +1169,7 @@ app.post("/api/clean-db", async (req, res) => {
     }
 });
 
-app.get("/api/debug-matches", async (req, res) => {
+app.get("/api/debug-matches", requireAdmin, async (req, res) => {
     try {
         const matches = await Match.find({}, { matchId: 1, name: 1, team1_full: 1, team2_full: 1, date: 1, is_live: 1, status: 1, series: 1, venue: 1, lastUpdated: 1 }).sort({ lastUpdated: -1 });
         res.json({ count: matches.length, matches });
@@ -874,20 +1178,20 @@ app.get("/api/debug-matches", async (req, res) => {
     }
 });
 
-app.post("/api/force-sync", async (req, res) => {
+app.post("/api/force-sync", requireAdmin, async (req, res) => {
     const success = await fetchFromAPIAndStore();
     const log = await SyncLog.findOne({ type: "currentMatches" });
-    res.json({ success, totalAPICalls: log?.totalAPICalls, key1: log?.key1Calls, key2: log?.key2Calls });
+    res.json({ success, totalAPICalls: log?.totalAPICalls, key1: log?.key1Calls, key2: log?.key2Calls, hitsLeftToday: await hitsLeft() });
 });
 
 // Shows raw cricScore API response — all matches with filter status
-app.get("/api/debug-raw", async (req, res) => {
-    const key = getActiveKey();
-    if (!key) return res.json({ error: "All API keys exhausted" });
+app.get("/api/debug-raw", requireAdmin, async (req, res) => {
+    const keyIndex = await pickKey(1);
+    if (keyIndex === null) return res.json({ error: "CricAPI quota used up for today" });
     try {
-        const r = await fetch(`${CRICAPI_BASE}/cricScore?apikey=${key}`);
+        const r = await fetch(`${CRICAPI_BASE}/cricScore?apikey=${API_KEYS[keyIndex]}`);
         const json = await r.json();
-        recordAPICall(json.status === "success");
+        await recordHits(keyIndex, 1, json.info?.hitsToday);
         const summary = (json.data || []).map(m => ({
             name: m.name, t1: m.t1, t2: m.t2,
             series: m.series, matchType: m.matchType,
@@ -917,6 +1221,7 @@ app.get("/api/feed", async (req, res) => {
     try {
         const { sort = "recent" } = req.query;
         const reviews = await Review.aggregate([
+            { $match: { hidden: { $ne: true } } },
             { $addFields: { likesCount: { $size: "$likes" }, dislikesCount: { $size: "$dislikes" } } },
             { $sort: sort === "recent" ? { createdAt: -1 } : { likesCount: -1, createdAt: -1 } },
             { $limit: 50 },
@@ -962,6 +1267,7 @@ app.get("/api/feed", async (req, res) => {
 app.get("/api/rankings/matches", async (req, res) => {
     try {
         const rankings = await Review.aggregate([
+            { $match: { hidden: { $ne: true } } },
             { $group: { _id: "$matchId", avgRating: { $avg: "$rating" }, reviewCount: { $sum: 1 } } },
             { $sort: { avgRating: -1 } },
             { $limit: 20 },
@@ -1068,7 +1374,7 @@ app.get("/api/users/:username", async (req, res) => {
     try {
         const { username } = req.params;
         const reviews = await Review.aggregate([
-            { $match: { username } },
+            { $match: { username, hidden: { $ne: true } } },
             { $addFields: { likesCount: { $size: "$likes" } } },
             { $sort: { createdAt: -1 } },
         ]);
