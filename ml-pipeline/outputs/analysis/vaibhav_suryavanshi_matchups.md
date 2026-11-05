@@ -1,13 +1,13 @@
 # Batter matchup analysis: Vaibhav Suryavanshi
 
-_Generated 2026-10-11T06:38:00+00:00 from IPL.csv + data/ipl2026/deliveries.csv. No external data._
+_Generated 2026-11-05T15:14:39+00:00 from IPL.csv + data/ipl2026/deliveries.csv. No external data._
 
 ## Read this first
 
 - **Sample:** 449 balls faced in 23 innings (2025, 2026). Splits cut this into pieces of a few dozen balls or fewer; treat anything labelled *anecdotal* or *small* as a story, not a finding.
 - **Verdicts** use a 90% interval from resampling whole innings. *Within noise* means the sample cannot separate him from par. The interval is still optimistic with this few innings.
 - **Par** = every other batter, seasons 2025, 2026 only. League overall: SR 153.4, avg 29.3, boundary% 21.7.
-- **Par includes every batter**, not only openers. Phase and balls-into-innings splits compare like with like; the pace-vs-spin and bowler splits do not adjust for him opening.
+- **Par includes every batter**, not only openers. Phase and balls-into-innings splits compare like with like. The bowler table does not adjust for batting position; pace vs spin is shown again against other openers below.
 - **Spellings merged:** V Suryavanshi, Vaibhav Sooryavanshi (built-in alias list).
 
 - **Bowling style is not in the match data.** Pace/spin and bowling-type splits use `data/bowler_styles.csv`, a hand-assigned lookup that has not been verified against any source. It covers 427 of his 449 balls and 95.4% of league balls; the rest are left out of those splits. 75 of his covered balls come from bowlers labelled medium confidence.
@@ -65,6 +65,28 @@ Smallest cuts in the report. Read as anecdotes.
 | Middle (ov 7-15) vs spin | 65 | 120 | 184.6 | 5 | 24.0 | 26.2 | 142.4 | 32.6 | 16.7 | moderate | above par [155-209] |
 | Death (ov 16-20) vs pace | 7 | 16 | 228.6 | 1 | 16.0 | 42.9 | 173.0 | 23.4 | 24.6 | anecdotal | n/a (too few balls) |
 | Death (ov 16-20) vs spin | 3 | 13 | 433.3 | 0 | - | 66.7 | 158.3 | 20.8 | 20.5 | anecdotal | n/a (too few balls) |
+
+### Pace vs spin against other openers
+
+Same numbers as above, but League columns are other openers only (11,130 balls), because openers face a different mix of bowlers and fields. An opener here is one of the first two different strikers of an innings; on that rule this batter opened 22 of 23 innings.
+
+| Split | Balls | Runs | SR | Outs | Avg | Bnd% | League SR | League Avg | League Bnd% | Sample | vs par (SR, 90% interval) |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|---|
+| Pace | 335 | 789 | 235.5 | 16 | 49.3 | 41.5 | 162.8 | 35.6 | 26.3 | reasonable | above par [210-259] |
+| Spin | 92 | 181 | 196.7 | 6 | 30.2 | 29.3 | 157.9 | 37.6 | 20.5 | moderate | within noise [158-237] |
+
+### Bowling type against other openers
+
+Same caveats; most rows are small.
+
+| Split | Balls | Runs | SR | Outs | Avg | Bnd% | League SR | League Avg | League Bnd% | Sample | vs par (SR, 90% interval) |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|---|
+| RH pace | 209 | 458 | 219.1 | 10 | 45.8 | 37.8 | 162.1 | 33.0 | 26.1 | reasonable | above par [197-247] |
+| LH pace | 55 | 114 | 207.3 | 3 | 38.0 | 38.2 | 165.7 | 45.9 | 27.3 | small | within noise [146-247] |
+| RH off-spin | 37 | 61 | 164.9 | 2 | 30.5 | 21.6 | 157.1 | 40.5 | 20.4 | small | within noise [97-255] |
+| RH leg-spin | 31 | 52 | 167.7 | 2 | 26.0 | 25.8 | 162.9 | 42.7 | 21.1 | small | within noise [128-212] |
+| LH orthodox | 12 | 30 | 250.0 | 2 | 15.0 | 41.7 | 153.6 | 33.7 | 20.8 | anecdotal | n/a (too few balls) |
+| LH wrist-spin | 12 | 38 | 316.7 | 0 | - | 50.0 | 156.9 | 30.0 | 17.8 | anecdotal | n/a (too few balls) |
 
 ### Setting vs chasing
 

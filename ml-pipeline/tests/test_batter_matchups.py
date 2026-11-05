@@ -40,6 +40,16 @@ class TestNameMerging(unittest.TestCase):
         self.assertEqual(canon["CV Varun"], canon["Varun Chakaravarthy"])
 
 
+class TestOpenerTag(unittest.TestCase):
+    def test_first_two_strikers_of_each_innings(self):
+        df = pd.DataFrame({"innings_key": ["a"] * 4 + ["b"] * 2, "batter": ["X", "Y", "X", "Z", "P", "Q"],
+                           "order": range(6), "over": [0] * 6, "innings": [1] * 6, "bowler": ["B"] * 6,
+                           "faced": [1] * 6, "is_out": [0] * 6, "bowler_wicket": [0] * 6,
+                           "player_out": [None] * 6})
+        out = bm.add_tags(df, {}, {})
+        self.assertEqual(out["is_opener"].tolist(), [True, True, True, False, True, True])
+
+
 class TestStats(unittest.TestCase):
     def frame(self):
         return pd.DataFrame({"faced": [1, 1, 1, 1], "runs": [4, 0, 6, 1], "boundary": [1, 0, 1, 0],
@@ -93,6 +103,15 @@ class TestSuryavanshiTotals(unittest.TestCase):
         by = {r["split"]: r for r in self.res["tables"]["season"]}
         self.assertEqual((by[2025]["balls"], by[2025]["runs"]), (122, 252))
         self.assertEqual((by[2026]["balls"], by[2026]["runs"]), (327, 776))
+
+    def test_opener_par_uses_other_openers_and_keeps_his_numbers(self):
+        t = self.res["tables"]
+        for a, b in zip(t["type"], t["opener_type"]):
+            self.assertEqual((a["balls"], a["runs"], a["outs"]), (b["balls"], b["runs"], b["outs"]))
+            self.assertLess(b["lg_balls"], a["lg_balls"])
+        oc = self.res["opener_check"]
+        self.assertEqual(oc["innings_batted"], self.res["innings"])
+        self.assertLessEqual(oc["innings_opened"], oc["innings_batted"])
 
     def test_all_internal_checks_pass(self):
         self.assertTrue(all(ok for _, ok in self.res["checks"]), self.res["checks"])

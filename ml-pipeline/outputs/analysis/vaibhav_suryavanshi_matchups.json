@@ -33,7 +33,7 @@
     "avg": 29.339930151338766,
     "bnd": 21.725764723786334
   },
-  "generated": "2026-10-11T06:38:00+00:00",
+  "generated": "2026-11-05T15:14:39+00:00",
   "min_balls": 12,
   "use_styles": true,
   "unmerged_batter_spellings": [],
@@ -107,6 +107,11 @@
       "Shivang Kumar",
       "Tripurana Vijay"
     ]
+  },
+  "opener_check": {
+    "innings_opened": 22,
+    "innings_batted": 23,
+    "other_openers_balls": 11130
   },
   "bowler_table": [
     {
@@ -1604,6 +1609,162 @@
         "lg_avg": 20.8,
         "lg_bnd": 20.47184170471842,
         "lg_balls": 1314,
+        "verdict": "n/a (too few balls)"
+      }
+    ],
+    "opener_type": [
+      {
+        "split": "Pace",
+        "balls": 335,
+        "runs": 789,
+        "sr": 235.52238805970148,
+        "outs": 16,
+        "avg": 49.3125,
+        "bnd": 41.492537313432834,
+        "sample": "reasonable",
+        "sr_ci": [
+          210.22171932315703,
+          258.7755102040816
+        ],
+        "lg_sr": 162.81317563271017,
+        "lg_avg": 35.56111111111111,
+        "lg_bnd": 26.338547628131757,
+        "lg_balls": 7863,
+        "verdict": "above par"
+      },
+      {
+        "split": "Spin",
+        "balls": 92,
+        "runs": 181,
+        "sr": 196.7391304347826,
+        "outs": 6,
+        "avg": 30.166666666666668,
+        "bnd": 29.347826086956523,
+        "sample": "moderate",
+        "sr_ci": [
+          157.53109746496617,
+          237.11487481590575
+        ],
+        "lg_sr": 157.8818487909397,
+        "lg_avg": 37.64963503649635,
+        "lg_bnd": 20.477502295684115,
+        "lg_balls": 3267,
+        "verdict": "within noise"
+      }
+    ],
+    "opener_category": [
+      {
+        "split": "RH pace",
+        "balls": 209,
+        "runs": 458,
+        "sr": 219.13875598086125,
+        "outs": 10,
+        "avg": 45.8,
+        "bnd": 37.79904306220096,
+        "sample": "reasonable",
+        "sr_ci": [
+          196.58452893352464,
+          247.11712833798325
+        ],
+        "lg_sr": 162.1279761904762,
+        "lg_avg": 33.015151515151516,
+        "lg_bnd": 26.116071428571427,
+        "lg_balls": 5376,
+        "verdict": "above par"
+      },
+      {
+        "split": "LH pace",
+        "balls": 55,
+        "runs": 114,
+        "sr": 207.27272727272728,
+        "outs": 3,
+        "avg": 38.0,
+        "bnd": 38.18181818181818,
+        "sample": "small",
+        "sr_ci": [
+          146.2891737891738,
+          247.14285714285714
+        ],
+        "lg_sr": 165.71428571428572,
+        "lg_avg": 45.94805194805195,
+        "lg_bnd": 27.306791569086652,
+        "lg_balls": 2135,
+        "verdict": "within noise"
+      },
+      {
+        "split": "RH off-spin",
+        "balls": 37,
+        "runs": 61,
+        "sr": 164.86486486486487,
+        "outs": 2,
+        "avg": 30.5,
+        "bnd": 21.62162162162162,
+        "sample": "small",
+        "sr_ci": [
+          97.05882352941177,
+          254.54545454545453
+        ],
+        "lg_sr": 157.0789865871833,
+        "lg_avg": 40.53846153846154,
+        "lg_bnd": 20.417287630402384,
+        "lg_balls": 671,
+        "verdict": "within noise"
+      },
+      {
+        "split": "RH leg-spin",
+        "balls": 31,
+        "runs": 52,
+        "sr": 167.74193548387098,
+        "outs": 2,
+        "avg": 26.0,
+        "bnd": 25.806451612903224,
+        "sample": "small",
+        "sr_ci": [
+          128.125,
+          212.0
+        ],
+        "lg_sr": 162.854609929078,
+        "lg_avg": 42.72093023255814,
+        "lg_bnd": 21.099290780141843,
+        "lg_balls": 1128,
+        "verdict": "within noise"
+      },
+      {
+        "split": "LH orthodox",
+        "balls": 12,
+        "runs": 30,
+        "sr": 250.0,
+        "outs": 2,
+        "avg": 15.0,
+        "bnd": 41.666666666666664,
+        "sample": "anecdotal",
+        "sr_ci": [
+          218.1818181818182,
+          276.9230769230769
+        ],
+        "lg_sr": 153.62453531598513,
+        "lg_avg": 33.734693877551024,
+        "lg_bnd": 20.817843866171003,
+        "lg_balls": 1076,
+        "verdict": "n/a (too few balls)"
+      },
+      {
+        "split": "LH wrist-spin",
+        "balls": 12,
+        "runs": 38,
+        "sr": 316.6666666666667,
+        "outs": 0,
+        "avg": null,
+        "bnd": 50.0,
+        "sample": "anecdotal",
+        "sr_ci": [
+          266.6666666666667,
+          466.6666666666667
+        ],
+        "lg_sr": 156.92307692307693,
+        "lg_avg": 30.0,
+        "lg_bnd": 17.846153846153847,
+        "lg_balls": 325,
         "verdict": "n/a (too few balls)"
       }
     ]

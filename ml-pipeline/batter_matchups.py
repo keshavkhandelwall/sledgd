@@ -359,6 +359,13 @@ def add_tags(df: pd.DataFrame, styles: dict, bowler_canon: dict) -> pd.DataFrame
                           labels=["Balls 1-10", "Balls 11-20", "Ball 21+"]).astype(str)
     # a dismissal counts toward "balls into innings" only if it came on a ball the dismissed batter faced
     df["out_on_faced"] = ((df["is_out"] == 1) & (df["player_out"] == df["batter"])).astype(int)
+    # openers = the first two different strikers of each innings. The 2026 file has no batting
+    # position or non-striker, so this one rule is used for every season. It picks the number 3
+    # instead on the rare innings where an opener falls without ever taking strike.
+    first = df.drop_duplicates(["innings_key", "batter"]).sort_values("order")
+    first = first[first.groupby("innings_key").cumcount() < 2]
+    pairs = set(zip(first["innings_key"], first["batter"]))
+    df["is_opener"] = [k in pairs for k in zip(df["innings_key"], df["batter"])]
     return df
 
 
@@ -434,6 +441,19 @@ def run(batter_query, min_balls, baseline, styles_path, use_styles, also=(), see
             for r in sub:
                 r["split"] = f"{ph} vs {r['split']}"
             t["type_x_phase"] += sub
+        # like for like: par from other openers only (separate rng keeps the tables above unchanged)
+        rng_op = np.random.default_rng(seed + 1)
+        op_lg = known_lg[known_lg["is_opener"]]
+        t["opener_type"] = split_table(known_me, op_lg, "bowl_type", ["pace", "spin"], "bowler_out", rng_op)
+        for r in t["opener_type"]:
+            r["split"] = r["split"].capitalize()
+        t["opener_category"] = split_table(known_me, op_lg, "bowl_cat", cats, "bowler_out", rng_op)
+        his = mine[(mine["faced"] == 1)]
+        result["opener_check"] = {
+            "innings_opened": int(his.loc[his["is_opener"], "innings_key"].nunique()),
+            "innings_batted": int(his["innings_key"].nunique()),
+            "other_openers_balls": int(op_lg["faced"].sum()),
+        }
 
     # Individual bowlers (spellings merged), bowler-credited dismissals only
     bowl_par = league.groupby("bowler_c").apply(
@@ -545,8 +565,8 @@ def render(res) -> str:
           "separate him from par. The interval is still optimistic with this few innings.",
           f"- **Par** = every other batter, {'all IPL seasons 2008-2026' if res['baseline']=='all' else 'seasons ' + ', '.join(map(str, res['baseline_seasons'])) + ' only'}. "
           f"League overall: SR {f(lo['sr'])}, avg {f(lo['avg'])}, boundary% {f(lo['bnd'])}.",
-          "- **Par includes every batter**, not only openers. Phase and balls-into-innings splits compare like with like; "
-          "the pace-vs-spin and bowler splits do not adjust for him opening.",
+          "- **Par includes every batter**, not only openers. Phase and balls-into-innings splits compare like with like. "
+          "The bowler table does not adjust for batting position; pace vs spin is shown again against other openers below.",
           f"- **Spellings merged:** {', '.join(res['spellings'])} ({res['resolved_by']}).", ""]
     if res.get("unmerged_batter_spellings"):
         L += ["- **Possible other spellings NOT included** (ambiguous, so left out): "
@@ -572,6 +592,13 @@ def render(res) -> str:
                       "Bowler-credited dismissals only. Style labels are hand-assigned (see above).")
         L += md_split("Bowling type", t["category"], "Same caveats as pace vs spin; most rows are small.")
         L += md_split("Phase x pace/spin", t["type_x_phase"], "Smallest cuts in the report. Read as anecdotes.")
+        oc = res["opener_check"]
+        note = (f"Same numbers as above, but League columns are other openers only ({oc['other_openers_balls']:,} balls), "
+                "because openers face a different mix of bowlers and fields. An opener here is one of the first two "
+                f"different strikers of an innings; on that rule this batter opened {oc['innings_opened']} of "
+                f"{oc['innings_batted']} innings.")
+        L += md_split("Pace vs spin against other openers", t["opener_type"], note)
+        L += md_split("Bowling type against other openers", t["opener_category"], "Same caveats; most rows are small.")
     L += md_split("Setting vs chasing", t["innings"])
     L += md_split("Settling in (balls into his innings)", t["settle"],
                   "Dismissals counted only when he was out on a ball he faced.")
