@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import html2canvas from "html2canvas";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
-import { getTeamLogo, TeamBadge, ratingColor, CardBubble } from "../components/cricket";
+import { getTeamLogo, TeamBadge, ratingColor, CardBubble, PlayerSilhouette } from "../components/cricket";
 import { SQUADS, getSquadKey, type Player } from "../data/squads";
 import { TEAM_MAP } from "../data/teams";
 import MatchMomentum from "../components/MatchMomentum";
@@ -530,50 +530,7 @@ function RatingBadge({ value }: { value: number }) {
 }
 
 function PlayerAvatar({ player, size = 40 }: { player: Player; size?: number }) {
-  const [err, setErr] = useState(false);
-  const initials = player.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
-  
-  if (err) {
-    return (
-      <div style={{
-        width: size, height: size, borderRadius: "50%",
-        display: "flex", alignItems: "center", justifyContent: "center",
-        fontSize: size * 0.3, fontWeight: 700, color: "var(--text-muted)",
-        background: "var(--bg-surface)", border: "1.5px solid var(--border)",
-      }}>{initials}</div>
-    );
-  }
-
-  return (
-    <div style={{
-      width: size, height: size, borderRadius: "50%",
-      overflow: "hidden", flexShrink: 0,
-      background: "var(--bg-surface)", border: "1.5px solid var(--border)",
-    }}>
-      <img
-        src={`${player.localImg}.avif`}
-        alt={player.name}
-        onError={(e) => {
-          const t = e.target as HTMLImageElement;
-          const espnUrl = `https://a.espncdn.com/i/headshots/cricket/players/full/${player.espnId}.png`;
-          
-          if (t.src.includes(".avif")) {
-            t.src = `${player.localImg}.webp`;
-          } else if (t.src.includes(".webp")) {
-            // Try ESPN as a final high-quality fallback
-            if (player.espnId) {
-               t.src = espnUrl;
-            } else {
-               setErr(true);
-            }
-          } else {
-            setErr(true);
-          }
-        }}
-        style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top" }}
-      />
-    </div>
-  );
+  return <PlayerSilhouette player={player} size={size} standalone ring="var(--border)" />;
 }
 
 function RatingSheet({ player, rating, onChange, onClose }: {

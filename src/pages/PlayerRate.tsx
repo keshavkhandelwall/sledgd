@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { SQUADS, getSquadKey, getPlayerImg, type Player } from "../data/squads";
-import { TeamBadge, ratingColor } from "../components/cricket";
+import { SQUADS, getSquadKey, type Player } from "../data/squads";
+import { TeamBadge, ratingColor, PlayerSilhouette } from "../components/cricket";
 import { authFetch, isLoggedIn } from "../services/auth";
 
 // ── Brand ─────────────────────────────────────────────────────
@@ -29,37 +29,9 @@ const IPL_COLORS: Record<string, string> = {
 
 
 
-// ── Player photo ──────────────────────────────────────────────
+// ── Player avatar (generic silhouette; no player photos) ──────
 function PlayerAvatar({ player, size = 48 }: { player: Player; size?: number }) {
-  const [err, setErr] = useState(false);
-  const initials = player.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
-  return (
-    <div style={{
-      width: size, height: size, borderRadius: "50%",
-      overflow: "hidden", flexShrink: 0,
-      background: B.s2, border: `1.5px solid ${B.border}`,
-    }}>
-      {!err ? (
-        <img
-          src={`${player.localImg}.webp`} alt={player.name}
-          onError={(e) => {
-            const t = e.target as HTMLImageElement;
-            const espn = getPlayerImg(player.localImg);
-            if (t.src !== espn && espn) t.src = espn;
-            else setErr(true);
-          }}
-          style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top" }}
-        />
-      ) : (
-        <div style={{
-          width: "100%", height: "100%", display: "flex",
-          alignItems: "center", justifyContent: "center",
-          fontSize: size * 0.3, fontWeight: 700, color: B.dim,
-          fontFamily: F.b,
-        }}>{initials}</div>
-      )}
-    </div>
-  );
+  return <PlayerSilhouette player={player} size={size} standalone ring={B.border} />;
 }
 
 // ── Rating display ────────────────────────────────────────────
@@ -83,9 +55,6 @@ function RatingSheet({ player, rating, onChange, onClose }: {
 }) {
   const colorObj = ratingColor(rating);
   const color = typeof colorObj === "string" ? colorObj : colorObj.bg;
-  const initials = player.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
-  const [imgErr, setImgErr] = useState(false);
-
   return (
     <>
       <div onClick={onClose} style={{
@@ -108,15 +77,7 @@ function RatingSheet({ player, rating, onChange, onClose }: {
 
         {/* Player row */}
         <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 24 }}>
-          <div style={{ width: 64, height: 64, borderRadius: "50%", overflow: "hidden", border: `2px solid ${color}`, flexShrink: 0 }}>
-            {!imgErr ? (
-              <img src={`${player.localImg}.webp`} alt={player.name}
-                onError={() => setImgErr(true)}
-                style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top" }} />
-            ) : (
-              <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: B.s2, fontFamily: F.b, fontSize: 20, color: B.dim }}>{initials}</div>
-            )}
-          </div>
+          <PlayerSilhouette player={player} size={64} standalone ring={color} />
           <div style={{ flex: 1 }}>
             <div style={{ fontFamily: F.b, fontSize: 16, fontWeight: 700, color: B.white }}>{player.name}</div>
             <div style={{ fontFamily: F.b, fontSize: 11, color: B.dim, textTransform: "uppercase", letterSpacing: "0.12em" }}>

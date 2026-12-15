@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { getPlayerImg, type Player } from "../data/squads";
+import type { Player } from "../data/squads";
 
 export function ratingColor(score: number) {
   if (score === 0)   return { bg: "var(--bg-pill)", text: "rgb(var(--fg) / 0.3)" };
@@ -156,42 +156,41 @@ export function RatingBadge({ rating, size = "md" }: { rating: number; size?: "s
   );
 }
 
-export function PlayerPhoto({
-  player, size, onErr, isErr, objectPosition = "top center",
+/**
+ * Player avatar without photos (we have no rights to player images): the same
+ * generic silhouette (head and shoulders in a cricket cap) for every player.
+ * Fills its parent, or sizes itself when `standalone` is set.
+ */
+export function PlayerSilhouette({
+  player, size, standalone = false, ring,
 }: {
-  player: Player; size: number; onErr: () => void; isErr: boolean; objectPosition?: string;
+  player: Pick<Player, "name">; size: number; standalone?: boolean; ring?: string;
 }) {
-  const initials = player.name.split(" ").map((w: string) => w[0]).join("").slice(0, 2).toUpperCase();
-  if (isErr) {
-    return (
-      <div style={{
-        width: "100%", height: "100%", display: "flex",
-        alignItems: "center", justifyContent: "center",
-        fontSize: size * 0.28, fontWeight: 700,
-        color: "var(--text-faint)", background: "var(--bg-surface)",
-      }}>{initials}</div>
-    );
-  }
   return (
-    <img
-      src={`${player.localImg}.avif`}
-      alt={player.name} loading="eager" decoding="async" crossOrigin="anonymous"
-      onError={(e) => {
-        const t = e.target as HTMLImageElement;
-        const webpUrl = `${player.localImg}.webp`;
-        const espnUrl = getPlayerImg(player);
-        
-        if (t.src.includes(".avif")) {
-          t.src = webpUrl;
-        } else if (t.src.includes(".webp")) {
-          if (espnUrl && t.src !== espnUrl) t.src = espnUrl;
-          else onErr();
-        } else {
-          onErr();
-        }
+    <div
+      role="img"
+      aria-label={player.name}
+      style={{
+        width: standalone ? size : "100%", height: standalone ? size : "100%",
+        borderRadius: "50%", flexShrink: 0, overflow: "hidden",
+        background: "linear-gradient(170deg, rgb(var(--fg) / 0.14) 0%, rgb(var(--fg) / 0.05) 100%)",
+        border: standalone ? `1.5px solid ${ring ?? "var(--border)"}` : undefined,
       }}
-      style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition }}
-    />
+    >
+      <svg viewBox="0 0 100 100" aria-hidden="true" style={{ width: "100%", height: "100%", display: "block" }}>
+        <g fill="rgb(var(--fg) / 0.32)">
+          {/* shoulders */}
+          <path d="M14 104 C 14 80, 30 68, 50 68 C 70 68, 86 80, 86 104 Z" />
+          {/* neck */}
+          <rect x="43" y="56" width="14" height="14" rx="4" />
+          {/* head */}
+          <ellipse cx="50" cy="44" rx="15" ry="17" />
+          {/* cap crown and brim */}
+          <path d="M34 40 C 34 26, 42 21, 50 21 C 60 21, 67 27, 67 38 Z" />
+          <path d="M60 36 C 68 35, 76 37, 80 40 C 74 42, 66 42, 60 41 Z" />
+        </g>
+      </svg>
+    </div>
   );
 }
 
@@ -200,7 +199,6 @@ export function PlayerBubble({
 }: {
   player: Player; rating: number; isActive: boolean; onClick: () => void; size?: number;
 }) {
-  const [imgErr, setImgErr] = useState(false);
   const rc = ratingColor(rating);
   return (
     <div onClick={onClick} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, cursor: "pointer", userSelect: "none" }}>
@@ -209,7 +207,7 @@ export function PlayerBubble({
           <div style={{ position: "absolute", inset: -3, borderRadius: "50%", border: "2px solid rgb(var(--fg) / 0.5)", boxShadow: "0 0 18px rgb(var(--fg) / 0.12)", zIndex: 1, pointerEvents: "none" }} />
         )}
         <div style={{ width: size, height: size, borderRadius: "50%", overflow: "hidden", background: "var(--bg-input)", border: `2px solid ${isActive ? "rgb(var(--fg) / 0.3)" : "var(--border)"}`, transition: "border-color 0.2s" }}>
-          <PlayerPhoto player={player} size={size} isErr={imgErr} onErr={() => setImgErr(true)} />
+          <PlayerSilhouette player={player} size={size} />
         </div>
         <div style={{ position: "absolute", top: 4, left: 4, zIndex: 3, minWidth: 30, padding: "2px 6px", borderRadius: 6, background: rc.bg, color: rc.text, fontSize: 11, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 8px rgba(0,0,0,0.7)", lineHeight: 1 }}>
           {rating.toFixed(1)}
@@ -227,8 +225,6 @@ export function PlayerBubble({
 }
 
 export function CardBubble({ player, rating, size }: { player: Player; rating: number; size: number }) {
-  const [imgErr, setImgErr] = useState(false);
-  const initials = player.name.split(" ").map((w: string) => w[0]).join("").slice(0, 2).toUpperCase();
   const numRating = Number(rating);
   const rc = ratingColor(numRating);
   const badgeSize = Math.floor(size * 0.35);
@@ -242,28 +238,7 @@ export function CardBubble({ player, rating, size }: { player: Player; rating: n
           background: "var(--bg-surface)", border: "1.5px solid var(--border-strong)",
           boxShadow: "0 8px 24px rgba(0,0,0,0.6)", position: "relative", zIndex: 1
         }}>
-          {!imgErr ? (
-            <img src={`${player.localImg}.avif`} alt={player.name}
-              onError={(e) => { 
-                const t = e.target as HTMLImageElement; 
-                const webpUrl = `${player.localImg}.webp`;
-                const espnUrl = getPlayerImg(player);
-                if (t.src.includes(".avif")) {
-                  t.src = webpUrl;
-                } else if (t.src.includes(".webp")) {
-                  if (espnUrl && t.src !== espnUrl) t.src = espnUrl;
-                  else setImgErr(true);
-                } else {
-                  setImgErr(true);
-                }
-              }}
-              // Most photos are head-and-shoulders portraits: zoom towards the face so it
-              // fills the small circle instead of being a few pixels wide
-              style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top", transform: "scale(1.35)", transformOrigin: "50% 28%" }}
-            />
-          ) : (
-            <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: size * 0.3, fontWeight: 700, color: "rgb(var(--fg) / 0.5)", background: "#222" }}>{initials}</div>
-          )}
+          <PlayerSilhouette player={player} size={size} />
         </div>
         
         {/* Elite Rating Badge (Blue) */}
