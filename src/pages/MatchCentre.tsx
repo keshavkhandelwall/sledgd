@@ -236,7 +236,7 @@ export default function MatchCentre() {
           {tabBtn("ipl", "IPL 2026 Season")}
         </div>
 
-        {error ? <Empty text="Couldn't reach the server — is the backend running?" />
+        {error ? <Empty text="Couldn't reach Sledgd. Check your connection and try again." />
           : !matches ? <Empty text="Loading matches…" />
           : tab === "ipl" ? <IplSeasonView matches={matches} open={open} />
           : <InternationalView matches={matches} open={open} />}

@@ -40,11 +40,11 @@ const matches = (doc, filter = {}) => Object.entries(filter).every(([k, cond]) =
   return matchValue(getPath(doc, k), cond);
 });
 
-export async function startFakeMongo() {
+export async function startFakeMongo({ refuse = 0 } = {}) {
   const collections = new Map();   // name -> documents
   const unique = new Map();        // name -> [{ key, name }]
   const sockets = new Set();
-  const state = { failing: false, hidePreChecks: false };
+  const state = { failing: false, hidePreChecks: false, refuse };   // refuse: drop this many connections first
   const docs = name => collections.get(name) ?? collections.set(name, []).get(name);
 
   function run(cmd) {
@@ -129,6 +129,7 @@ export async function startFakeMongo() {
   }
 
   const server = net.createServer(socket => {
+    if (state.refuse > 0) { state.refuse--; return socket.destroy(); }
     sockets.add(socket);
     let buf = Buffer.alloc(0);
     socket.on("data", chunk => {

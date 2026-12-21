@@ -175,12 +175,22 @@ async function getSyncInterval(mode) {
 // ============================================================
 const mongoURI = process.env.MONGO_URI;
 if (!mongoURI) throw new Error("MONGO_URI is not set in stumpd-backend/.env");
-mongoose.connect(mongoURI)
-    .then(() => {
-        console.log("✅ MongoDB Connected!");
-        startScheduler();
-    })
-    .catch(err => console.error("❌ MongoDB:", err.message));
+// Mongoose reconnects by itself once connected, but never retries a failed first
+// attempt: without this loop one hiccup at start-up would leave the app down for good.
+async function connectDatabase() {
+    for (let waitMs = 2000; ; waitMs = Math.min(waitMs * 2, 30000)) {
+        try {
+            await mongoose.connect(mongoURI, { serverSelectionTimeoutMS: 10000 });
+            console.log("✅ MongoDB Connected!");
+            return startScheduler();
+        } catch (err) {
+            console.error(`❌ MongoDB: ${err.message} (retrying in ${waitMs / 1000}s)`);
+            await mongoose.disconnect().catch(() => {});
+            await new Promise(resolve => setTimeout(resolve, waitMs));
+        }
+    }
+}
+connectDatabase();
 
 const MatchSchema = new mongoose.Schema({
     matchId: { type: String, unique: true, required: true },
@@ -751,16 +761,25 @@ function toMatchCard(m) {
     return {
         id: m.matchId, name: m.name, team1: m.team1, team2: m.team2,
         team1_full: m.team1_full, team2_full: m.team2_full,
-        venue: m.venue, date: m.date, is_live: m.is_live,
+        venue: m.venue, date: m.date, is_live: isReallyLive(m, Date.now()),
         team1_score: m.team1_score, team2_score: m.team2_score,
         status: m.status, series: m.series, matchType: m.matchType,
     };
 }
 
+// A fixture whose day has passed without a score or result ever reaching us (the sync was
+// asleep, or CricAPI dropped it). Listing it as "upcoming" would be wrong.
+function isLostFixture(m, now) {
+    if (isReallyLive(m, now) || FINISHED.test(m.status || "") || /\d/.test(m.team1_score || "")) return false;
+    const start = (parseGMT(m.rawDate) ?? new Date(m.date)).getTime();
+    return start < now - 24 * 60 * 60 * 1000;
+}
+
 app.get("/api/match-centre/international", async (req, res) => {
     try {
         syncMatchesIfStale().catch(console.error);
-        const matches = await Match.find({ category: "international" }).lean();
+        const now = Date.now();
+        const matches = (await Match.find({ category: "international" }).lean()).filter(m => !isLostFixture(m, now));
         res.json({ success: true, matches: matches.map(toMatchCard) });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });

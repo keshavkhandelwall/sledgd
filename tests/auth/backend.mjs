@@ -8,8 +8,8 @@ import { startFakeMongo } from "./fake-mongo.mjs";
 const BACKEND_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../stumpd-backend");
 export const TEST_JWT_SECRET = "auth-tests-only-secret";
 
-export async function startBackend({ port = 4100, verbose = false } = {}) {
-  const db = await startFakeMongo();
+export async function startBackend({ port = 4100, verbose = false, refuse = 0 } = {}) {
+  const db = await startFakeMongo({ refuse });
   const proc = spawn(process.execPath, ["index.js"], {
     cwd: BACKEND_DIR,
     stdio: ["ignore", verbose ? "inherit" : "ignore", "inherit"],

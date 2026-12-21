@@ -178,3 +178,12 @@ test("21st attempt from one IP is rate limited, other IPs are not", async () => 
   ip++;
   assert.equal((await login("nobody@example.test", "guess")).status, 400);
 });
+test("backend recovers when the database is down at start-up", async () => {
+  // Enough refused connections to fail the first 10 s attempt; startBackend waits for the recovery
+  const down = await startBackend({ port: 4198, refuse: 25 });
+  try {
+    const res = await fetch(`${down.url}/api/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ identifier: "a@b.co", password: "x" }) });
+    assert.equal(res.status, 400);
+    assert.equal(down.db.state.refuse, 0);
+  } finally { down.stop(); }
+});
