@@ -1,0 +1,7 @@
+# Only what ml_worker.py needs on the server. scikit-learn is pinned to the version that
+# saved outputs/models/squad_model.pkl: update both together.
+numpy==2.5.2
+pandas==3.0.6
+scikit-learn==1.9.1
+joblib==1.5.3
+vaderSentiment==3.3.2

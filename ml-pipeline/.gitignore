@@ -34,11 +34,16 @@ env/
 # Data outputs (generated - not committed to keep repo lean)
 data/raw/*.csv
 data/raw/*.json
-data/processed/
-data/db/
+data/processed/*
+data/db/*
+# ...except the small files the live worker reads (see ../Dockerfile)
+!data/processed/batting_positions.csv
+!data/processed/venue_stats.json
+!data/db/ipl.db
 
 # Model artifacts (large binary files)
-outputs/models/
+outputs/models/*
+!outputs/models/squad_model.pkl
 outputs/results/*
 !outputs/results/.gitkeep
 # Keep the small JSON outputs loaded into MongoDB (ml_predictions) under version control

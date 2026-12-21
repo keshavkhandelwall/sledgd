@@ -1,0 +1,18 @@
+# Render blueprint for the backend. Values marked sync: false are typed into Render's
+# dashboard and never stored in git; see stumpd-backend/.env.example for what each one is.
+services:
+  - type: web
+    name: sledgd-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - { key: MONGO_URI, sync: false }
+      - { key: CRICAPI_KEY_1, sync: false }
+      - { key: CRICAPI_KEY_2, sync: false }
+      - { key: CORS_ORIGIN, sync: false }
+      - { key: VAPID_PUBLIC_KEY, sync: false }
+      - { key: VAPID_PRIVATE_KEY, sync: false }
+      - { key: PARTNER_API_KEYS, sync: false }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: ADMIN_TOKEN, generateValue: true }

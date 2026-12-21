@@ -1,0 +1,16 @@
+**/node_modules
+**/.env
+**/.env.*
+**/__pycache__
+.git
+.claude
+android
+dist
+src
+public
+tests
+*.docx
+stumpd-backend/ipl_data.csv
+ml-pipeline/IPL.csv
+ml-pipeline/data/raw
+ml-pipeline/notebooks

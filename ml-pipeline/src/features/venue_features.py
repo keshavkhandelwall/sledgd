@@ -4,17 +4,21 @@ Venue-level features computed from real IPL data:
   - Toss impact at venue: does winning toss help?
   - Boundary size encoding (small=batting friendly, large=bowling friendly)
 """
+import json
 import os
 import sys
 import pandas as pd
 from functools import lru_cache
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
-from config import BASE_DIR, COMBINED_BALL_BY_BALL_CSV
+from config import BASE_DIR, COMBINED_BALL_BY_BALL_CSV, PROCESSED_DIR
 
 # Prefer the merged 2008-2026 file; fall back to the original 2008-2025 IPL.csv
 IPL_CSV = (COMBINED_BALL_BY_BALL_CSV if os.path.exists(COMBINED_BALL_BY_BALL_CSV)
            else os.path.join(BASE_DIR, "IPL.csv"))
+
+# Saved result, so the live server needs this small file instead of the 100 MB CSV
+VENUE_STATS_JSON = os.path.join(PROCESSED_DIR, "venue_stats.json")
 
 # Ground size category: 0 = small (batting paradise), 1 = medium, 2 = large
 VENUE_SIZE = {
@@ -48,8 +52,13 @@ GLOBAL_TOSS_IMPACT = 0.52
 
 @lru_cache(maxsize=1)
 def _compute_venue_stats() -> dict:
-    """Compute venue-level stats from real ball-by-ball data."""
-    if not os.path.exists(IPL_CSV):
+    """Venue-level stats from real ball-by-ball data; recomputed only when that data is newer."""
+    has_csv = os.path.exists(IPL_CSV)
+    if os.path.exists(VENUE_STATS_JSON) and (
+            not has_csv or os.path.getmtime(VENUE_STATS_JSON) >= os.path.getmtime(IPL_CSV)):
+        with open(VENUE_STATS_JSON, encoding="utf-8") as f:
+            return json.load(f)
+    if not has_csv:
         return {}
 
     df = pd.read_csv(IPL_CSV, low_memory=False,
@@ -85,6 +94,9 @@ def _compute_venue_stats() -> dict:
             "toss_impact": float(venue_toss.loc[venue, "toss_win_rate"])
                           if venue in venue_toss.index else GLOBAL_TOSS_IMPACT,
         }
+    os.makedirs(PROCESSED_DIR, exist_ok=True)
+    with open(VENUE_STATS_JSON, "w", encoding="utf-8") as f:
+        json.dump(stats, f, indent=1, sort_keys=True)
     return stats
 
 

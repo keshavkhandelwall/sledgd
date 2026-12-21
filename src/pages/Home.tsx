@@ -526,13 +526,10 @@ export default function Home() {
   const [allMatches, setAllMatches] = useState<Match[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [slow, setSlow] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string>("");
 
   useEffect(() => {
-    if (!localStorage.getItem("sledgd_onboarded")) {
-      navigate("/onboarding");
-      return;
-    }
     fetch(`${API}/api/world-cup-matches`)
       .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
       .then(data => {
@@ -542,6 +539,12 @@ export default function Home() {
       })
       .catch(() => setLoadError(true))
       .finally(() => setLoading(false));
+  }, []);
+
+  // Free hosting sleeps when idle: say so instead of looking stuck
+  useEffect(() => {
+    const t = setTimeout(() => setSlow(true), 5000);
+    return () => clearTimeout(t);
   }, []);
 
   const grouped = groupByDate(allMatches);
@@ -565,7 +568,7 @@ export default function Home() {
     return (
       <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "var(--text-primary)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "12px", fontFamily: "var(--font-main)" }}>
         <div style={{ fontSize: "40px" }}>🏏</div>
-        <p style={{ color: "rgb(var(--fg) / 0.4)", fontSize: "13px", margin: 0 }}>Loading matches…</p>
+        <p style={{ color: "rgb(var(--fg) / 0.6)", fontSize: "13px", margin: 0 }}>{slow ? "Waking up the server. This can take up to a minute…" : "Loading matches…"}</p>
       </div>
     );
   }
@@ -603,6 +606,19 @@ export default function Home() {
             {loadError ? "⚠️ Couldn't reach Sledgd. Check your connection and try again."
               : dates.length === 0 ? "🏏 No matches right now. Check back on match day."
               : "🏏 No matches on this date"}
+            {/* Never a dead end: retry, or something to do between matches */}
+            <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap", marginTop: 18 }}>
+              {(loadError
+                ? [["Try again", () => window.location.reload()]] as const
+                : [["Play 14-0", () => navigate("/unbeaten")], ["Browse past matches", () => navigate("/match-centre")]] as const
+              ).map(([label, go], i) => (
+                <button key={label} onClick={go} style={{
+                  padding: "12px 20px", borderRadius: 100, cursor: "pointer", fontFamily: "var(--font-main)", fontSize: 13, fontWeight: 700,
+                  background: i === 0 ? "var(--accent)" : "transparent", color: i === 0 ? "var(--on-accent)" : "var(--text-primary)",
+                  border: i === 0 ? "1px solid transparent" : "1px solid var(--border-strong)",
+                }}>{label}</button>
+              ))}
+            </div>
           </div>
         )}
       </div>
