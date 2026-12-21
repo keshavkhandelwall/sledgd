@@ -76,7 +76,7 @@ export async function runDetailedLandingFlow(driver) {
   await clickElement(driver, exploreButton);
 
   await waitForVisible(driver, byTextContains("span", "JOIN SLEDGD"), "JOIN SLEDGD modal title");
-  await waitForVisible(driver, By.xpath(`${AUTH_MODAL_ROOT}//input[@placeholder='Username']`), "username field");
+  await waitForVisible(driver, By.xpath(`${AUTH_MODAL_ROOT}//input[@placeholder='Email or Phone Number']`), "email field");
 
   const createAccountButton = await waitForVisible(
     driver,
@@ -103,8 +103,6 @@ export async function runDetailedLandingFlow(driver) {
     By.xpath(`${AUTH_MODAL_ROOT}//button[contains(normalize-space(.), 'Log In →')]`),
     "login submit button"
   );
-  const usernameInputsInLogin = await driver.findElements(By.xpath(`${AUTH_MODAL_ROOT}//input[@placeholder='Username']`));
-  assert(usernameInputsInLogin.length === 0, "Username field should be hidden in login mode");
 
   const signUpTabButton = await waitForVisible(
     driver,
@@ -114,8 +112,8 @@ export async function runDetailedLandingFlow(driver) {
   await clickElement(driver, signUpTabButton);
   await waitForVisible(
     driver,
-    By.xpath(`${AUTH_MODAL_ROOT}//input[@placeholder='Username']`),
-    "username field after tab switch"
+    By.xpath(`${AUTH_MODAL_ROOT}//button[contains(normalize-space(.), 'Create Account')]`),
+    "signup submit button after tab switch"
   );
 
   const closeModalButton = await waitForVisible(

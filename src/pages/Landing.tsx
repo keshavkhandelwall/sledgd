@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
-import { saveSession, clearSession } from "../services/auth";
+import { Navigate, useNavigate } from "react-router-dom";
+import { saveSession, clearSession, credentialsError, isLoggedIn } from "../services/auth";
 
 const API = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
 
@@ -211,7 +211,7 @@ function WaitlistForm() {
 function AuthModal({ onClose, mode, setMode, initialEmail = "", initialPassword = "" }: { onClose: () => void; mode: "login" | "signup"; setMode: (m: "login" | "signup") => void; initialEmail?: string; initialPassword?: string }) {
   const navigate = useNavigate();
   const prefilled = !!initialEmail.trim() && !!initialPassword.trim();
-  const [step, setStep] = useState<"auth" | "username" | "pick">(mode === "signup" && prefilled ? "username" : "auth");
+  const [step, setStep] = useState<"auth" | "username" | "pick">(mode === "signup" && prefilled && !credentialsError(initialEmail, initialPassword) ? "username" : "auth");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState(initialPassword);
@@ -221,7 +221,9 @@ function AuthModal({ onClose, mode, setMode, initialEmail = "", initialPassword 
   const [busy, setBusy] = useState(false);
   const [bgIndex, setBgIndex] = useState(0);
   const [fadeIn, setFadeIn] = useState(true);
-  const [errorMsg, setErrorMsg] = useState("");
+  // Typed in the hero card but not valid for signup: say why straight away
+  const [errorMsg, setErrorMsg] = useState(mode === "signup" && prefilled ? credentialsError(initialEmail, initialPassword) : "");
+  const autoLoginDone = useRef(false);
 
   useEffect(() => {
     const t = setInterval(() => {
@@ -257,14 +259,18 @@ function AuthModal({ onClose, mode, setMode, initialEmail = "", initialPassword 
   };
 
   // Log In from the hero card: the details are already typed, so go straight in
-  useEffect(() => { if (mode === "login" && prefilled) login(); }, []);
+  useEffect(() => {
+    if (autoLoginDone.current) return;   // once only: every attempt counts towards the rate limit
+    autoLoginDone.current = true;
+    if (mode === "login" && prefilled) login();
+  }, []);
 
   const handleAuth = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
     if (mode === "login") { login(); return; }
-    if (!email.trim() || !password.trim()) { setErrorMsg("Please fill all fields"); return; }
-    if (password.length < 6) { setErrorMsg("Password must be at least 6 characters"); return; }
+    const problem = credentialsError(email, password);
+    if (problem) { setErrorMsg(problem); return; }
     setStep("username");
   };
 
@@ -273,6 +279,7 @@ function AuthModal({ onClose, mode, setMode, initialEmail = "", initialPassword 
     setErrorMsg("");
     const u = username.trim().replace(/\s+/g, "_").toLowerCase();
     if (u.length < 3) { setErrorMsg("Username needs at least 3 characters"); return; }
+    if (u.length > 20) { setErrorMsg("Username can be at most 20 characters"); return; }
     if (!/^[a-z0-9_]+$/.test(u)) { setErrorMsg("Only letters, numbers and underscores"); return; }
     setBusy(true);
     try {
@@ -287,6 +294,7 @@ function AuthModal({ onClose, mode, setMode, initialEmail = "", initialPassword 
         setStep("pick");
       } else if (data.error === "Identifier already registered") {
         setStep("auth");
+        setMode("login");
         setErrorMsg("That email or phone is already registered. Log in instead.");
       } else setErrorMsg(data.error || "Signup failed");
     } catch { setErrorMsg("Couldn't reach Sledgd. Try again."); }
@@ -323,7 +331,7 @@ function AuthModal({ onClose, mode, setMode, initialEmail = "", initialPassword 
             </div>
             <div style={{ display: "flex", background: T.card, borderRadius: 10, padding: 4, marginBottom: 20, border: `1px solid ${T.border}` }}>
               {(["signup", "login"] as const).map(m => (
-                <button key={m} onClick={() => setMode(m)} style={{ flex: 1, padding: "9px", background: mode === m ? T.accent : "transparent", border: "none", borderRadius: 8, color: mode === m ? "#fff" : T.textMuted, fontFamily: FB, fontSize: 13, fontWeight: 700, cursor: "pointer", transition: "all 0.2s" }}>
+                <button key={m} type="button" onClick={() => { setMode(m); setErrorMsg(""); }} style={{ flex: 1, padding: "9px", background: mode === m ? T.accent : "transparent", border: "none", borderRadius: 8, color: mode === m ? "#fff" : T.textMuted, fontFamily: FB, fontSize: 13, fontWeight: 700, cursor: "pointer", transition: "all 0.2s" }}>
                   {m === "signup" ? "Sign Up" : "Log In"}
                 </button>
               ))}
@@ -336,7 +344,7 @@ function AuthModal({ onClose, mode, setMode, initialEmail = "", initialPassword 
                 {mode === "login" ? (busy ? "Logging in…" : "Log In →") : "Create Account →"}
               </button>
             </form>
-            <p onClick={() => { clearSession(); localStorage.setItem("sledgd_username", "Guest"); navigate("/home"); }} style={{ textAlign: "center", marginTop: 14, fontSize: 12, color: T.textMuted, cursor: "pointer", textDecoration: "underline" }}>Continue as guest</p>
+            <p onClick={() => { clearSession(); localStorage.setItem("sledgd_username", "Guest"); localStorage.setItem("sledgd_onboarded", "true"); navigate("/home"); }} style={{ textAlign: "center", marginTop: 14, fontSize: 12, color: T.textMuted, cursor: "pointer", textDecoration: "underline" }}>Continue as guest</p>
           </>
         ) : step === "username" ? (
           <>
@@ -391,6 +399,8 @@ function AuthModal({ onClose, mode, setMode, initialEmail = "", initialPassword 
 }
 
 export default function Landing() {
+  // Checked once on arrival: signing up here saves the session before the team step
+  const [alreadyLoggedIn] = useState(isLoggedIn);
   const [showAuth, setShowAuth] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "signup">("signup");
   const [heroEmail, setHeroEmail] = useState("");
@@ -411,6 +421,8 @@ export default function Landing() {
   const openAuth = (m: "login" | "signup") => { setHeroEmail(""); setHeroPassword(""); setAuthMode(m); setShowAuth(true); };
   const submitHeroCard = (e: React.FormEvent) => { e.preventDefault(); setShowAuth(true); };
 
+  if (alreadyLoggedIn) return <Navigate to="/home" replace />;
+
   return (
     <div style={{ minHeight: "100vh", background: T.base, color: T.textPrimary, fontFamily: FB }}>
       <style>{`
@@ -423,14 +435,14 @@ export default function Landing() {
       `}</style>
 
       {/* NAVBAR */}
-      <nav style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 200, height: 56, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 32px", background: "rgba(13,14,19,0.9)", backdropFilter: "blur(20px)", borderBottom: `1px solid ${T.border}` }}>
+      <nav style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 200, height: 56, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 clamp(14px, 4vw, 32px)", background: "rgba(13,14,19,0.9)", backdropFilter: "blur(20px)", borderBottom: `1px solid ${T.border}` }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <span style={{ fontFamily: FH, fontSize: 26, fontWeight: 800, letterSpacing: "-0.04em", color: T.textPrimary }}>sledgd<span style={{ color: T.accent }}>.</span></span>
           <span style={{ fontSize: 8, fontWeight: 700, letterSpacing: "0.18em", background: T.accent, color: "#fff", padding: "2px 7px", borderRadius: 4, fontFamily: FH }}>BETA</span>
         </div>
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-          <button onClick={() => openAuth("login")} style={{ padding: "8px 20px", background: "transparent", border: `1px solid ${T.borderStr}`, borderRadius: 8, color: T.textSec, fontFamily: FB, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Log In</button>
-          <button onClick={() => openAuth("signup")} style={{ padding: "8px 20px", background: T.accent, border: "none", borderRadius: 8, color: "#fff", fontFamily: FB, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Sign Up</button>
+          <button onClick={() => openAuth("login")} style={{ whiteSpace: "nowrap", padding: "8px clamp(12px, 3vw, 20px)", background: "transparent", border: `1px solid ${T.borderStr}`, borderRadius: 8, color: T.textSec, fontFamily: FB, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Log In</button>
+          <button onClick={() => openAuth("signup")} style={{ whiteSpace: "nowrap", padding: "8px clamp(12px, 3vw, 20px)", background: T.accent, border: "none", borderRadius: 8, color: "#fff", fontFamily: FB, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Sign Up</button>
         </div>
       </nav>
 

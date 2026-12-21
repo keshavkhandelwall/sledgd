@@ -25,6 +25,10 @@ dotenv.config({ path: path.resolve(__dirname, ".env") });
 // CORS_ORIGIN: comma-separated list of allowed frontends (unset = allow all, for local dev)
 app.use(cors(process.env.CORS_ORIGIN ? { origin: process.env.CORS_ORIGIN.split(",").map(o => o.trim()) } : undefined));
 app.use(express.json({ limit: "100kb" }));
+app.use((err, req, res, next) => {   // unreadable body: answer in JSON like every other route
+    if (err.type === "entity.parse.failed") return res.status(400).json({ success: false, error: "Invalid request body" });
+    next(err);
+});
 app.set("trust proxy", 1);   // behind Render / Railway's proxy: rate-limit by the real client IP
 
 // Routes that spend CricAPI hits or wipe data. In production set ADMIN_TOKEN
@@ -244,7 +248,7 @@ const Rating = mongoose.model("Rating", RatingSchema);
 // ── User Schema ───────────────────────────────────────────────────────────────
 const UserSchema = new mongoose.Schema({
     identifier: { type: String, unique: true, required: true }, // email or phone
-    username: { type: String, required: true },
+    username: { type: String, unique: true, required: true },
     password: { type: String, required: true },
     joinedAt: { type: Date, default: Date.now },
 });
@@ -681,36 +685,58 @@ const FALLBACK = [
 // ROUTES — AUTH
 // ============================================================
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_RE = /^\+?\d{8,15}$/;
+const MAX_PASSWORD_BYTES = 72;   // bcrypt ignores everything after this
+
+// Emails in lower case; phone numbers without spaces, dots, dashes or brackets
+function normalizeIdentifier(raw) {
+    const id = raw.trim().toLowerCase();
+    const phone = id.replace(/[\s().-]/g, "");
+    return PHONE_RE.test(phone) ? phone : id;
+}
+
+// Log the real cause, but never show database errors to the user
+function authFailure(res, err) {
+    console.error("❌ Auth:", err.message);
+    res.status(503).json({ success: false, error: "Something went wrong on our side. Please try again." });
+}
 
 app.post("/api/auth/signup", authLimiter, async (req, res) => {
     try {
-        const identifier = String(req.body.identifier || "").trim().toLowerCase();
-        const username = String(req.body.username || "").trim().toLowerCase();
-        const password = String(req.body.password || "");
+        const body = req.body ?? {};
+        const identifier = normalizeIdentifier(String(body.identifier || ""));
+        const username = String(body.username || "").trim().toLowerCase();
+        const password = String(body.password || "");
         if (!identifier || !username || !password) return res.status(400).json({ success: false, error: "Missing required fields" });
+        if (!EMAIL_RE.test(identifier) && !PHONE_RE.test(identifier)) return res.status(400).json({ success: false, error: "Enter a valid email or phone number" });
         if (!USERNAME_RE.test(username)) return res.status(400).json({ success: false, error: "Username: 3–20 letters, numbers or underscores" });
-        if (password.length < 6) return res.status(400).json({ success: false, error: "Password must be at least 6 characters" });
+        if (password.length < 6 || !password.trim()) return res.status(400).json({ success: false, error: "Password must be at least 6 characters" });
+        if (Buffer.byteLength(password) > MAX_PASSWORD_BYTES) return res.status(400).json({ success: false, error: `Password can be at most ${MAX_PASSWORD_BYTES} characters` });
         if (await User.exists({ identifier })) return res.status(400).json({ success: false, error: "Identifier already registered" });
         if (await User.exists({ username })) return res.status(400).json({ success: false, error: "That username is taken" });
         const hashedPassword = await bcrypt.hash(password, 10);
         const user = await new User({ identifier, username, password: hashedPassword }).save();
         res.json({ success: true, token: signToken(user), user: { id: user._id, username: user.username } });
     } catch (err) {
-        res.status(500).json({ success: false, error: err.message });
+        // Two signups at the same moment both pass the checks above; the unique index stops the second
+        if (err.code === 11000) return res.status(400).json({ success: false, error: err.keyPattern?.username ? "That username is taken" : "Identifier already registered" });
+        authFailure(res, err);
     }
 });
 
 app.post("/api/auth/login", authLimiter, async (req, res) => {
     try {
-        const identifier = String(req.body.identifier || "").trim();
-        const password = String(req.body.password || "");
+        const body = req.body ?? {};
+        const identifier = String(body.identifier || "").trim();
+        const password = String(body.password || "");
         if (!identifier || !password) return res.status(400).json({ success: false, error: "Missing required fields" });
-        // Accounts made before identifiers were lower-cased are still found
-        const user = await User.findOne({ identifier: { $in: [identifier, identifier.toLowerCase()] } });
+        // Accounts made before identifiers were normalised are still found
+        const user = await User.findOne({ identifier: { $in: [identifier, identifier.toLowerCase(), normalizeIdentifier(identifier)] } });
         if (!user || !(await bcrypt.compare(password, user.password))) return res.status(400).json({ success: false, error: "Invalid credentials" });
         res.json({ success: true, token: signToken(user), user: { id: user._id, username: user.username } });
     } catch (err) {
-        res.status(500).json({ success: false, error: err.message });
+        authFailure(res, err);
     }
 });
 

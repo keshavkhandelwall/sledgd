@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test:selenium": "node tests/selenium/smoke.mjs",
+    "test:auth": "node --test tests/auth/auth-suite.mjs",
     "test:api": "node tests/full/api-suite.mjs",
     "test:ui:full": "node tests/selenium/full-project.mjs",
     "test:full": "npm run test:api && npm run test:ui:full"

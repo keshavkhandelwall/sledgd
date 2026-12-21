@@ -18,6 +18,17 @@ export function clearSession() {
   localStorage.removeItem("sledgd_username");
 }
 
+/** Signup checks done before asking for a username; the backend enforces the same rules. "" = fine. */
+export function credentialsError(identifier: string, password: string) {
+  const id = identifier.trim();
+  if (!id || !password.trim()) return "Please fill all fields";
+  const isPhone = /^\+?\d{8,15}$/.test(id.replace(/[\s().-]/g, ""));
+  if (!isPhone && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id)) return "Enter a valid email or phone number";
+  if (password.length < 6) return "Password must be at least 6 characters";
+  if (new TextEncoder().encode(password).length > 72) return "Password can be at most 72 characters";
+  return "";
+}
+
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const isLoggedIn = () => !!getToken();
 

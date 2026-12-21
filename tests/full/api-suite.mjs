@@ -62,7 +62,7 @@ async function runSoftCheck(name, checkFn, warnings) {
 function makeTempApiUser() {
   const seed = `${Date.now()}_${Math.floor(Math.random() * 100000)}`;
   return {
-    username: `api_e2e_${seed}`,
+    username: `api_${Date.now()}`,   // limit: 20 characters
     identifier: `api_e2e_${seed}@example.test`,
     password: `ApiE2E_${seed}_Pass!`,
   };
