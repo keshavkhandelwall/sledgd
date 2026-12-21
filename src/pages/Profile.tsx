@@ -223,9 +223,8 @@ export default function Profile() {
     }
   };
 
-  const EmptyState = ({emoji,text,sub}:{emoji:string;text:string;sub?:string}) => (
+  const EmptyState = ({text,sub}:{text:string;sub?:string}) => (
     <div style={{ textAlign:"center", padding:"60px 0" }}>
-      <div style={{ fontSize:40, marginBottom:14 }}>{emoji}</div>
       <div style={{ fontSize:13, fontWeight:600, color:"rgb(var(--fg) / 0.3)" }}>{text}</div>
       {sub && <div style={{ fontSize:11, marginTop:6, color:"rgb(var(--fg) / 0.15)" }}>{sub}</div>}
       <button onClick={()=>navigate("/home")} style={{ marginTop:20, padding:"10px 24px", background:"var(--accent)", border:"none", borderRadius:100, color:"var(--on-accent)", fontSize:11, fontWeight:800, cursor:"pointer", textTransform:"uppercase" }}>Browse Matches</button>
@@ -303,12 +302,11 @@ export default function Profile() {
           ))}
         </div>
 
-        {tab==="stats" && (logs.length===0 ? <EmptyState emoji="&#127959;" text="No matches logged yet" sub="Rate players after a match to see stats here"/> : (
+        {tab==="stats" && (logs.length===0 ? <EmptyState text="No matches logged yet" sub="Rate players after a match to see stats here"/> : (
           <div>
             {topPlayer && (<>
               <SectionTitle>All-time Favourite Player</SectionTitle>
               <div style={{ background: "var(--bg-card-grad)", border: "1px solid var(--accent-border)", borderRadius: 16, padding: "16px 18px", display: "flex", alignItems: "center", gap: 14, boxShadow: "var(--shadow-card)" }}>
-                <div style={{ fontSize: 28 }}>⭐</div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 16, fontWeight: 800, color: "var(--text-primary)" }}>{topPlayer.name}</div>
                   <div style={{ fontSize: 9, color: "var(--text-muted)", marginTop: 3 }}>Rated {topPlayer.ratings.length}x &middot; avg {topPlayer.avg.toFixed(1)}</div>
@@ -342,7 +340,7 @@ export default function Profile() {
           </div>
         ))}
 
-        {tab==="matches" && (logs.length===0 ? <EmptyState emoji="🥊" text="No matches logged yet"/> : (
+        {tab==="matches" && (logs.length===0 ? <EmptyState text="No matches logged yet"/> : (
           <div style={{ marginTop:20, display:"flex", flexDirection:"column", gap:12 }}>
             {!selectedLog ? (
                logs.map((log,i)=><MatchCard key={log.id+"-"+i} log={log} onViewBoard={()=>handleViewBoard(log)} onShowDetail={() => setSelectedLog(log)} />)
@@ -395,7 +393,7 @@ export default function Profile() {
           </div>
         ))}
 
-        {tab==="players" && (playerList.length===0 ? <EmptyState emoji="👤" text="No players rated yet" sub="Rate players in a match to track them here"/> : (
+        {tab==="players" && (playerList.length===0 ? <EmptyState text="No players rated yet" sub="Rate players in a match to track them here"/> : (
           <div style={{ marginTop:20 }}>
             <div style={{ fontSize:9, color:"rgb(var(--fg) / 0.25)", marginBottom:16 }}>{playerList.length} players rated across {logs.length} matches</div>
             {playerList.map((p,i)=><PlayerStatRow key={p.name} name={p.name} ratings={p.ratings} rank={i+1}/>)}

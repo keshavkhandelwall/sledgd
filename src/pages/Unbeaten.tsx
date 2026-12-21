@@ -86,22 +86,18 @@ function OnboardingModal({ onClose }: { onClose: () => void }) {
   const [step, setStep] = useState(0);
   const steps = [
     {
-      icon: "🎲",
       title: "Spin a Team",
       desc: "Every pick spins a random IPL franchise season, like KKR 2014 or SRH 2026. Take one player from that squad, with their real stats from that year, and the next team spins."
     },
     {
-      icon: "📋",
       title: "Build Your 12",
       desc: `Pick a playing 12 (XI + impact player). You need ${RULES.minBowlers}+ bowlers or bowling all-rounders, a wicketkeeper, ${RULES.minOpeners}+ openers and ${RULES.minMiddle}+ middle-order batters, with at most ${RULES.maxOverseas} overseas players. You can skip a team ${SKIPS === 1 ? "once" : `${SKIPS} times`}.`
     },
     {
-      icon: "🤖",
       title: "AI Simulates",
       desc: "Your XI's batting and bowling are turned into the trained model's strength features, and the model gives a win probability for each of your 14 fixtures in a hypothetical IPL 2027 against the ten current franchises."
     },
     {
-      icon: "🏆",
       title: "Go Unbeaten?",
       desc: `See if your squad can go 14-0. A Monte Carlo simulation plays ${SIMULATIONS.toLocaleString()} seasons and shows the full outcome distribution.`
     },
@@ -132,7 +128,6 @@ function OnboardingModal({ onClose }: { onClose: () => void }) {
         </div>
 
         <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: "48px", marginBottom: "16px" }}>{steps[step].icon}</div>
           <h3 style={{
             fontSize: "18px", fontWeight: 900, color: "var(--text-primary)",
             fontFamily: "var(--font-display)", letterSpacing: "-0.02em",
@@ -243,7 +238,7 @@ function XISlot({
               <PlayerTags player={player} />
               {misfit && (
                 <span style={{ fontSize: "7px", fontWeight: 800, color: "#fbbf24" }}>
-                  ⚠ usually bats {POSITION_LABELS[player.position!].toLowerCase()}
+                  usually bats {POSITION_LABELS[player.position!].toLowerCase()}
                 </span>
               )}
             </div>
@@ -363,13 +358,13 @@ function ResultsScreen({
           </div>
           {xi.outOfPosition.length > 0 && (
             <div style={{ fontSize: "10px", color: "#fbbf24", marginTop: "10px", lineHeight: 1.5 }}>
-              ⚠ Out of position (their batting is toned down): {xi.outOfPosition
+              Out of position (their batting is toned down): {xi.outOfPosition
                 .map(p => `${p.name} at ${p.slot} (usually ${p.usual})`).join(", ")}
             </div>
           )}
           {upgradeGain > 0.05 && (
             <div style={{ fontSize: "10px", color: "rgb(var(--fg) / 0.5)", marginTop: "14px", lineHeight: 1.5 }}>
-              💡 Upgrading your <b style={{ color: "var(--text-primary)" }}>{upgrade}</b> would help most: a 5-point lift adds about {upgradeGain.toFixed(1)} expected wins.
+              Upgrading your <b style={{ color: "var(--text-primary)" }}>{upgrade}</b> would help most: a 5-point lift adds about {upgradeGain.toFixed(1)} expected wins.
             </div>
           )}
         </div>
@@ -495,7 +490,7 @@ function ResultsScreen({
         marginBottom: "24px",
       }}>
         <div style={{ fontSize: "9px", fontWeight: 900, color: "var(--accent)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "6px" }}>
-          🤖 WHERE IS THE AI?
+          WHERE IS THE AI?
         </div>
         <p style={{ fontSize: "11px", color: "rgb(var(--fg) / 0.45)", lineHeight: 1.6, margin: 0 }}>
           A squad model trained on 1,170 IPL matches ({result.model.trainingSeasons}) scores your 12 live against each franchise. It
@@ -520,7 +515,7 @@ function ResultsScreen({
           color: "var(--on-accent)", fontSize: "12px", fontWeight: 800,
           cursor: "pointer", boxShadow: "var(--shadow-accent)",
           letterSpacing: "0.05em",
-        }}>New Draft 🎲</button>
+        }}>New Draft</button>
       </div>
     </div>
   );
@@ -680,7 +675,7 @@ export default function Unbeaten() {
         display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
         gap: "16px", fontFamily: "var(--font-main)",
       }}>
-        <div style={{ fontSize: "48px", animation: "spin 1s linear infinite" }}>🏏</div>
+        <div style={{ width: 44, height: 44, borderRadius: "50%", border: "4px solid rgb(var(--fg) / 0.12)", borderTopColor: "var(--accent)", animation: "spin 1s linear infinite" }} />
         <p style={{ fontSize: "14px", fontWeight: 700, color: "rgb(var(--fg) / 0.6)" }}>
           Simulating {SIMULATIONS.toLocaleString()} seasons...
         </p>
@@ -732,7 +727,7 @@ export default function Unbeaten() {
     ? `Pick ${SQUAD_SIZE - filledCount} more player${SQUAD_SIZE - filledCount !== 1 ? "s" : ""}`
     : needed > 0
       ? "Squad rules not met"
-      : `🤖 Simulate ${SIMULATIONS.toLocaleString()} Seasons`;
+      : `Simulate ${SIMULATIONS.toLocaleString()} Seasons`;
 
   const ruleChips: { label: string; value: string; ok: boolean }[] = [
     { label: "Bowlers", value: `${counts.bowlers}/${RULES.minBowlers}+`, ok: counts.bowlers >= RULES.minBowlers },
@@ -887,7 +882,7 @@ export default function Unbeaten() {
             color: skipsLeft ? "rgb(var(--fg) / 0.6)" : "rgb(var(--fg) / 0.15)",
             fontSize: "11px", fontWeight: 700,
             cursor: skipsLeft && !spinning ? "pointer" : "default",
-          }}>⏭ Skip team ({skipsLeft})</button>
+          }}>Skip team ({skipsLeft})</button>
         </div>
       )}
 

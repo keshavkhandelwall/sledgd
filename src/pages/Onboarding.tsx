@@ -103,7 +103,7 @@ export default function Onboarding() {
         {/* STEP 3 — Ready */}
         {step === 3 && (
           <div style={{ display: "flex", flexDirection: "column", gap: 24, alignItems: "center", textAlign: "center" }}>
-            <div style={{ width: 80, height: 80, borderRadius: "50%", background: "linear-gradient(135deg,var(--accent),#c9562e)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 32, boxShadow: "0 0 40px var(--accent-border)" }}>🏏</div>
+            <div style={{ width: 80, height: 80, borderRadius: "50%", background: "linear-gradient(135deg,var(--accent),#c9562e)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 32, boxShadow: "0 0 40px var(--accent-border)" }}><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg></div>
             <div>
               <div style={{ fontSize: 28, fontWeight: 900, letterSpacing: "-0.02em", marginBottom: 8 }}>You're in, @{localStorage.getItem("sledgd_username")}</div>
               <div style={{ fontSize: 13, color: "rgb(var(--fg) / 0.4)", lineHeight: 1.6 }}>Rate players, share your take, see what the community thinks. Let's go.</div>

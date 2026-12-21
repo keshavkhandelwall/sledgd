@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
+import { TeamBadge } from "../components/cricket";
 import { saveSession, clearSession, credentialsError, isLoggedIn } from "../services/auth";
 
 const API = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
@@ -32,11 +33,11 @@ const IPL_TEAMS = [
 ];
 
 const NAT_TEAMS = [
-  { key: "ind", name: "India", flag: "🇮🇳" }, { key: "aus", name: "Australia", flag: "🇦🇺" },
-  { key: "eng", name: "England", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿" }, { key: "pak", name: "Pakistan", flag: "🇵🇰" },
-  { key: "sa", name: "South Africa", flag: "🇿🇦" }, { key: "nz", name: "New Zealand", flag: "🇳🇿" },
-  { key: "wi", name: "West Indies", flag: "🏏" }, { key: "sl", name: "Sri Lanka", flag: "🇱🇰" },
-  { key: "ban", name: "Bangladesh", flag: "🇧🇩" }, { key: "afg", name: "Afghanistan", flag: "🇦🇫" },
+  { key: "ind", name: "India" }, { key: "aus", name: "Australia" },
+  { key: "eng", name: "England" }, { key: "pak", name: "Pakistan" },
+  { key: "sa", name: "South Africa" }, { key: "nz", name: "New Zealand" },
+  { key: "wi", name: "West Indies" }, { key: "sl", name: "Sri Lanka" },
+  { key: "ban", name: "Bangladesh" }, { key: "afg", name: "Afghanistan" },
 ];
 
 
@@ -89,10 +90,10 @@ function MockReview() {
         </div>
         <div style={{ fontFamily: FH, fontSize: 28, color: "#43A047" }}>8.5</div>
       </div>
-      <p style={{ margin: 0, fontSize: 13, color: T.textSec, lineHeight: 1.6 }}>Bumrah was absolutely unplayable tonight. That last over was pure class 🔥</p>
+      <p style={{ margin: 0, fontSize: 13, color: T.textSec, lineHeight: 1.6 }}>Bumrah was absolutely unplayable tonight. That last over was pure class</p>
       <div style={{ display: "flex", gap: 16, marginTop: 12 }}>
-        <span style={{ fontSize: 11, color: T.textMuted }}>👍 24</span>
-        <span style={{ fontSize: 11, color: T.textMuted }}>💬 6</span>
+        <span style={{ fontSize: 11, color: T.textMuted }}>24 likes</span>
+        <span style={{ fontSize: 11, color: T.textMuted }}>6 comments</span>
       </div>
     </div>
   );
@@ -140,7 +141,7 @@ function WaitlistForm() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
 
-  // ⚠️ PASTE YOUR GOOGLE APPS SCRIPT URL HERE after deploying
+  // PASTE YOUR GOOGLE APPS SCRIPT URL HERE after deploying
   const SHEET_URL = "https://script.google.com/macros/s/AKfycbwzFCWfT7YCpwWuYOLmRTEfcoTWnrCfmMgaHajmeOfsaK6ikAz9nadVhWCw-5Plajps/exec"
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -162,7 +163,6 @@ function WaitlistForm() {
 
   if (status === "done") return (
     <div style={{ textAlign: "center", padding: "18px 28px", background: "rgba(67,160,71,0.1)", border: "1px solid rgba(67,160,71,0.3)", borderRadius: 14, maxWidth: 420, margin: "0 auto" }}>
-      <div style={{ fontSize: 28, marginBottom: 8 }}>🎉</div>
       <div style={{ fontFamily: "var(--font-display)", fontSize: 22, letterSpacing: "-0.02em", color: "#43A047", marginBottom: 4 }}>YOU'RE ON THE LIST!</div>
       <div style={{ fontFamily: "var(--font-main)", fontSize: 13, color: "rgba(197,206,211,0.6)" }}>We'll email you when Sledgd opens up.</div>
     </div>
@@ -384,7 +384,7 @@ function AuthModal({ onClose, mode, setMode, initialEmail = "", initialPassword 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                 {NAT_TEAMS.map(t => (
                   <button key={t.key} onClick={() => setNatTeam(t.key)} style={{ padding: "10px 14px", borderRadius: 10, display: "flex", alignItems: "center", gap: 8, background: natTeam === t.key ? "rgba(255,255,255,0.1)" : T.card, border: `1px solid ${natTeam === t.key ? T.borderStr : T.border}`, color: natTeam === t.key ? T.textPrimary : T.textMuted, fontFamily: FB, fontSize: 12, fontWeight: 600, cursor: "pointer", transition: "all 0.15s" }}>
-                    <span style={{ fontSize: 18 }}>{t.flag}</span><span>{t.name}</span>
+                    <TeamBadge teamName={t.name} size={22} /><span>{t.name}</span>
                   </button>
                 ))}
               </div>
@@ -536,7 +536,7 @@ export default function Landing() {
           </div>
           <p style={{ fontFamily: FB, fontSize: 16, color: T.textSec, lineHeight: 1.7, marginBottom: 36, maxWidth: 440, margin: "0 auto 36px" }}>Be part of the first cricket fan rating platform. Free forever.</p>
           <WaitlistForm />
-          <p style={{ fontFamily: FB, fontSize: 12, color: T.textFaint, marginTop: 20 }}>No spam. No credit card. Just cricket. 🏏</p>
+          <p style={{ fontFamily: FB, fontSize: 12, color: T.textFaint, marginTop: 20 }}>No spam. No credit card. Just cricket.</p>
         </div>
       </section>
 

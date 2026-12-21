@@ -454,7 +454,7 @@ function LeaguesSection({ allMatches, onCardClick }: { allMatches: Match[]; onCa
                     <div key={p.name} onClick={() => { setSearch(""); navigate(`/player/${encodeURIComponent(p.name)}`); }} 
                       style={{ padding: "12px 16px", display: "flex", alignItems: "center", gap: "12px", cursor: "pointer", transition: "0.2s" }}
                       onMouseEnter={e => e.currentTarget.style.background = "color-mix(in srgb, var(--accent) 6%, transparent)"} onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
-                      <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgb(var(--fg) / 0.05)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px" }}>👤</div>
+                      <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgb(var(--fg) / 0.05)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px", fontWeight: 800, color: "rgb(var(--fg) / 0.6)" }}>{p.name.charAt(0)}</div>
                       <div>
                         <div style={{ fontSize: "13px", fontWeight: 700, color: "var(--text-primary)" }}>{p.name}</div>
                         <div style={{ fontSize: "10px", color: "rgb(var(--fg) / 0.4)" }}>{p.teams?.join(", ")}</div>
@@ -482,7 +482,7 @@ function LeaguesSection({ allMatches, onCardClick }: { allMatches: Match[]; onCa
                       style={{ padding: "12px 16px", display: "flex", alignItems: "center", gap: "12px", cursor: "pointer", transition: "0.2s" }}
                       onMouseEnter={e => e.currentTarget.style.background = "color-mix(in srgb, var(--accent) 6%, transparent)"} onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
                       <div style={{ width: 32, height: 32, borderRadius: "8px", background: "rgb(var(--fg) / 0.05)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px" }}>
-                        {m.type === "live" ? "🔴" : "🏏"}
+                        <span style={{ width: 8, height: 8, borderRadius: "50%", background: m.type === "live" ? "var(--live)" : "rgb(var(--fg) / 0.25)" }} />
                       </div>
                       <div>
                         <div style={{ fontSize: "13px", fontWeight: 700, color: "var(--text-primary)" }}>{m.name || `${m.team1} vs ${m.team2}`}</div>
@@ -567,7 +567,6 @@ export default function Home() {
   if (loading) {
     return (
       <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "var(--text-primary)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "12px", fontFamily: "var(--font-main)" }}>
-        <div style={{ fontSize: "40px" }}>🏏</div>
         <p style={{ color: "rgb(var(--fg) / 0.6)", fontSize: "13px", margin: 0 }}>{slow ? "Waking up the server. This can take up to a minute…" : "Loading matches…"}</p>
       </div>
     );
@@ -603,9 +602,9 @@ export default function Home() {
             borderRadius: "var(--radius-xl)", padding: "36px", textAlign: "center",
             color: "var(--text-muted)", fontSize: "13px", fontWeight: 600,
           }}>
-            {loadError ? "⚠️ Couldn't reach Sledgd. Check your connection and try again."
-              : dates.length === 0 ? "🏏 No matches right now. Check back on match day."
-              : "🏏 No matches on this date"}
+            {loadError ? "Couldn't reach Sledgd. Check your connection and try again."
+              : dates.length === 0 ? "No matches right now. Check back on match day."
+              : "No matches on this date"}
             {/* Never a dead end: retry, or something to do between matches */}
             <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap", marginTop: 18 }}>
               {(loadError

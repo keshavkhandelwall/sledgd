@@ -405,7 +405,7 @@ function Leaderboard({ onSelect }: { onSelect: (name: string) => void }) {
   return (
     <div style={{ margin: "24px 20px 0" }}>
       <div style={{ fontSize: "11px", fontWeight: 800, color: "rgb(var(--fg) / 0.3)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "12px" }}>
-        🏆 Top Impact Players · IPL All-Time
+        Top Impact Players · IPL All-Time
       </div>
       <div style={{ background: "rgb(var(--fg) / 0.025)", border: "1px solid rgb(var(--fg) / 0.07)", borderRadius: "18px", overflow: "hidden" }}>
         {players.slice(0, 10).map((p, i) => (
@@ -492,7 +492,6 @@ export default function PlayerProfile() {
 
       {loading && (
         <div style={{ textAlign: "center", padding: "60px 20px", color: "rgb(var(--fg) / 0.3)", fontSize: "13px" }}>
-          <div style={{ fontSize: "32px", marginBottom: "12px" }}>🏏</div>
           Loading player data…
         </div>
       )}

@@ -111,7 +111,6 @@ export default function Feed() {
           <div style={{ textAlign: "center", padding: "60px 0", color: "rgb(var(--fg) / 0.2)" }}>Loading feed...</div>
         ) : reviews.length === 0 ? (
           <div style={{ textAlign: "center", padding: "60px 0" }}>
-            <div style={{ fontSize: 40, marginBottom: 16 }}>💬</div>
             <div style={{ fontSize: 14, fontWeight: 700, color: "rgb(var(--fg) / 0.3)" }}>No reviews yet</div>
             <div style={{ fontSize: 11, color: "rgb(var(--fg) / 0.15)", marginTop: 6 }}>Be the first to review a match</div>
             <button onClick={() => navigate("/home")} style={{ marginTop: 20, padding: "10px 24px", background: "#E36F47", border: "none", borderRadius: 100, color: "#fff", fontSize: 11, fontWeight: 800, cursor: "pointer" }}>Browse Matches</button>

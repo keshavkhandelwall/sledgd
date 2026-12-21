@@ -41,7 +41,6 @@ export default function PublicProfile() {
   if (loading) return (
     <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "var(--text-primary)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--font-main)" }}>
       <div style={{ textAlign: "center" }}>
-        <div style={{ fontSize: 32 }}>👤</div>
         <div style={{ color: "rgb(var(--fg) / 0.3)", marginTop: 12 }}>Loading profile...</div>
       </div>
     </div>
@@ -50,7 +49,6 @@ export default function PublicProfile() {
   if (!profile) return (
     <div style={{ minHeight: "100vh", background: "var(--page-bg)", color: "var(--text-primary)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--font-main)" }}>
       <div style={{ textAlign: "center" }}>
-        <div style={{ fontSize: 32 }}>🤷</div>
         <div style={{ color: "rgb(var(--fg) / 0.3)", marginTop: 12 }}>User not found</div>
         <button onClick={() => navigate(-1)} style={{ marginTop: 16, padding: "10px 24px", background: "#E36F47", border: "none", borderRadius: 100, color: "#fff", fontSize: 11, fontWeight: 800, cursor: "pointer" }}>Go Back</button>
       </div>
@@ -145,7 +143,6 @@ export default function PublicProfile() {
             )}
             {profile.topPlayer && (
               <div style={{ background: "linear-gradient(135deg,rgba(227,111,71,0.12),rgba(227,111,71,0.04))", border: "1px solid rgba(227,111,71,0.2)", borderRadius: 14, padding: "14px 16px", display: "flex", alignItems: "center", gap: 12 }}>
-                <div style={{ fontSize: 24 }}>⭐</div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 13, fontWeight: 800, color: "var(--text-primary)" }}>{profile.topPlayer.name}</div>
                   <div style={{ fontSize: 9, color: "rgb(var(--fg) / 0.35)", marginTop: 2 }}>Favourite Player · avg {profile.topPlayer.avg.toFixed(1)}</div>

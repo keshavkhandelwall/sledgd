@@ -24,11 +24,11 @@ export async function scoreTexts(texts) {
 }
 
 const MOODS = [
-    [0.35, "Buzzing", "🔥"],
-    [0.05, "Positive", "😊"],
-    [-0.05, "Mixed", "😐"],
-    [-0.35, "Frustrated", "😤"],
-    [-Infinity, "Fuming", "😡"],
+    [0.35, "Buzzing"],
+    [0.05, "Positive"],
+    [-0.05, "Mixed"],
+    [-0.35, "Frustrated"],
+    [-Infinity, "Fuming"],
 ];
 
 /** Aggregate the scored comments of one match into its community mood. */
@@ -38,9 +38,9 @@ export function communityMood(reviews) {
     const count = label => scored.filter(r => r.sentiment.label === label).length;
     const pct = n => Math.round((n / scored.length) * 100);
     const avg = scored.reduce((s, r) => s + r.sentiment.compound, 0) / scored.length;
-    const [, label, emoji] = MOODS.find(([min]) => avg >= min);
+    const [, label] = MOODS.find(([min]) => avg >= min);
     return {
-        label, emoji,
+        label,
         score: +avg.toFixed(3),
         comments: scored.length,
         positive: pct(count("positive")),

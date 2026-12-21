@@ -117,7 +117,7 @@ function Empty({ text }: { text: string }) {
 
 // ── International tab ─────────────────────────────────────────
 function InternationalView({ matches, open }: { matches: Match[]; open: (m: Match) => void }) {
-  if (matches.length === 0) return <Empty text="🏏 No international matches synced yet — check back after the next sync" />;
+  if (matches.length === 0) return <Empty text="No international matches right now. Check back soon." />;
 
   const live = matches.filter(m => m.is_live);
   const results = matches.filter(m => !m.is_live && isFinished(m)).sort((a, b) => time(b) - time(a));
@@ -151,7 +151,7 @@ function InternationalView({ matches, open }: { matches: Match[]; open: (m: Matc
 // ── IPL 2026 tab ──────────────────────────────────────────────
 function IplSeasonView({ matches, open }: { matches: Match[]; open: (m: Match) => void }) {
   const [filter, setFilter] = useState<"all" | "playoffs">("all");
-  if (matches.length === 0) return <Empty text="🏏 IPL 2026 season not imported yet — run node import_ipl_2026_season.js" />;
+  if (matches.length === 0) return <Empty text="IPL 2026 matches aren't available right now." />;
 
   const sorted = [...matches].map(m => ({ m, stage: iplStage(m) })).sort((a, b) => a.stage.order - b.stage.order);
   const final = sorted.find(x => x.stage.label.toLowerCase() === "final")?.m;

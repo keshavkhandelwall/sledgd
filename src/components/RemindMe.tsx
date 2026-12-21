@@ -43,7 +43,7 @@ export default function RemindMe({ matchId }: { matchId: string }) {
   }
 
   const label = {
-    idle: "🔔 Remind me when it starts",
+    idle: "Remind me when it starts",
     working: "Setting up…",
     on: "✓ We'll remind you before it starts",
     blocked: "Notifications are blocked in your browser settings",

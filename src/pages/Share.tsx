@@ -188,7 +188,7 @@ export default function Share() {
 
     // Then open tweet composer with pre-filled text
     // (Twitter doesn't allow direct image upload via URL, user attaches downloaded image)
-    const text = `My ${teamName} ratings for ${matchTitle} 🏏\n\nRated on @sledgd`;
+    const text = `My ${teamName} ratings for ${matchTitle}\n\nRated on @sledgd`;
     setTimeout(() => {
       window.open(
         `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`,
@@ -198,7 +198,7 @@ export default function Share() {
   };
 
   const handleCopy = () => {
-    const text = `My ${teamName} ratings for ${matchTitle} 🏏 — @sledgd\n${window.location.href}`;
+    const text = `My ${teamName} ratings for ${matchTitle} — @sledgd\n${window.location.href}`;
     navigator.clipboard.writeText(text).then(() => alert("Copied!"));
   };
 
@@ -220,7 +220,6 @@ export default function Share() {
             background: "rgba(227,111,71,0.08)", border: "1px solid rgba(227,111,71,0.15)",
             borderRadius: 14, padding: "12px 16px", marginBottom: 20,
           }}>
-            <span style={{ fontSize: 20 }}>🏆</span>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 8, fontWeight: 700, color: "#E36F47", letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: 2 }}>Your MVP</div>
               <div style={{ fontSize: 14, fontWeight: 800 }}>{mvp.name}</div>
@@ -288,7 +287,6 @@ export default function Share() {
               fontSize: 13, fontWeight: 700, cursor: capturing ? "wait" : "pointer",
               display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
             }}>
-            <span style={{ fontSize: 15 }}>📸</span>
             {capturing ? "..." : "Instagram"}
           </button>
         </div>
@@ -299,7 +297,7 @@ export default function Share() {
           borderRadius: 12, color: "rgb(var(--fg) / 0.35)", fontSize: 10, fontWeight: 700,
           letterSpacing: "0.1em", textTransform: "uppercase", cursor: "pointer",
           display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-        }}>🔗 Copy Link</button>
+        }}>Copy Link</button>
 
         <button onClick={() => navigate("/home")} style={{
           width: "100%", padding: "13px",

@@ -932,7 +932,7 @@ async function sendDueReminders() {
         const due = m.is_live || (start && start - now <= REMIND_BEFORE_MS && now - start < 3 * 60 * 60 * 1000);
         if (!due) continue;
         const payload = JSON.stringify({
-            title: `🏏 ${m.team1_full || m.team1} vs ${m.team2_full || m.team2}`,
+            title: `${m.team1_full || m.team1} vs ${m.team2_full || m.team2}`,
             body: m.is_live ? "It's live now. Rate it as it happens." : "Starts in a few minutes. Get ready to rate it.",
             url: `/rate/${m.matchId}`,
             tag: `match-${m.matchId}`,

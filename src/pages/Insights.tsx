@@ -9,7 +9,7 @@ const PARTNER_EMAIL = "partners@sledgd.example";   // replace before pitching
 const SERIES = { reviews: "#D9663F", playerRatings: "#4A86E8", votes: "#4E9F3D" } as const;
 const SERIES_LABEL = { reviews: "Reviews", playerRatings: "Player ratings", votes: "Fan votes" } as const;
 
-interface Mood { label: string; emoji: string; score: number; comments: number; positive: number; neutral: number; negative: number }
+interface Mood { label: string; score: number; comments: number; positive: number; neutral: number; negative: number }
 interface PlayerRow { player: string; team: string; avgRating: number; ratings: number }
 
 // ── Shared pieces ─────────────────────────────────────────────
@@ -32,7 +32,7 @@ function MoodCard({ mood }: { mood: Mood | null }) {
   return (
     <div style={card}>
       <div style={h3}>Fan mood · AI sentiment</div>
-      <div style={{ fontSize: 24, fontWeight: 900, color: "var(--text-primary)" }}>{mood.emoji} {mood.label}</div>
+      <div style={{ fontSize: 24, fontWeight: 900, color: "var(--text-primary)" }}>{mood.label}</div>
       <div style={{ fontSize: 12, color: "var(--text-muted)", margin: "2px 0 14px" }}>from {mood.comments} comment{mood.comments !== 1 ? "s" : ""} · score {mood.score > 0 ? "+" : ""}{mood.score.toFixed(2)} (−1 to +1)</div>
       <div style={{ display: "flex", height: 10, borderRadius: 6, overflow: "hidden", gap: 2 }}>
         {parts.map(([l, pct, c]) => pct > 0 && <div key={l} title={`${l} ${pct}%`} style={{ width: `${pct}%`, background: c }} />)}
@@ -276,7 +276,6 @@ function OverviewPulse({ d }: { d: any }) {
           {!d.topMatches.length && <div style={{ fontSize: 13, color: "var(--text-muted)" }}>No reviews yet.</div>}
           {d.topMatches.map((m: any, i: number) => (
             <a key={m.matchId} href={`/insights/${m.matchId}`} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 0", borderTop: i ? "1px solid var(--border)" : "none", textDecoration: "none", color: "inherit" }}>
-              <span style={{ fontSize: 20 }}>{m.mood?.emoji || "🏏"}</span>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 13, fontWeight: 800, color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.name}</div>
                 <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{m.reviews} review{m.reviews !== 1 ? "s" : ""}{m.mood ? ` · ${m.mood.label}` : ""}</div>
@@ -303,7 +302,6 @@ function MatchPulse({ d }: { d: any }) {
 
       {empty ? (
         <div style={{ ...card, textAlign: "center", padding: "36px 20px" }}>
-          <div style={{ fontSize: 30, marginBottom: 8 }}>📊</div>
           <div style={{ fontSize: 15, fontWeight: 800, marginBottom: 6 }}>No fan data for this match yet</div>
           <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 16 }}>Ratings, reviews and Fan Meter votes will show up here as fans add them.</div>
           <a href={`/rate/${m.matchId}`} style={{ display: "inline-block", padding: "10px 18px", borderRadius: 100, background: "var(--accent)", color: "var(--on-accent)", fontSize: 12, fontWeight: 800, textDecoration: "none" }}>Be the first to rate it →</a>
@@ -344,7 +342,7 @@ function MatchPulse({ d }: { d: any }) {
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
                     <span style={{ fontSize: 12, fontWeight: 800 }}>@{r.username}</span>
                     <RatingPill value={r.rating} />
-                    <span style={{ fontSize: 11, color: "var(--text-muted)", marginLeft: "auto" }}>👍 {r.likes}</span>
+                    <span style={{ fontSize: 11, color: "var(--text-muted)", marginLeft: "auto" }}>{r.likes} like{r.likes !== 1 ? "s" : ""}</span>
                   </div>
                   <div style={{ fontSize: 13, color: "rgb(var(--fg) / 0.8)", lineHeight: 1.5 }}>{r.comment}</div>
                 </div>

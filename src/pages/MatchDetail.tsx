@@ -119,7 +119,7 @@ function FanMeter({ team1, team2, matchId }: { team1: string; team2: string; mat
                 onMouseEnter={e => { e.currentTarget.style.background = "rgb(var(--fg) / 0.06)"; e.currentTarget.style.borderColor = "#888"; }}
                 onMouseLeave={e => { e.currentTarget.style.background = "rgb(var(--fg) / 0.03)"; e.currentTarget.style.borderColor = "var(--border)"; }}
               >
-                <span style={{ fontSize: "32px", height: "36px", display: "flex", alignItems: "center" }}>🌍</span>
+                <span style={{ fontSize: "32px", height: "36px", display: "flex", alignItems: "center", color: "var(--text-secondary)" }}><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></svg></span>
                 <span style={{ fontSize: "11px", fontWeight: 800, color: "var(--text-primary)" }}>Tourist</span>
               </button>
 
@@ -167,7 +167,7 @@ function FanMeter({ team1, team2, matchId }: { team1: string; team2: string; mat
             <div style={{ fontSize: "16px", fontWeight: 900, color: "var(--text-primary)", fontFamily: "var(--font-display)" }}>{p1}%</div>
           </div>
           <div style={{ textAlign: "center", width: "60px", opacity: 0.8 }}>
-            <span style={{ fontSize: "20px", marginBottom: 4, display: "block" }}>🌍</span>
+            <span style={{ height: 24, marginBottom: 6, display: "flex", justifyContent: "center", color: "var(--text-muted)" }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></svg></span>
             <div style={{ fontSize: "14px", fontWeight: 900, color: "var(--text-muted)", fontFamily: "var(--font-display)" }}>{p2}%</div>
           </div>
           <div style={{ textAlign: "center", width: "60px" }}>
@@ -771,7 +771,6 @@ function PitchRatingModal({ matchId, t1, t2, t1Full, t2Full, series, onClose }: 
             ))}
             {!rows.length && (
               <div style={{ margin: "0 28px", padding: "22px 18px", borderRadius: 18, background: "rgba(0,0,0,0.55)", backdropFilter: "blur(6px)", textAlign: "center", color: "#fff" }}>
-                <div style={{ fontSize: 28, marginBottom: 8 }}>🏏</div>
                 <div style={{ fontSize: 14, fontWeight: 800, marginBottom: 4 }}>No squad for {currentLabel} yet</div>
                 <div style={{ fontSize: 12, color: "rgba(255,255,255,0.6)", lineHeight: 1.5 }}>Player ratings are available for IPL teams and senior men's national sides.</div>
               </div>
@@ -1011,7 +1010,7 @@ export default function MatchDetail() {
           background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)",
           padding: "14px 20px", marginBottom: "20px", color: "var(--text-primary)",
         }}>
-          <span style={{ fontSize: 13, fontWeight: 800 }}>📊 Fan Pulse for this match</span>
+          <span style={{ fontSize: 13, fontWeight: 800 }}>Fan Pulse for this match</span>
           <span style={{ fontSize: 11, fontWeight: 800, color: "var(--accent)" }}>View →</span>
         </a>
 

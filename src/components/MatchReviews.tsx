@@ -46,7 +46,6 @@ interface Sentiment {
 
 interface Mood {
   label: string;
-  emoji: string;
   score: number;        // average VADER compound, -1 to 1
   comments: number;
   positive: number;     // % of scored comments
@@ -72,7 +71,7 @@ function MoodCard({ mood }: { mood: Mood }) {
           <div style={{ fontSize: 9, fontWeight: 800, color: "rgb(var(--fg) / 0.35)", letterSpacing: "0.14em", textTransform: "uppercase" }}>
             Community mood · AI
           </div>
-          <div style={{ fontSize: 18, fontWeight: 800, color: "var(--text-primary)", marginTop: 2 }}>{mood.emoji} {mood.label}</div>
+          <div style={{ fontSize: 18, fontWeight: 800, color: "var(--text-primary)", marginTop: 2 }}>{mood.label}</div>
         </div>
         <div style={{ fontSize: 10, color: "rgb(var(--fg) / 0.35)", fontWeight: 600, textAlign: "right" }}>
           from {mood.comments} comment{mood.comments !== 1 ? "s" : ""}<br />
@@ -329,7 +328,6 @@ export default function MatchReviews({ matchId }: { matchId: string }) {
         <div style={{ textAlign: "center", padding: "32px 0", color: "rgb(var(--fg) / 0.2)", fontSize: 12 }}>Loading reviews...</div>
       ) : reviews.length === 0 ? (
         <div style={{ textAlign: "center", padding: "40px 0" }}>
-          <div style={{ fontSize: 28, marginBottom: 10 }}>💬</div>
           <div style={{ fontSize: 12, color: "rgb(var(--fg) / 0.3)", fontWeight: 600 }}>No reviews yet</div>
           <div style={{ fontSize: 10, color: "rgb(var(--fg) / 0.15)", marginTop: 4 }}>Be the first to review this match</div>
         </div>

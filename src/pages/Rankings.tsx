@@ -29,8 +29,6 @@ export default function Rankings() {
     setLoading(false);
   }
 
-  const medals = ["🥇", "🥈", "🥉"];
-
   return (
     <div style={{ 
       minHeight: "100vh", background: "var(--page-bg)", color: "var(--text-primary)", 
@@ -55,7 +53,6 @@ export default function Rankings() {
             <div style={{ fontSize: 9, color: "rgb(var(--fg) / 0.25)", marginBottom: 16, textTransform: "uppercase", letterSpacing: "0.14em" }}>Best rated matches by community</div>
             {matchRankings.length === 0 ? (
               <div style={{ textAlign: "center", padding: "60px 0" }}>
-                <div style={{ fontSize: 40, marginBottom: 16 }}>🏆</div>
                 <div style={{ fontSize: 13, fontWeight: 700, color: "rgb(var(--fg) / 0.3)" }}>No match rankings yet</div>
                 <div style={{ fontSize: 11, color: "rgb(var(--fg) / 0.15)", marginTop: 6 }}>Review matches to build the leaderboard</div>
               </div>
@@ -79,7 +76,7 @@ export default function Rankings() {
                         alignItems: "center", justifyContent: "center",
                         fontSize: i < 3 ? 20 : 13, color: i < 3 ? "var(--accent)" : "rgb(var(--fg) / 0.3)", fontWeight: 900
                       }}>
-                        {i < 3 ? medals[i] : i + 1}
+                        {i + 1}
                       </div>
                       <div style={{ flex: 1 }}>
                         <div style={{ fontSize: 15, fontWeight: 800, color: "var(--text-primary)", letterSpacing: "-0.01em" }}>{m.matchName}</div>
