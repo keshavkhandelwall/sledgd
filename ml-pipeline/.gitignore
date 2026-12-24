@@ -34,6 +34,8 @@ env/
 # Data outputs (generated - not committed to keep repo lean)
 data/raw/*.csv
 data/raw/*.json
+data/raw/cricsheet/
+data/raw/wikidata/
 data/processed/*
 data/db/*
 # ...except the small files the live worker reads (see ../Dockerfile)

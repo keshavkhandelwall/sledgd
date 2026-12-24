@@ -694,7 +694,7 @@ export default function Unbeaten() {
         <NavBar />
         <ResultsScreen result={simResult} squad={picks}
           onRedraft={() => setSimResult(null)} onNewSeason={handleNewDraft} />
-        <BottomNav active="unbeaten" />
+        <BottomNav active="play" />
       </div>
     );
   }
@@ -1008,7 +1008,7 @@ export default function Unbeaten() {
         </div>
       )}
 
-      <BottomNav active="unbeaten" />
+      <BottomNav active="play" />
     </div>
   );
 }

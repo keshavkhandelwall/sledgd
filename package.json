@@ -10,6 +10,8 @@
     "preview": "vite preview",
     "test:selenium": "node tests/selenium/smoke.mjs",
     "test:auth": "node --test tests/auth/auth-suite.mjs",
+    "test:longshot": "node --no-warnings --test tests/longshot/longshot.test.mjs",
+    "test:game": "node --no-warnings --test tests/game/game.test.mjs",
     "test:api": "node tests/full/api-suite.mjs",
     "test:ui:full": "node tests/selenium/full-project.mjs",
     "test:full": "npm run test:api && npm run test:ui:full"

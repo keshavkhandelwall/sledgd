@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "../components/Navigation";
 import { TeamBadge } from "../components/cricket";
+import { TodayCard } from "./Play";
+import { LongShotCard } from "./LongShot";
 
 const API = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
 
@@ -609,7 +611,7 @@ export default function Home() {
             <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap", marginTop: 18 }}>
               {(loadError
                 ? [["Try again", () => window.location.reload()]] as const
-                : [["Play 14-0", () => navigate("/unbeaten")], ["Browse past matches", () => navigate("/match-centre")]] as const
+                : [["Play a scenario", () => navigate("/play")], ["Browse past matches", () => navigate("/match-centre")]] as const
               ).map(([label, go], i) => (
                 <button key={label} onClick={go} style={{
                   padding: "12px 20px", borderRadius: 100, cursor: "pointer", fontFamily: "var(--font-main)", fontSize: 13, fontWeight: 700,
@@ -621,6 +623,9 @@ export default function Home() {
           </div>
         )}
       </div>
+
+      {/* Something to do whether or not there is cricket today */}
+      <div style={{ margin: "22px 24px 0", maxWidth: 640, display: "grid", gap: 12 }}><LongShotCard /><TodayCard /></div>
 
       <BottomNav active="home" />
     </div>

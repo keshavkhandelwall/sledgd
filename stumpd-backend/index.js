@@ -16,6 +16,7 @@ import { warmUp } from "./services/mlWorker.js";
 import { scoreTexts, communityMood } from "./services/sentiment.js";
 import { moderationFlag, REPORTS_TO_HIDE } from "./services/moderation.js";
 import { makeInsights, toCsv } from "./services/insights.js";
+import * as longshot from "./services/longshot.js";
 
 const app = express();
 const __filename = fileURLToPath(import.meta.url);
@@ -237,7 +238,24 @@ const FanVoteSchema = new mongoose.Schema({
     updatedAt: { type: Date, default: Date.now },
 });
 FanVoteSchema.index({ matchId: 1, voterId: 1 }, { unique: true });
+
+// Long Shot: the first result a player gets for each of the day's prompts, and how many people gave each answer.
+// metres 0 = ran out of time
+// Kept by the prompt's text, so changing the prompts can't leave a result against the wrong one.
+const LongShotAnswerSchema = new mongoose.Schema({ voterId: String, day: Number, prompt: String, name: String, metres: Number }, { timestamps: true });
+LongShotAnswerSchema.index({ voterId: 1, day: 1, prompt: 1 }, { unique: true });
+const LongShotTallySchema = new mongoose.Schema({ _id: String, counts: Object });   // _id "day:prompt", counts { playerId: n }
 const FanVote = mongoose.model("FanVote", FanVoteSchema);
+const LongShotAnswer = mongoose.model("LongShotResult", LongShotAnswerSchema);
+const LongShotTally = mongoose.model("LongShotTally", LongShotTallySchema);
+// Beat Your Friend: a link to one day's over. The scores themselves are the players' LongShotResults.
+const LongShotChallengeSchema = new mongoose.Schema({ code: String, day: Number, voterId: String, prompts: [String] }, { timestamps: true });
+LongShotChallengeSchema.index({ code: 1 }, { unique: true });
+LongShotChallengeSchema.index({ voterId: 1, day: 1 }, { unique: true });
+const LongShotPlayerSchema = new mongoose.Schema({ code: String, voterId: String, name: String }, { timestamps: true });
+LongShotPlayerSchema.index({ code: 1, voterId: 1 }, { unique: true });
+const LongShotChallenge = mongoose.model("LongShotChallenge", LongShotChallengeSchema);
+const LongShotPlayer = mongoose.model("LongShotPlayer", LongShotPlayerSchema);
 
 // Match reminders: one browser push subscription per match it asked to be reminded about
 const PushSubSchema = new mongoose.Schema({
@@ -1729,6 +1747,177 @@ app.post("/api/unbeaten/simulate", async (req, res) => {
     } catch (err) {
         res.status(err instanceof UnbeatenError ? 400 : 500).json({ success: false, error: err.message });
     }
+});
+
+// ── LONG SHOT ────────────────────────────────────────────────
+// One over a day, six prompts; the rarer a right answer, the more it scores (services/longshot.js).
+// Marked here so the answers never reach the browser. Without the database it still
+// plays, scored on our estimates; results just aren't kept.
+const longShotLimiter = rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: "draft-7", legacyHeaders: false, message: { success: false, error: "You're going too fast. Slow down a little." } });
+const LONG_SHOT_MIN_ANSWERS = 20;   // below this, "x% of people said that" would mislead
+
+/** The day asked for, today by default; null for a day that hasn't come or was before game 1 */
+function longShotDay(value) {
+    const today = longshot.dayNumber(), day = value === undefined || value === "" ? today : Number(value);
+    return Number.isInteger(day) && day <= today && longshot.gameNumber(day) >= 1 ? day : null;
+}
+/** A logged-in user plays as themselves; a guest needs the random id kept in their browser */
+function longShotVoter(req, guestId) {
+    const user = readUser(req);
+    if (user) return user.id;
+    return typeof guestId === "string" && /^anon_[\w-]{6,60}$/.test(guestId) ? guestId : null;
+}
+const longShotStored = () => mongoose.connection.readyState === 1;
+/** Today's over counts, with ten minutes' grace for one begun just before midnight */
+const longShotLive = day => day === longshot.dayNumber() || day === longshot.dayNumber(Date.now() - 600_000);
+/** The challenge behind a link, or null */
+async function longShotChallenge(code) {
+    if (typeof code !== "string" || !/^[\w-]{10}$/.test(code) || !longShotStored()) return null;
+    return LongShotChallenge.findOne({ code }).lean();
+}
+
+app.get("/api/longshot", async (req, res) => {
+    const day = longShotDay(req.query.day);
+    if (day === null) return res.status(404).json({ success: false, error: "There is no game for that day" });
+    const voterId = longShotVoter(req, req.query.voter), prompts = longshot.promptsFor(day);
+    let answered = [], challenge = null;
+    if (voterId && longShotStored()) {
+        try {
+            const counts = longShotLive(day) || (await longShotChallenge(req.query.c))?.day === day;
+            challenge = (await LongShotChallenge.findOne({ voterId, day }).lean())?.code ?? null;
+            if (counts)
+            answered = (await LongShotAnswer.find({ voterId, day }).lean())
+                .map(({ prompt, name, metres }) => ({ q: prompts.findIndex(p => p.text === prompt), name, metres })).filter(a => a.q !== -1);
+        } catch (err) { console.error("Long Shot results not loaded:", err.message); }
+    }
+    res.json({
+        success: true, day, number: longshot.gameNumber(day), today: longshot.gameNumber(longshot.dayNumber()), seconds: longshot.SECONDS,
+        prompts: prompts.map(p => ({ text: p.text, type: p.type, answers: p.ids.length })), names: longshot.NAMES, answered, challenge,
+    });
+});
+
+app.post("/api/longshot/answer", longShotLimiter, async (req, res) => {
+    const { q, guess, voterId: guestId } = req.body || {};
+    const day = longShotDay(req.body?.day);
+    if (day === null) return res.status(404).json({ success: false, error: "There is no game for that day" });
+    const prompt = Number.isInteger(q) ? longshot.promptsFor(day)[q] : null;
+    if (!prompt || (guess !== null && typeof guess !== "string")) return res.status(400).json({ success: false, error: "A question and a guess are required" });
+
+    // A null guess means time ran out
+    const id = guess === null ? null : longshot.findAnswer(prompt, guess);
+    if (guess !== null && !prompt.ids.includes(id)) {
+        const reason = id === null ? "unknown" : longshot.cannotCheck(prompt, id) ?? "wrong";
+        return res.json({ success: true, correct: false, reason, name: id === null ? null : longshot.ANSWERS[id].name });
+    }
+
+    // A challenge from an earlier day is kept too, but only the day's own answers move the distances
+    const key = `${day}:${prompt.text}`, live = longShotLive(day) && longShotStored();
+    let counts = {}, saved = null, kept = live;
+    try {
+        if (!live && req.body.challenge) kept = (await longShotChallenge(req.body.challenge))?.day === day;
+        if (kept) counts = (await LongShotTally.findById(key).lean())?.counts ?? {};
+    } catch (err) { console.error("Long Shot tally not loaded:", err.message); }
+    let result = { name: id === null ? null : longshot.ANSWERS[id].name, metres: id === null ? 0 : longshot.metresFor(prompt, id, counts) };
+    const voterId = longShotVoter(req, guestId);
+    if (kept && voterId) {
+        try {
+            await LongShotAnswer.create({ voterId, day, prompt: prompt.text, ...result });
+            if (live && id !== null) await LongShotTally.updateOne({ _id: key }, { $inc: { [`counts.${id}`]: 1 } }, { upsert: true });
+        } catch (err) {
+            // Already answered: the first result stands
+            if (err.code === 11000) saved = await LongShotAnswer.findOne({ voterId, day, prompt: prompt.text }).lean().catch(() => null);
+            else console.error("Long Shot result not saved:", err.message);
+        }
+    }
+    if (saved) result = { name: saved.name, metres: saved.metres };
+    const total = Object.values(counts).reduce((a, b) => a + b, 0);
+    const percent = id !== null && !saved && total >= LONG_SHOT_MIN_ANSWERS ? Math.round((100 * (counts[id] || 0)) / total) : null;
+    res.json({ success: true, correct: result.metres > 0, ...result, percent });
+});
+
+// Beat Your Friend. Friends' names and distances show to anyone with the link; their answers only
+// once you've finished the over yourself. Voter ids are never sent.
+const LONG_SHOT_MAX_PLAYERS = 50;
+const longShotName = name => (typeof name === "string" ? name.replace(/[\p{C}\s]+/gu, " ").trim() : "");
+function longShotNameError(name) {
+    if (!name || name.length > 20) return "Enter a name of up to 20 letters";
+    return moderationFlag(name) ? "Please choose another name" : null;
+}
+async function longShotFinished(voterId, day, prompts) {
+    const done = await LongShotAnswer.find({ voterId, day }).lean();
+    return prompts.every(p => done.some(d => d.prompt === p));
+}
+async function longShotBoard(challenge, voterId) {
+    const { code, day, prompts } = challenge;
+    const players = await LongShotPlayer.find({ code }).lean();
+    const results = await LongShotAnswer.find({ day, voterId: { $in: [...players.map(p => p.voterId), ...(voterId ? [voterId] : [])] } }).lean();
+    const shotsOf = id => prompts.map(text => results.find(r => r.voterId === id && r.prompt === text) ?? null);
+    const finished = !!voterId && shotsOf(voterId).every(Boolean);
+    return {
+        success: true, code, day, number: longshot.gameNumber(day), finished, joined: players.some(p => p.voterId === voterId),
+        // The prompts were changed after this link was made, so the same over can't be played any more
+        playable: longshot.promptsFor(day).every((p, i) => p.text === prompts[i]),
+        players: players.map(p => {
+            const shots = shotsOf(p.voterId);
+            return {
+                name: p.name, host: p.voterId === challenge.voterId, you: p.voterId === voterId, total: shots.reduce((n, s) => n + (s?.metres ?? 0), 0),
+                ...(finished ? { shots: shots.map(s => ({ name: s?.name ?? null, metres: s?.metres ?? 0 })) } : {}),
+            };
+        }).sort((a, b) => b.total - a.total),
+    };
+}
+const longShotUnavailable = (res, err) => {
+    console.error("Long Shot challenge failed:", err.message);
+    res.status(503).json({ success: false, error: "Challenges aren't working right now. Try again in a minute." });
+};
+
+app.post("/api/longshot/challenge", writeLimiter, async (req, res) => {
+    const day = longShotDay(req.body?.day), voterId = longShotVoter(req, req.body?.voterId), name = longShotName(req.body?.name);
+    if (day === null || !voterId) return res.status(400).json({ success: false, error: "Finish an over first" });
+    const nameError = longShotNameError(name);
+    if (nameError) return res.status(400).json({ success: false, error: nameError });
+    if (!longShotStored()) return longShotUnavailable(res, new Error("no database"));
+    try {
+        const prompts = longshot.promptsFor(day).map(p => p.text);
+        if (!(await longShotFinished(voterId, day, prompts))) return res.status(409).json({ success: false, error: "We don't have your finished over, so there's nothing to beat yet" });
+        let challenge = await LongShotChallenge.findOne({ voterId, day }).lean();
+        if (!challenge) {
+            try {
+                challenge = (await LongShotChallenge.create({ code: crypto.randomBytes(8).toString("base64url").slice(0, 10), day, voterId, prompts })).toObject();
+            } catch (err) {
+                if (err.code !== 11000) throw err;
+                challenge = await LongShotChallenge.findOne({ voterId, day }).lean();   // tapped twice
+            }
+        }
+        await LongShotPlayer.create({ code: challenge.code, voterId, name }).catch(err => { if (err.code !== 11000) throw err; });
+        res.json(await longShotBoard(challenge, voterId));
+    } catch (err) { longShotUnavailable(res, err); }
+});
+
+app.get("/api/longshot/challenge/:code", async (req, res) => {
+    if (!longShotStored()) return longShotUnavailable(res, new Error("no database"));
+    try {
+        const challenge = await longShotChallenge(req.params.code);
+        if (!challenge) return res.status(404).json({ success: false, error: "That challenge link doesn't work. Ask your friend to send it again." });
+        res.json(await longShotBoard(challenge, longShotVoter(req, req.query.voter)));
+    } catch (err) { longShotUnavailable(res, err); }
+});
+
+app.post("/api/longshot/challenge/:code/join", writeLimiter, async (req, res) => {
+    const voterId = longShotVoter(req, req.body?.voterId), name = longShotName(req.body?.name), nameError = longShotNameError(name);
+    if (!voterId || nameError) return res.status(400).json({ success: false, error: nameError ?? "Finish the over first" });
+    if (!longShotStored()) return longShotUnavailable(res, new Error("no database"));
+    try {
+        const challenge = await longShotChallenge(req.params.code);
+        if (!challenge) return res.status(404).json({ success: false, error: "That challenge link doesn't work. Ask your friend to send it again." });
+        if (!(await longShotFinished(voterId, challenge.day, challenge.prompts))) return res.status(409).json({ success: false, error: "Finish the over first" });
+        const players = await LongShotPlayer.find({ code: challenge.code }).lean();
+        if (!players.some(p => p.voterId === voterId)) {
+            if (players.length >= LONG_SHOT_MAX_PLAYERS) return res.status(409).json({ success: false, error: "This challenge is full" });
+            await LongShotPlayer.create({ code: challenge.code, voterId, name }).catch(err => { if (err.code !== 11000) throw err; });
+        }
+        res.json(await longShotBoard(challenge, voterId));
+    } catch (err) { longShotUnavailable(res, err); }
 });
 
 // ── GET /api/predict/:matchId ────────────────────────────────

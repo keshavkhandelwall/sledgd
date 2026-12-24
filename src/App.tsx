@@ -12,6 +12,9 @@ import Rankings from "./pages/Rankings";
 import Feed from "./pages/Feed";
 import MatchCentre from "./pages/MatchCentre";
 import Unbeaten from "./pages/Unbeaten";
+import Play from "./pages/Play";
+import LongShot from "./pages/LongShot";
+import ScenarioGame from "./pages/ScenarioGame";
 import Insights from "./pages/Insights";
 import { Privacy, Terms } from "./pages/Legal";
 import NotFound from "./pages/NotFound";
@@ -48,6 +51,9 @@ function App() {
         <Route path="/rankings" element={<Rankings />} />
         <Route path="/feed" element={<Feed />} />
         <Route path="/match-centre" element={<MatchCentre />} />
+        <Route path="/play" element={<Play />} />
+        <Route path="/play/:id" element={<ScenarioGame />} />
+        <Route path="/longshot" element={<LongShot />} />
         <Route path="/unbeaten" element={<Unbeaten />} />
 
         {/* Fan Pulse: aggregated fan data for partners */}

@@ -5,7 +5,7 @@ export function BottomNav({ active }: { active: string }) {
   const items = [
     { id: "home", icon: <HomeIcon />, label: "Matches", path: "/home" },
     { id: "feed", icon: <FeedIcon />, label: "Feed", path: "/feed" },
-    { id: "unbeaten", icon: <UnbeatenIcon />, label: "14-0", path: "/unbeaten" },
+    { id: "play", icon: <PlayIcon />, label: "Play", path: "/play" },
     { id: "rankings", icon: <RankingsIcon />, label: "Ranks", path: "/rankings" },
     { id: "profile", icon: <ProfileIcon />, label: "Profile", path: "/profile" },
   ];
@@ -59,7 +59,7 @@ const FeedIcon = () => (
   </svg>
 );
 
-const UnbeatenIcon = () => (
+const PlayIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
     <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
   </svg>

@@ -84,7 +84,21 @@ export async function startFakeMongo({ refuse = 0 } = {}) {
         return { ok: 1 };
       case "aggregate": case "listIndexes": case "listCollections": return cursor([]);
       case "count": return { ok: 1, n: docs(name).filter(d => matches(d, cmd.query)).length };
-      case "update": case "delete": return { ok: 1, n: 0, nModified: 0 };
+      case "update": {
+        // Only { $inc } upserts by _id are carried out (the Long Shot tally); other updates do nothing
+        for (const { q, u, upsert } of cmd.updates) {
+          if (!u.$inc || q._id === undefined) continue;
+          let doc = docs(name).find(d => matches(d, q));
+          if (!doc && upsert) docs(name).push(doc = { ...q });
+          if (doc) for (const [path, by] of Object.entries(u.$inc)) {
+            const keys = path.split("."), last = keys.pop();
+            const at = keys.reduce((o, k) => (o[k] ??= {}), doc);
+            at[last] = Number(at[last] ?? 0) + Number(by);
+          }
+        }
+        return { ok: 1, n: 1, nModified: 1 };
+      }
+      case "delete": return { ok: 1, n: 0, nModified: 0 };
       case "findAndModify": return { ok: 1, value: null };
       default: return { ok: 0, code: 59, codeName: "CommandNotFound", errmsg: `fake-mongo: no such command ${op}` };
     }

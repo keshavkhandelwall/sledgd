@@ -1,0 +1,21 @@
+// Mix-Up on Cloudflare: one Worker serves the site's files and the game; each game is a Durable Object.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mixup",
+  "main": "./src/worker/index.ts",
+  "compatibility_date": "2025-11-17",
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // Every request reaches the Worker first, so the answer lists in /_bank are never handed out
+    "run_worker_first": true
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOM", "class_name": "Room" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "observability": { "enabled": true }
+}
