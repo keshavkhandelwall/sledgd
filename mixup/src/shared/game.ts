@@ -6,6 +6,8 @@
 
 export const RUNS = [1, 2, 3, 4, 6] as const;
 export const TIER_NAMES = ["Single", "Two", "Three", "Four", "Six"] as const;
+/** Phase one: Mix-Up is played alone. Multiplayer comes back after launch by setting this to false. */
+export const SOLO_ONLY = true;
 export const MAX_ANSWERS = 60;           // per player per round
 export const MAX_GUESS = 60;             // characters
 export const ROOM_MAX_PLAYERS = 20;

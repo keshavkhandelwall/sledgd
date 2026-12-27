@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { PACKS, TIER_NAMES, type Pack } from "../shared/game";
-import { saveName, savedName, share, visitor } from "./api";
+import { saveName, savedName, visitor } from "./api";
 import { feedback, go, useClock, type Feedback } from "./helpers";
 import { AnswerBox, Clock, Legend, Page, Tier } from "./ui";
+import { ShareCard } from "./ShareCard";
 
 type View = {
   code: string; you: string; host: boolean; players: { name: string; score: number; online: boolean; host: boolean; you: boolean; done: boolean; found: number }[];
   settings: { packs: Pack[]; rounds: number; seconds: number }; phase: "lobby" | "round" | "reveal" | "final"; round: number; prompt: string | null; kind: string | null;
   endsAt: number; now: number; mine: { key: string; name: string; tier: number }[] | null;
   reveal: { name: string; you: boolean; runs: number; answers: { key: string; name: string; tier: number; runs: number; mixup: string[] }[] }[] | null;
+  history: { prompt: string; runs: number[] }[] | null;
 };
 
 export function Room({ code }: { code: string }) {
@@ -52,6 +54,7 @@ function useRoom(code: string, name: string) {
       ws.onclose = e => {
         if (closed) return;
         if (e.code === 1000 && e.reason === "Room closed") return setStatus("This game has closed. Start a new one from the home page.");
+        if (e.code === 1000 && e.reason === "Solo") return;
         setStatus("Reconnecting…");
         timer = window.setTimeout(open, Math.min(8000, 500 * 2 ** retry++));
       };
@@ -83,55 +86,40 @@ function Live({ code, name }: { code: string; name: string }) {
 }
 
 function Lobby({ view, send }: { view: View; send: (m: object) => void }) {
-  const [note, setNote] = useState("");
-  const link = `${location.origin}/r/${view.code}`;
   const s = view.settings;
   const toggle = (p: Pack) => {
     const packs = p === "all" ? ["all"] : s.packs.includes(p) ? s.packs.filter(x => x !== p) : [...s.packs.filter(x => x !== "all"), p];
     send({ t: "settings", packs: packs.length ? packs : ["all"], rounds: s.rounds, seconds: s.seconds });
   };
+  if (!view.host) return <p className="muted">Mix-Up is single player for now. Start your own game from the home page.</p>;
   return (
     <div>
       <div className="card hero">
-        <p className="muted small" style={{ margin: 0 }}>Game code</p>
-        <div className="code">{view.code}</div>
-        <p className="small" style={{ margin: "6px 0 12px" }}>Playing alone? Just start. Want company? Send the code.</p>
-        <button className="btn quiet" onClick={() => void share(`Play Mix-Up by Sledgd with me. Code ${view.code}\n${link}`).then(setNote)}>Invite friends</button>
-        {note && <p role="status" className="small" style={{ marginBottom: 0 }}>{note}</p>}
+        <h1>Ready?</h1>
+        <p className="small" style={{ margin: "6px 0 0" }}>{s.rounds} rounds, {s.seconds} seconds each. Name as many right answers as you can. The rarer the answer, the more runs.</p>
       </div>
-      {view.host ? <button className="btn" onClick={() => send({ t: "start" })} disabled={view.players.length < 1}>{view.players.length > 1 ? "Start the game" : "Start"}</button>
-        : <p className="muted">Waiting for the host to start.</p>}
-      <section className="card">
-        <h2>Players ({view.players.length} of 20)</h2>
-        <ul className="players">
-          {view.players.map((p, i) => <li key={i}><span>{p.name}{p.you ? " (you)" : ""}{p.host ? " · host" : ""}</span><span className="muted small">{p.online ? "" : "away"}</span></li>)}
-        </ul>
-      </section>
+      <button className="btn" onClick={() => send({ t: "start" })}>Start</button>
       <section className="card">
         <h2>Prompts</h2>
         <div className="packs">
           {(Object.keys(PACKS) as Pack[]).map(p => (
-            <button key={p} aria-pressed={s.packs.includes(p)} disabled={!view.host} onClick={() => toggle(p)}>{PACKS[p]}</button>
+            <button key={p} aria-pressed={s.packs.includes(p)} onClick={() => toggle(p)}>{PACKS[p]}</button>
           ))}
         </div>
         <div className="row" style={{ marginTop: 14 }}>
           <label className="lbl">Rounds
-            <select className="field" value={s.rounds} disabled={!view.host} onChange={e => send({ t: "settings", ...s, rounds: Number(e.target.value) })} style={{ marginTop: 6 }}>
+            <select className="field" value={s.rounds} onChange={e => send({ t: "settings", ...s, rounds: Number(e.target.value) })} style={{ marginTop: 6 }}>
               {[3, 5, 8, 10].map(n => <option key={n} value={n}>{n}</option>)}
             </select>
           </label>
           <label className="lbl">Seconds a round
-            <select className="field" value={s.seconds} disabled={!view.host} onChange={e => send({ t: "settings", ...s, seconds: Number(e.target.value) })} style={{ marginTop: 6 }}>
+            <select className="field" value={s.seconds} onChange={e => send({ t: "settings", ...s, seconds: Number(e.target.value) })} style={{ marginTop: 6 }}>
               {[30, 40, 60].map(n => <option key={n} value={n}>{n}</option>)}
             </select>
           </label>
         </div>
       </section>
-      <ul style={{ paddingLeft: 20, lineHeight: 1.6 }}>
-        <li>Name as many right answers as you can before the clock runs out.</li>
-        <li>Rare answers score more: a single for the obvious one, up to six for a deep cut.</li>
-        <li>Playing friends? If two of you give the same answer, it's a mix-up: you're both run out and nobody scores it.</li>
-      </ul>
+      <Legend />
     </div>
   );
 }
@@ -173,7 +161,9 @@ function RoomReveal({ view, send }: { view: View; send: (m: object) => void }) {
           {solo ? <><div className="total">{table[0]?.score ?? 0}</div><p style={{ margin: "4px 0 0" }}>runs</p></>
             : <h1>{table[0] ? `${table[0].you ? "You win" : `${table[0].name} wins`}` : "Game over"}</h1>}
         </div>
-      ) : (
+      ) : null}
+      {final && view.history && <ShareCard total={view.players.find(p => p.you)?.score ?? 0} rounds={view.history} />}
+      {!final && (
         <>
           <p className="muted small" style={{ margin: 0 }}>Round {view.round} of {view.settings.rounds}</p>
           <p className="prompt">{view.prompt}</p>

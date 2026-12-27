@@ -43,7 +43,11 @@ function Home() {
     const c = code.trim().toUpperCase();
     if (!ROOM_CODE.test(c)) return setError("Game codes are five letters.");
     // The same code can't be both kinds of game for long: ask which one it is
-    void fetch(`/api/which/${c}`).then(r => r.json()).then((w: { kind?: string }) => go(w.kind === "grid" ? `/g/${c}` : `/r/${c}`)).catch(() => go(`/r/${c}`));
+    // Mix-Up is single player for now, so only tic-tac-toe codes can be joined
+    void fetch(`/api/which/${c}`).then(r => r.json()).then((w: { kind?: string }) => {
+      if (w.kind === "grid") go(`/g/${c}`);
+      else setError(w.kind === "room" ? "Mix-Up is single player for now. Tap Play to start your own." : "No game with that code.");
+    }).catch(() => setError("Couldn't check that code. Try again."));
   };
   return (
     <Page>
@@ -52,7 +56,7 @@ function Home() {
         <p style={{ margin: 0 }}>The cricket game where the obvious answer scores a single and the deep cut scores six.</p>
       </div>
       <button className="btn" disabled={busy} onClick={() => void play()}>{busy ? "Setting up…" : "Play"}</button>
-      <p className="muted small" style={{ textAlign: "center" }}>Play alone, or share the code and take on friends</p>
+      <p className="muted small" style={{ textAlign: "center" }}>Name the rare ones, then share your score card</p>
       <section className="card ttt">
         <p className="muted small" style={{ margin: 0 }}>New</p>
         <h2>Cricket tic-tac-toe</h2>
@@ -64,7 +68,7 @@ function Home() {
         </div>
       </section>
       <section className="card">
-        <h2>Got a code?</h2>
+        <h2>Got a tic-tac-toe code?</h2>
         <form className="entry" onSubmit={join}>
           <input className="field" value={code} onChange={e => { setCode(e.target.value); setError(""); }} maxLength={5} placeholder="Five letters" aria-label="Game code"
             autoCapitalize="characters" autoComplete="off" style={{ textTransform: "uppercase", letterSpacing: "0.1em" }} />
@@ -76,7 +80,7 @@ function Home() {
         <h2>How it works</h2>
         <p className="small" style={{ marginTop: 0 }}>Each prompt has dozens of right answers: "Got Virat Kohli out in an international", "Played for both CSK and MI", "Hit a six at the 2011 World Cup".
           Name as many as you can before the clock runs out. The rarer the answer, the more runs it scores.</p>
-        <p className="small">Playing friends? Give the same answer as someone else and it's a mix-up: you're both run out.</p>
+        <p className="small">At the end you get a card of coloured squares, one per answer, to share. Red squares are your deep cuts.</p>
         <Legend />
       </section>
     </Page>

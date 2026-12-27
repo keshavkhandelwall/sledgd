@@ -51,7 +51,7 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
   if (path === "/api/teams") return json({ success: true, ...(await arena().table()) });
   // Which kind of game a typed code belongs to
   const w = path.match(/^\/api\/which\/([A-Z]{5})$/);
-  if (w && ROOM_CODE.test(w[1])) return json({ success: true, kind: await env.GRID.get(env.GRID.idFromName(w[1])).exists() ? "grid" : "room" });
+  if (w && ROOM_CODE.test(w[1])) return json({ success: true, kind: await env.GRID.get(env.GRID.idFromName(w[1])).exists() ? "grid" : await env.ROOM.get(env.ROOM.idFromName(w[1])).exists() ? "room" : null });
   // ── Tic-tac-toe ──
   if (path === "/api/grid" && request.method === "POST") {
     if (!validVisitor(body.visitor)) return fail("Bad request");
