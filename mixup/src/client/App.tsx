@@ -8,6 +8,8 @@ import { Legend, Page } from "./ui";
 import { HowTo } from "./Grid";
 import { TTT_SITE } from "./site";
 import { Match, TeamTable } from "./Match";
+import { Today } from "./Today";
+import { todaysScore } from "./todayStore";
 
 export function App() {
   const [path, setPath] = useState(location.pathname);
@@ -21,6 +23,7 @@ export function App() {
   const g = path.match(/^\/g\/([A-Za-z]{5})$/);
   if (g) return <GridGame key={g[1]} code={g[1].toUpperCase()} />;
   if (path === "/match") return <Match />;
+  if (path === "/today" && !TTT_SITE) return <Today />;
   return TTT_SITE ? <TicTacToeHome /> : <Home />;
 }
 
@@ -28,7 +31,8 @@ function Home() {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  async function play() {
+  const played = todaysScore();
+  async function party() {
     setBusy(true);
     try { go(`/r/${(await call<{ code: string }>("/api/room", { visitor: visitor() })).code}`); }
     catch (err) { setError((err as Error).message); setBusy(false); }
@@ -42,11 +46,11 @@ function Home() {
     e.preventDefault();
     const c = code.trim().toUpperCase();
     if (!ROOM_CODE.test(c)) return setError("Game codes are five letters.");
-    // The same code can't be both kinds of game for long: ask which one it is
-    // Mix-Up is single player for now, so only tic-tac-toe codes can be joined
+    // The same code can't be both kinds of game: ask which one it is
     void fetch(`/api/which/${c}`).then(r => r.json()).then((w: { kind?: string }) => {
       if (w.kind === "grid") go(`/g/${c}`);
-      else setError(w.kind === "room" ? "Mix-Up is single player for now. Tap Play to start your own." : "No game with that code.");
+      else if (w.kind === "room") go(`/r/${c}`);
+      else setError("No game with that code.");
     }).catch(() => setError("Couldn't check that code. Try again."));
   };
   return (
@@ -55,8 +59,29 @@ function Home() {
         <h1>Think rare.<br />Don't get run out.</h1>
         <p style={{ margin: 0 }}>The cricket game where the obvious answer scores a single and the deep cut scores six.</p>
       </div>
-      <button className="btn" disabled={busy} onClick={() => void play()}>{busy ? "Setting up…" : "Play"}</button>
-      <p className="muted small" style={{ textAlign: "center" }}>Name the rare ones, then share your score card</p>
+      <section className="card mode">
+        <p className="muted small" style={{ margin: 0 }}>Every day</p>
+        <h2>Today's Mix-Up</h2>
+        <p className="small" style={{ marginTop: 0 }}>Six prompts, the same for everyone. One answer each: the rarer it is, the more runs. Then share your over.</p>
+        <button className="btn" disabled={busy} onClick={() => go("/today")}>
+          {played?.done ? `Played today: ${played.runs} runs. See your over` : played ? "Finish today's over" : "Play today's over"}
+        </button>
+      </section>
+      <section className="card mode">
+        <p className="muted small" style={{ margin: 0 }}>With friends</p>
+        <h2>Mix-Up Party</h2>
+        <p className="small" style={{ marginTop: 0 }}>Make a room and send the code. Name as many answers as you can each round. Say the same answer as a friend and it's a wicket: no runs for either of you. Most runs wins.</p>
+        <button className="btn" disabled={busy} onClick={() => void party()}>{busy ? "Setting up…" : "Start a party"}</button>
+      </section>
+      <section className="card">
+        <h2>Got a code?</h2>
+        <form className="entry" onSubmit={join}>
+          <input className="field" value={code} onChange={e => { setCode(e.target.value); setError(""); }} maxLength={5} placeholder="Five letters" aria-label="Game code"
+            autoCapitalize="characters" autoComplete="off" style={{ textTransform: "uppercase", letterSpacing: "0.1em" }} />
+          <button className="btn" type="submit" disabled={code.trim().length !== 5}>Join</button>
+        </form>
+        {error && <p className="verdict bad" role="status" style={{ marginBottom: 0 }}>{error}</p>}
+      </section>
       <section className="card ttt">
         <p className="muted small" style={{ margin: 0 }}>New</p>
         <h2>Cricket tic-tac-toe</h2>
@@ -68,19 +93,9 @@ function Home() {
         </div>
       </section>
       <section className="card">
-        <h2>Got a tic-tac-toe code?</h2>
-        <form className="entry" onSubmit={join}>
-          <input className="field" value={code} onChange={e => { setCode(e.target.value); setError(""); }} maxLength={5} placeholder="Five letters" aria-label="Game code"
-            autoCapitalize="characters" autoComplete="off" style={{ textTransform: "uppercase", letterSpacing: "0.1em" }} />
-          <button className="btn" type="submit" disabled={code.trim().length !== 5}>Join</button>
-        </form>
-        {error && <p className="verdict bad" role="status" style={{ marginBottom: 0 }}>{error}</p>}
-      </section>
-      <section className="card">
-        <h2>How it works</h2>
+        <h2>How scoring works</h2>
         <p className="small" style={{ marginTop: 0 }}>Each prompt has dozens of right answers: "Got Virat Kohli out in an international", "Played for both CSK and MI", "Hit a six at the 2011 World Cup".
-          Name as many as you can before the clock runs out. The rarer the answer, the more runs it scores.</p>
-        <p className="small">At the end you get a card of coloured squares, one per answer, to share. Red squares are your deep cuts.</p>
+          The rarer the answer, the more runs it scores.</p>
         <Legend />
       </section>
     </Page>

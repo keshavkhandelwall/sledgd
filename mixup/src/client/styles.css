@@ -172,3 +172,9 @@ details summary::-webkit-details-marker { display: none; }
 .share .key { margin: 4px 0 14px; }
 .share-to { margin-top: 10px; }
 a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* Today's Mix-Up: the over as squares */
+.over { display: flex; gap: 6px; margin: 8px 0 4px; font-size: 22px; line-height: 1; }
+.over .dim { color: var(--dim); width: 1em; text-align: center; }
+.over.big { justify-content: center; font-size: 34px; gap: 8px; margin: 4px 0 8px; }
+.answer-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; font-weight: 700; font-size: 18px; }

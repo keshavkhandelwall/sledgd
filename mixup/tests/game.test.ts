@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import { WORD_PROMPTS } from "../../stumpd-backend/services/longshotWords.js";
-import { RUNS, scoreRound, validVisitor, cleanName, nameError, newCode, ROOM_CODE } from "../src/shared/game.ts";
+import { RUNS, scoreRound, validVisitor, cleanName, nameError, newCode, ROOM_CODE, indiaDay, dayNumber, untilTomorrow } from "../src/shared/game.ts";
 import { PlayerIndex, judgeWord, near, wordKey, wordTier, type PlayerRow } from "../src/shared/match.ts";
 import { deadlocked, fits, makeBoard, standInSquare, winner, type GridCat } from "../src/shared/grid.ts";
 
@@ -206,3 +206,12 @@ test("tic-tac-toe stand-in: finishes its line, blocks yours, else takes a useful
   assert.equal(standInSquare(["X", "O", "X", "X", "O", "O", "O", "X", null], "X", all.map((_, i) => i !== 8), r), null);
 });
 
+
+test("today's mix-up turns over at midnight in India", () => {
+  // 18:29 UTC is 23:59 in India; 18:30 UTC is midnight
+  assert.equal(indiaDay(Date.UTC(2026, 11, 27, 18, 29)), "2026-12-27");
+  assert.equal(indiaDay(Date.UTC(2026, 11, 27, 18, 30)), "2026-12-28");
+  assert.equal(dayNumber("2026-12-27"), 1);
+  assert.equal(dayNumber("2027-01-01"), 6);
+  assert.equal(untilTomorrow(Date.UTC(2026, 11, 27, 18, 0)), 30 * 60_000);
+});

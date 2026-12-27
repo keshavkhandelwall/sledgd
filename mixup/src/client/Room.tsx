@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { PACKS, TIER_NAMES, type Pack } from "../shared/game";
-import { saveName, savedName, visitor } from "./api";
+import { saveName, savedName, share, visitor } from "./api";
 import { feedback, go, useClock, type Feedback } from "./helpers";
 import { AnswerBox, Clock, Legend, Page, Tier } from "./ui";
 import { ShareCard } from "./ShareCard";
@@ -54,8 +54,7 @@ function useRoom(code: string, name: string) {
       ws.onclose = e => {
         if (closed) return;
         if (e.code === 1000 && e.reason === "Room closed") return setStatus("This game has closed. Start a new one from the home page.");
-        if (e.code === 1000 && e.reason === "Solo") return;
-        setStatus("Reconnecting…");
+                setStatus("Reconnecting…");
         timer = window.setTimeout(open, Math.min(8000, 500 * 2 ** retry++));
       };
     };
@@ -86,40 +85,56 @@ function Live({ code, name }: { code: string; name: string }) {
 }
 
 function Lobby({ view, send }: { view: View; send: (m: object) => void }) {
+  const [note, setNote] = useState("");
+  const link = `${location.origin}/r/${view.code}`;
   const s = view.settings;
   const toggle = (p: Pack) => {
     const packs = p === "all" ? ["all"] : s.packs.includes(p) ? s.packs.filter(x => x !== p) : [...s.packs.filter(x => x !== "all"), p];
     send({ t: "settings", packs: packs.length ? packs : ["all"], rounds: s.rounds, seconds: s.seconds });
   };
-  if (!view.host) return <p className="muted">Mix-Up is single player for now. Start your own game from the home page.</p>;
   return (
     <div>
       <div className="card hero">
-        <h1>Ready?</h1>
-        <p className="small" style={{ margin: "6px 0 0" }}>{s.rounds} rounds, {s.seconds} seconds each. Name as many right answers as you can. The rarer the answer, the more runs.</p>
+        <p className="muted small" style={{ margin: 0 }}>Mix-Up Party · game code</p>
+        <div className="code">{view.code}</div>
+        <p className="small" style={{ margin: "6px 0 12px" }}>Send the code to your friends and start once they are in. Up to 20 can play.</p>
+        <button className="btn quiet" onClick={() => void share(`Join my Mix-Up Party on Sledgd. Code ${view.code}\n${link}`).then(setNote)}>Invite friends</button>
+        {note && <p role="status" className="small" style={{ marginBottom: 0 }}>{note}</p>}
       </div>
-      <button className="btn" onClick={() => send({ t: "start" })}>Start</button>
+      {view.host ? <button className="btn" onClick={() => send({ t: "start" })}>{view.players.length > 1 ? `Start with ${view.players.length} players` : "Start"}</button>
+        : <p className="muted">Waiting for the host to start.</p>}
+      <section className="card">
+        <h2>Players ({view.players.length} of 20)</h2>
+        <ul className="players">
+          {view.players.map((p, i) => <li key={i}><span>{p.name}{p.you ? " (you)" : ""}{p.host ? " · host" : ""}</span><span className="muted small">{p.online ? "" : "away"}</span></li>)}
+        </ul>
+      </section>
       <section className="card">
         <h2>Prompts</h2>
         <div className="packs">
           {(Object.keys(PACKS) as Pack[]).map(p => (
-            <button key={p} aria-pressed={s.packs.includes(p)} onClick={() => toggle(p)}>{PACKS[p]}</button>
+            <button key={p} aria-pressed={s.packs.includes(p)} disabled={!view.host} onClick={() => toggle(p)}>{PACKS[p]}</button>
           ))}
         </div>
         <div className="row" style={{ marginTop: 14 }}>
           <label className="lbl">Rounds
-            <select className="field" value={s.rounds} onChange={e => send({ t: "settings", ...s, rounds: Number(e.target.value) })} style={{ marginTop: 6 }}>
+            <select className="field" value={s.rounds} disabled={!view.host} onChange={e => send({ t: "settings", ...s, rounds: Number(e.target.value) })} style={{ marginTop: 6 }}>
               {[3, 5, 8, 10].map(n => <option key={n} value={n}>{n}</option>)}
             </select>
           </label>
           <label className="lbl">Seconds a round
-            <select className="field" value={s.seconds} onChange={e => send({ t: "settings", ...s, seconds: Number(e.target.value) })} style={{ marginTop: 6 }}>
+            <select className="field" value={s.seconds} disabled={!view.host} onChange={e => send({ t: "settings", ...s, seconds: Number(e.target.value) })} style={{ marginTop: 6 }}>
               {[30, 40, 60].map(n => <option key={n} value={n}>{n}</option>)}
             </select>
           </label>
         </div>
       </section>
-      <Legend />
+      <ul style={{ paddingLeft: 20, lineHeight: 1.6 }}>
+        <li>Each round, name as many right answers as you can before the clock runs out.</li>
+        <li>Rare answers score more: a single for the obvious one, up to six for a deep cut.</li>
+        <li>Same answer as someone else? That's a wicket: neither of you scores it.</li>
+        <li>Most runs after the last round wins.</li>
+      </ul>
     </div>
   );
 }
@@ -182,7 +197,7 @@ function RoomReveal({ view, send }: { view: View; send: (m: object) => void }) {
             <ul className="answers">
               {p.answers.map(a => (
                 <li key={a.key}>
-                  <span className={a.mixup.length ? "gone" : ""}>{a.name}{a.mixup.length > 0 && <span className="muted small"> · mix-up with {a.mixup.join(", ")}</span>}</span>
+                  <span className={a.mixup.length ? "gone" : ""}>{a.name}{a.mixup.length > 0 && <span className="muted small"> · wicket: {a.mixup.join(", ")} said it too</span>}</span>
                   <Tier tier={a.tier} out={a.mixup.length > 0} />
                 </li>
               ))}
@@ -196,7 +211,7 @@ function RoomReveal({ view, send }: { view: View; send: (m: object) => void }) {
         final ? <div className="row"><button className="btn" onClick={() => send({ t: "again" })}>Play again</button><button className="btn quiet" onClick={() => go("/")}>Leave</button></div>
           : <button className="btn" onClick={() => send({ t: "next" })}>{last ? "See the final scores" : "Next round"}</button>
       ) : <p className="muted">{final ? "The host can start another game." : "Waiting for the host."}</p>}
-      {!solo && <p className="muted small">Scores: {TIER_NAMES.join(", ").toLowerCase()} are 1, 2, 3, 4 and 6 runs. A mix-up scores nothing.</p>}
+      {!solo && <p className="muted small">Scores: {TIER_NAMES.join(", ").toLowerCase()} are 1, 2, 3, 4 and 6 runs. A wicket scores nothing.</p>}
     </div>
   );
 }

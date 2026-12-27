@@ -2,7 +2,9 @@
  * Mix-Up's server: every game is a room, alone or with friends. Everything else is the site's files.
  * Answers are marked in the room, so the browser never holds the answer lists.
  */
-import { ROOM_CODE, newCode, validVisitor } from "../shared/game";
+import { MAX_GUESS, ROOM_CODE, TODAY_BALLS, dayNumber, indiaDay, newCode, validVisitor } from "../shared/game";
+import { bank } from "./bank";
+import { todaysPrompts } from "./today";
 
 export { Room } from "./room";
 export { Grid } from "./grid";
@@ -44,6 +46,21 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
   if (m) {
     if (!ROOM_CODE.test(m[1])) return fail("No such room", 404);
     return env.ROOM.get(env.ROOM.idFromName(m[1])).fetch(request);
+  }
+  // ── Today's Mix-Up ──
+  if (path === "/api/today" && request.method === "GET") {
+    const day = indiaDay(), b = await bank(env.ASSETS);
+    const balls = await Promise.all((await todaysPrompts(env.ASSETS, day)).map(async id => { const p = await b.prompt(id); return { text: p.text, kind: p.kind }; }));
+    return json({ success: true, day, number: dayNumber(day), balls });
+  }
+  if (path === "/api/today/guess" && request.method === "POST") {
+    // Today, or yesterday for an over started just before midnight
+    const day = String(body.day), ball = Number(body.ball), guess = typeof body.guess === "string" ? body.guess.slice(0, MAX_GUESS) : "";
+    if (![indiaDay(), indiaDay(Date.now() - 3_600_000)].includes(day) || !Number.isInteger(ball) || ball < 0 || ball >= TODAY_BALLS || !guess.trim()) return fail("Bad request");
+    const ids = await todaysPrompts(env.ASSETS, day);
+    if (!ids[ball]) return fail("Bad request");
+    const verdict = (await (await bank(env.ASSETS)).prompt(ids[ball])).judge(guess);
+    return json({ success: true, ...verdict });
   }
   // ── Random opponents and the team table ──
   const arena = () => env.ARENA.get(env.ARENA.idFromName("main"));

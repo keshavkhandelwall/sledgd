@@ -34,7 +34,7 @@ export function Credit() {
 }
 
 export const Tier = ({ tier, out }: { tier: number; out?: boolean }) =>
-  out ? <span className="tier out" title="Mix-up: run out">RO</span> : <span className={`tier t${tier}`} title={TIER_NAMES[tier]}>{RUNS[tier]}</span>;
+  out ? <span className="tier out" title="Wicket: someone else said it too">W</span> : <span className={`tier t${tier}`} title={TIER_NAMES[tier]}>{RUNS[tier]}</span>;
 
 export function Legend() {
   return (

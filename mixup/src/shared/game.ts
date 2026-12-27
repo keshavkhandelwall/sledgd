@@ -6,8 +6,21 @@
 
 export const RUNS = [1, 2, 3, 4, 6] as const;
 export const TIER_NAMES = ["Single", "Two", "Three", "Four", "Six"] as const;
-/** Phase one: Mix-Up is played alone. Multiplayer comes back after launch by setting this to false. */
-export const SOLO_ONLY = true;
+/** Today's Mix-Up: an over of six prompts, one answer each */
+export const TODAY_BALLS = 6;
+export const TODAY_SECONDS = 30;
+/** Wrong names allowed on one ball before it's a dot */
+export const TODAY_TRIES = 3;
+const FIRST_DAY = Date.UTC(2026, 11, 27);
+/** Today's date in India, as YYYY-MM-DD: the daily game turns over at midnight there */
+export const indiaDay = (now = Date.now()) => new Date(now + 5.5 * 3_600_000).toISOString().slice(0, 10);
+/** Today's Mix-Up #1 was 27 December 2026 */
+export const dayNumber = (day: string) => Math.round((Date.parse(`${day}T00:00:00Z`) - FIRST_DAY) / 86_400_000) + 1;
+/** Milliseconds until the next day's game */
+export const untilTomorrow = (now = Date.now()) => {
+  const india = now + 5.5 * 3_600_000;
+  return 86_400_000 - (india % 86_400_000);
+};
 export const MAX_ANSWERS = 60;           // per player per round
 export const MAX_GUESS = 60;             // characters
 export const ROOM_MAX_PLAYERS = 20;

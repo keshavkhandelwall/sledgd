@@ -1,10 +1,10 @@
 /**
- * A game: alone, or with up to 20 friends on one code. The host picks the packs, rounds and
+ * Mix-Up Party: up to 20 friends on one code. The host picks the packs, rounds and
  * clock. Everyone sees the same prompt at the same moment; answers two players share are mix-ups.
  * One Durable Object per room, talking over WebSockets that can sleep between messages.
  */
 import { DurableObject } from "cloudflare:workers";
-import { MAX_ANSWERS, MAX_GUESS, PACKS, PACK_WEIGHT, ROOM_MAX_PLAYERS, SOLO_ONLY, cleanName, nameError, scoreRound, validVisitor, type Graded, type Pack, type Scored } from "../shared/game";
+import { MAX_ANSWERS, MAX_GUESS, PACKS, PACK_WEIGHT, ROOM_MAX_PLAYERS, cleanName, nameError, scoreRound, validVisitor, type Graded, type Pack, type Scored } from "../shared/game";
 import { bank } from "./bank";
 
 export interface RoomPlayer { visitor: string; name: string; score: number; online: boolean }
@@ -81,12 +81,6 @@ export class Room extends DurableObject<Env> {
         if (bad) return tell(bad);
         if (me) { me.name = name; me.online = true; }
         else {
-          // Phase one is single player: only the person who started the game can play in it
-          if (SOLO_ONLY && visitor !== room.host) {
-            tell("Mix-Up is single player for now. Start your own game from the home page.");
-            ws.close(1000, "Solo");
-            return;
-          }
           if (room.players.length >= ROOM_MAX_PLAYERS) return tell("This room is full");
           if (room.phase === "final") return tell("This game has finished. Ask the host to start another.");
           room.players.push({ visitor, name, score: 0, online: true });

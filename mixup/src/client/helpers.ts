@@ -41,3 +41,8 @@ export function feedback(status: string, name: string | undefined, typed: string
     default: return { text: "Couldn't check that. Try again.", good: false };
   }
 }
+
+/** One square per answer, coloured like the run badges: the rarer the answer, the hotter the square */
+export const SQUARE: Record<number, string> = { 1: "⬜", 2: "🟦", 3: "🟪", 4: "🟧", 6: "🟥" };
+export const NOTHING = "⬛";
+export const SQUARE_KEY = "⬜ 1 · 🟦 2 · 🟪 3 · 🟧 4 · 🟥 6 (deep cut)";
