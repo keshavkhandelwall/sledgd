@@ -20,9 +20,10 @@ export function App() {
   }, []);
   const m = path.match(/^\/r\/([A-Za-z]{5})$/);
   if (m) return <Room key={m[1]} code={m[1].toUpperCase()} />;
+  // Tic-tac-toe lives on its own site; Mix-Up's is just Mix-Up
   const g = path.match(/^\/g\/([A-Za-z]{5})$/);
-  if (g) return <GridGame key={g[1]} code={g[1].toUpperCase()} />;
-  if (path === "/match") return <Match />;
+  if (g && TTT_SITE) return <GridGame key={g[1]} code={g[1].toUpperCase()} />;
+  if (path === "/match" && TTT_SITE) return <Match />;
   if (path === "/today" && !TTT_SITE) return <Today />;
   return TTT_SITE ? <TicTacToeHome /> : <Home />;
 }
@@ -37,20 +38,13 @@ function Home() {
     try { go(`/r/${(await call<{ code: string }>("/api/room", { visitor: visitor() })).code}`); }
     catch (err) { setError((err as Error).message); setBusy(false); }
   }
-  async function tictactoe(local: boolean) {
-    setBusy(true);
-    try { go(`/g/${(await call<{ code: string }>("/api/grid", { visitor: visitor(), local })).code}`); }
-    catch (err) { setError((err as Error).message); setBusy(false); }
-  }
   const join = (e: FormEvent) => {
     e.preventDefault();
     const c = code.trim().toUpperCase();
-    if (!ROOM_CODE.test(c)) return setError("Game codes are five letters.");
-    // The same code can't be both kinds of game: ask which one it is
+    if (!ROOM_CODE.test(c)) return setError("Party codes are five letters.");
     void fetch(`/api/which/${c}`).then(r => r.json()).then((w: { kind?: string }) => {
-      if (w.kind === "grid") go(`/g/${c}`);
-      else if (w.kind === "room") go(`/r/${c}`);
-      else setError("No game with that code.");
+      if (w.kind === "room") go(`/r/${c}`);
+      else setError("No party with that code.");
     }).catch(() => setError("Couldn't check that code. Try again."));
   };
   return (
@@ -74,23 +68,13 @@ function Home() {
         <button className="btn" disabled={busy} onClick={() => void party()}>{busy ? "Setting up…" : "Start a party"}</button>
       </section>
       <section className="card">
-        <h2>Got a code?</h2>
+        <h2>Got a party code?</h2>
         <form className="entry" onSubmit={join}>
-          <input className="field" value={code} onChange={e => { setCode(e.target.value); setError(""); }} maxLength={5} placeholder="Five letters" aria-label="Game code"
+          <input className="field" value={code} onChange={e => { setCode(e.target.value); setError(""); }} maxLength={5} placeholder="Five letters" aria-label="Party code"
             autoCapitalize="characters" autoComplete="off" style={{ textTransform: "uppercase", letterSpacing: "0.1em" }} />
           <button className="btn" type="submit" disabled={code.trim().length !== 5}>Join</button>
         </form>
         {error && <p className="verdict bad" role="status" style={{ marginBottom: 0 }}>{error}</p>}
-      </section>
-      <section className="card ttt">
-        <p className="muted small" style={{ margin: 0 }}>New</p>
-        <h2>Cricket tic-tac-toe</h2>
-        <p className="small" style={{ marginTop: 0 }}>Name a player who fits the row and the column to take the square. CSK and Australia? Watson. Three in a row wins.</p>
-        <div className="row">
-          <button className="btn" disabled={busy} onClick={() => go("/match")}>Random opponent</button>
-          <button className="btn quiet" disabled={busy} onClick={() => void tictactoe(false)}>Play a friend online</button>
-          <button className="btn quiet" disabled={busy} onClick={() => void tictactoe(true)}>Two players, one phone</button>
-        </div>
       </section>
       <section className="card">
         <h2>How scoring works</h2>
