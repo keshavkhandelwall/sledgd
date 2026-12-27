@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { RUNS, TODAY_SECONDS, TODAY_TRIES, untilTomorrow } from "../shared/game";
 import { call } from "./api";
 import { NOTHING, SQUARE, SQUARE_KEY, feedback, go, useClock, type Feedback } from "./helpers";
-import { ShareButtons } from "./ShareCard";
+import { ShareButtons } from "./ShareButtons";
 import { keep, load, total, type Ball } from "./todayStore";
 import { AnswerBox, Clock, Legend, Page, Tier } from "./ui";
 

@@ -3,14 +3,12 @@ import { PACKS, TIER_NAMES, type Pack } from "../shared/game";
 import { saveName, savedName, share, visitor } from "./api";
 import { feedback, go, useClock, type Feedback } from "./helpers";
 import { AnswerBox, Clock, Legend, Page, Tier } from "./ui";
-import { ShareCard } from "./ShareCard";
 
 type View = {
   code: string; you: string; host: boolean; players: { name: string; score: number; online: boolean; host: boolean; you: boolean; done: boolean; found: number }[];
   settings: { packs: Pack[]; rounds: number; seconds: number }; phase: "lobby" | "round" | "reveal" | "final"; round: number; prompt: string | null; kind: string | null;
   endsAt: number; now: number; mine: { key: string; name: string; tier: number }[] | null;
   reveal: { name: string; you: boolean; runs: number; answers: { key: string; name: string; tier: number; runs: number; mixup: string[] }[] }[] | null;
-  history: { prompt: string; runs: number[] }[] | null;
 };
 
 export function Room({ code }: { code: string }) {
@@ -177,7 +175,6 @@ function RoomReveal({ view, send }: { view: View; send: (m: object) => void }) {
             : <h1>{table[0] ? `${table[0].you ? "You win" : `${table[0].name} wins`}` : "Game over"}</h1>}
         </div>
       ) : null}
-      {final && view.history && <ShareCard total={view.players.find(p => p.you)?.score ?? 0} rounds={view.history} />}
       {!final && (
         <>
           <p className="muted small" style={{ margin: 0 }}>Round {view.round} of {view.settings.rounds}</p>

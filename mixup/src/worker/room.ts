@@ -14,16 +14,12 @@ interface RoomData {
   phase: "lobby" | "round" | "reveal" | "final";
   round: number; prompt: { id: number; text: string; kind: string } | null; endsAt: number;
   answers: Record<string, Graded[]>; done: string[]; scored: Record<string, Scored[]> | null; used: number[]; touched: number;
-  /** Each round's scored answers per player, for the share card at the end */
-  history?: Record<string, { prompt: string; runs: number[] }[]>;
 }
 /** What one player is sent: their own answers while the round runs, everyone's at the reveal */
 export interface RoomView {
   code: string; you: string; host: boolean; players: { name: string; score: number; online: boolean; host: boolean; you: boolean; done: boolean; found: number }[];
   settings: RoomSettings; phase: RoomData["phase"]; round: number; prompt: string | null; kind: string | null; endsAt: number; now: number;
   mine: Graded[] | null; reveal: { name: string; you: boolean; answers: Scored[]; runs: number }[] | null;
-  /** Your rounds so far, once the game is over */
-  history: { prompt: string; runs: number[] }[] | null;
 }
 
 const ROUNDS = [3, 5, 8, 10], SECONDS = [30, 40, 60];
@@ -49,7 +45,7 @@ export class Room extends DurableObject<Env> {
     if (await this.load()) return false;
     this.data = {
       code, host, players: [], settings: { packs: ["all"], rounds: 5, seconds: 40 }, phase: "lobby", round: 0, prompt: null, endsAt: 0,
-      answers: {}, done: [], scored: null, used: [], touched: Date.now(), history: {},
+      answers: {}, done: [], scored: null, used: [], touched: Date.now(),
     };
     await this.save();
     await this.ctx.storage.setAlarm(Date.now() + IDLE_MS);
@@ -107,7 +103,7 @@ export class Room extends DurableObject<Env> {
       }
       case "again": {
         if (!isHost || room.phase !== "final") return;
-        Object.assign(room, { phase: "lobby", round: 0, prompt: null, answers: {}, done: [], scored: null, history: {} });
+        Object.assign(room, { phase: "lobby", round: 0, prompt: null, answers: {}, done: [], scored: null });
         for (const p of room.players) p.score = 0;
         break;
       }
@@ -217,12 +213,7 @@ export class Room extends DurableObject<Env> {
     const names = Object.fromEntries(room.players.map(p => [p.visitor, p.name]));
     const everyone = Object.fromEntries(room.players.map(p => [p.visitor, room.answers[p.visitor] ?? []]));
     room.scored = scoreRound(everyone, names);
-    room.history ??= {};
-    for (const p of room.players) {
-      const mine = room.scored[p.visitor] ?? [];
-      p.score += mine.reduce((n, a) => n + a.runs, 0);
-      (room.history[p.visitor] ??= []).push({ prompt: room.prompt?.text ?? "", runs: mine.map(a => a.runs) });
-    }
+    for (const p of room.players) p.score += (room.scored[p.visitor] ?? []).reduce((n, a) => n + a.runs, 0);
     room.phase = "reveal";
   }
 
@@ -237,7 +228,6 @@ export class Room extends DurableObject<Env> {
       mine: room.phase === "round" ? room.answers[visitor] ?? [] : null,
       reveal: show && room.scored ? room.players.map(p => ({ name: p.name, you: p.visitor === visitor, answers: room.scored![p.visitor] ?? [], runs: (room.scored![p.visitor] ?? []).reduce((n, a) => n + a.runs, 0) }))
         .sort((a, b) => b.runs - a.runs) : null,
-      history: room.phase === "final" ? room.history?.[visitor] ?? [] : null,
     };
   }
 
