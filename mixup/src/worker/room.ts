@@ -4,7 +4,7 @@
  * One Durable Object per room, talking over WebSockets that can sleep between messages.
  */
 import { DurableObject } from "cloudflare:workers";
-import { MAX_ANSWERS, MAX_GUESS, PACKS, ROOM_MAX_PLAYERS, cleanName, nameError, scoreRound, validVisitor, type Graded, type Pack, type Scored } from "../shared/game";
+import { MAX_ANSWERS, MAX_GUESS, PACKS, PACK_WEIGHT, ROOM_MAX_PLAYERS, cleanName, nameError, scoreRound, validVisitor, type Graded, type Pack, type Scored } from "../shared/game";
 import { bank } from "./bank";
 
 export interface RoomPlayer { visitor: string; name: string; score: number; online: boolean }
@@ -39,6 +39,8 @@ export class Room extends DurableObject<Env> {
   }
 
   /** Called once by the Worker when the code is handed out */
+  async exists() { return !!(await this.load()); }
+
   async create(code: string, host: string) {
     if (await this.load()) return false;
     this.data = {
@@ -175,11 +177,17 @@ export class Room extends DurableObject<Env> {
     const room = this.data!;
     const b = await bank(this.env.ASSETS);
     const fresh = (ids: number[]) => ids.filter(id => !room.used.includes(id));
-    const { known, deep } = b.idsFor(room.settings.packs);
     const random = () => crypto.getRandomValues(new Uint32Array(1))[0];
-    // Four rounds in five from the well-known prompts; the fifth can be a deep cut
-    let pool = fresh(random() % 5 === 0 && deep.length ? deep : known);
-    if (!pool.length) pool = fresh([...known, ...deep]);
+    // First the pack, weighted so IPL turns up most and overseas leagues least; then the prompt
+    const groups = [...b.idsFor(room.settings.packs)]
+      .map(([pack, g]) => ({ pack, known: fresh(g.known), deep: fresh(g.deep), weight: PACK_WEIGHT[pack as keyof typeof PACK_WEIGHT] ?? 5 }))
+      .filter(g => g.known.length + g.deep.length);
+    let roll = random() % Math.max(1, groups.reduce((n, g) => n + g.weight, 0));
+    const group = groups.find(g => (roll -= g.weight) < 0) ?? groups[0];
+    // Four rounds in five from the well-known prompts; the fifth can be a deep cut (never an overseas league's)
+    const deepCut = random() % 5 === 0 && group?.pack !== "leagues";
+    let pool = group ? (deepCut && group.deep.length) || !group.known.length ? group.deep : group.known : [];
+    if (!pool.length) pool = groups.flatMap(g => [...g.known, ...g.deep]);
     if (!pool.length) return "No prompts left in these packs";
     // Skip prompts with very few answers: a game needs room to manoeuvre
     let pick = 0;

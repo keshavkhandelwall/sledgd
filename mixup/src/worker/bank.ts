@@ -5,6 +5,7 @@
 import { WORD_PROMPTS } from "../../../stumpd-backend/services/longshotWords.js";
 import { PlayerIndex, judgeWord, wordKey, type PlayerRow, type Verdict, type WordAnswer } from "../shared/match";
 import type { Pack } from "../shared/game";
+import type { GridCat } from "../shared/grid";
 
 export interface Prompt { id: number; text: string; kind: "player" | "word"; size: number; judge(guess: string): Verdict }
 /** [id, shard, pack, kind, women, answers, well known] */
@@ -65,11 +66,23 @@ export class Bank {
   }
 
   /** Prompts a game can draw from: the well-known ones, and the rest */
-  idsFor(packs: Pack[]): { known: number[]; deep: number[] } {
+  private grid: Promise<GridCat[]> | null = null;
+  /** Tic-tac-toe headings, read the first time a board is needed */
+  gridCats() {
+    this.grid ??= read(this.assets, "/_bank/grid.json") as Promise<GridCat[]>;
+    return this.grid;
+  }
+
+  /** The prompts in these packs, grouped by pack so a game can lean towards the popular ones */
+  idsFor(packs: Pack[]): Map<string, { known: number[]; deep: number[] }> {
     const all = packs.includes("all"), want = new Set(packs);
-    const rows = this.rows.filter(([, , pack, , women]) => all || want.has(pack as Pack) || (women === 1 && want.has("women")));
-    const words = [...this.words].filter(([, w]) => all || want.has(w.pack) || (w.women && want.has("women"))).map(([id]) => id);
-    return { known: [...rows.filter(r => r[6]).map(r => r[0]), ...words], deep: rows.filter(r => !r[6]).map(r => r[0]) };
+    const out = new Map<string, { known: number[]; deep: number[] }>();
+    const group = (pack: string) => out.get(pack) ?? out.set(pack, { known: [], deep: [] }).get(pack)!;
+    for (const [id, , pack, , women, , known] of this.rows)
+      if (all || want.has(pack as Pack) || (women === 1 && want.has("women"))) group(pack)[known ? "known" : "deep"].push(id);
+    for (const [id, w] of this.words)
+      if (all || want.has(w.pack) || (w.women && want.has("women"))) group(w.pack).known.push(id);
+    return out;
   }
 }
 

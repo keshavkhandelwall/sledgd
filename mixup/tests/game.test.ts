@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import { WORD_PROMPTS } from "../../stumpd-backend/services/longshotWords.js";
-import { RUNS, scoreRound, validVisitor, cleanName, nameError } from "../src/shared/game.ts";
+import { RUNS, scoreRound, validVisitor, cleanName, nameError, newCode, ROOM_CODE } from "../src/shared/game.ts";
 import { PlayerIndex, judgeWord, near, wordKey, wordTier, type PlayerRow } from "../src/shared/match.ts";
+import { deadlocked, fits, makeBoard, winner, type GridCat } from "../src/shared/grid.ts";
 
 const BANK = new URL("../public/_bank/", import.meta.url);
 const read = (name: string) => JSON.parse(readFileSync(new URL(name, BANK), "utf8"));
@@ -139,3 +140,56 @@ test("names and visitors", () => {
   assert.equal(nameError(""), "Enter a name");
   assert.equal(nameError("x".repeat(21)), "Keep your name to 20 letters");
 });
+
+test("tic-tac-toe: every board is answerable, and the headings mean what they say", () => {
+  const cats: GridCat[] = read("grid.json");
+  const players: PlayerRow[] = read("players.json");
+  const who = (name: string) => players.findIndex(p => p[0] === name);
+  const cat = (label: string) => cats.find(c => c.label === label)!;
+  const has = (label: string, name: string) => cat(label).ids.includes(who(name));
+  assert.ok(fits(cat("CSK"), cat("Australia")).includes(who("Shane Watson")));
+  assert.ok(has("MI", "Rohit Sharma") && has("Won the IPL", "Rohit Sharma") && has("IPL hat-trick", "Rohit Sharma"));
+  assert.ok(has("RCB", "AB de Villiers") && has("South Africa", "AB de Villiers") && !has("Won the IPL", "AB de Villiers"));
+  assert.ok(!has("CSK", "Virat Kohli"));
+  let seed = 7;
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let n = 0; n < 200; n++) {
+    const b = makeBoard(cats, random);
+    assert.equal(new Set([...b.rows, ...b.cols]).size, 6, "six different headings");
+    for (const r of b.rows) for (const c of b.cols)
+      assert.ok(fits(cats[r], cats[c]).filter(id => id < 2500).length >= 3, `${cats[r].label} x ${cats[c].label}`);
+  }
+  assert.deepEqual(winner(["X", "X", "X", null, "O", "O", null, null, null])?.mark, "X");
+  assert.deepEqual(winner(["X", "O", null, null, "O", "X", null, "O", null])?.line, [1, 4, 7]);
+  assert.equal(winner(["X", "O", "X", "X", "O", "O", "O", "X", "X"]), null);
+});
+
+test("tic-tac-toe: a game nobody can win any more is a draw straight away", () => {
+  const all = Array(9).fill(true);
+  // X O X / X O O / O X _ : the last square can't make a line for anyone
+  assert.ok(deadlocked(["X", "O", "X", "X", "O", "O", "O", "X", null], all));
+  // X O O / _ X O / O X _ : O can still finish the right-hand column
+  assert.ok(!deadlocked(["X", "O", "O", null, "X", "O", "O", "X", null], all));
+  // Three empty squares, but every line already holds both marks
+  assert.ok(deadlocked(["X", "O", null, "O", "X", "X", null, "X", "O"].map((m, i) => (i === 6 ? null : m)) as ("X" | "O" | null)[], all.map((_, i) => i !== 2)));
+  assert.ok(deadlocked(["X", "O", "X", "O", "O", "X", "X", "X", "O"], all), "full board");
+  // Squares nobody can answer any more count as blocked
+  const empty = Array(9).fill(null);
+  assert.ok(!deadlocked(empty, all));
+  assert.ok(deadlocked(empty, all.map((_, i) => i % 2 === 0 ? false : true)), "corners and centre unanswerable: no line left");
+  assert.ok(!deadlocked(empty, all.map((_, i) => i !== 4)), "only the centre dead: the edges still make lines");
+});
+
+test("game codes: five allowed letters, every letter about equally likely", () => {
+  const codes = Array.from({ length: 200_000 }, newCode);
+  assert.ok(codes.every(c => ROOM_CODE.test(c)));
+  const counts = new Map<string, number>();
+  for (const c of codes) for (const ch of c) counts.set(ch, (counts.get(ch) ?? 0) + 1);
+  assert.equal(counts.size, 24);
+  const each = (200_000 * 5) / 24;
+  for (const [ch, n] of counts) assert.ok(Math.abs(n - each) / each < 0.03, `${ch} comes up ${n} times, expected about ${Math.round(each)}`);
+  // 200,000 codes out of ~8 million: some repeats are expected (birthday maths), which is why creation checks and retries
+  const repeats = codes.length - new Set(codes).size;
+  assert.ok(repeats < 4000, `${repeats} repeats`);
+});
+

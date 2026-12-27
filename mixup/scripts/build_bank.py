@@ -591,6 +591,10 @@ def main():
     teams = team_prompts(RAW)
     (OUT / "teams.json").write_text(json.dumps(teams, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(len(teams), "country prompts")
+    # Tic-tac-toe: the row and column headings, each with every man who fits it
+    grid = grid_categories(facts, by_grp, sex_of, index)
+    (OUT / "grid.json").write_text(json.dumps(grid, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(len(grid), "grid headings")
     for p in prompts:
         del p["ids"]
     by_pack = Counter(p["p"] for p in prompts)
@@ -739,12 +743,54 @@ def fun_prompts(ask, facts, index, display, nation, sex_of, everyone):
     life("married", "Is married to another cricketer", pick(wd["spouse"], lambda r: r.get("sci") or r.get("occLabel") == "cricketer"), least=6)
 
 
+GRID_IPL = {"Chennai Super Kings": "CSK", "Mumbai Indians": "MI", "Royal Challengers Bengaluru": "RCB", "Kolkata Knight Riders": "KKR",
+            "Rajasthan Royals": "RR", "Sunrisers Hyderabad": "SRH", "Delhi Capitals": "DC", "Punjab Kings": "PBKS", "Gujarat Titans": "GT",
+            "Lucknow Super Giants": "LSG", "Deccan Chargers": "Deccan Chargers"}
+GRID_NATIONS = ["India", "Australia", "England", "Pakistan", "South Africa", "New Zealand", "Sri Lanka", "West Indies", "Bangladesh"]
+
+
+def grid_categories(facts, by_grp, sex_of, index):
+    """Headings for cricket tic-tac-toe: IPL sides, countries, and things a player has done. Men only for now.
+    Each comes with the players who fit it (as positions in players.json, best known first)."""
+    men = lambda ids: sorted(index[p] for p in ids if p in index and sex_of.get(p) == "male")
+    union = lambda keys: set().union(*(facts[k] for k in keys)) if keys else set()
+    out = []
+
+    def cat(group, label, ids, full=None):
+        ids = men(ids)
+        if len(ids) >= 8:
+            out.append({"id": len(out), "g": group, "label": label, "full": full or label, "ids": ids})
+    for team, short in GRID_IPL.items():
+        cat("ipl", short, facts["played", "IPL", team], f"Played for {team}")
+    for t in GRID_NATIONS:
+        cat("nation", t, union([("played", f, "male", t) for f in ("Test", "ODI", "T20")]), f"Played international cricket for {t}")
+    ipl_teams = [k[2] for k in facts if len(k) == 3 and k[0] == "played" and k[1] == "IPL"]
+    feats = [
+        ("Won the IPL", facts["champion", "IPL"], "Was in an IPL-winning side (played the final)"),
+        ("IPL hundred", union([("hundred", "IPL", t) for t in ipl_teams]), "Scored a hundred in the IPL"),
+        ("IPL hat-trick", facts["quirk", "IPL", "male", "hattrick"], "Took a hat-trick in the IPL"),
+        ("100+ IPL games", {p for p, c in by_grp.items() if c["IPL"] >= 100}, "Has played 100 or more IPL matches"),
+        ("Test hundred", union([("hundred", "Test", "male", t) for t in GRID_NATIONS + ["Zimbabwe", "Ireland"]]), "Scored a Test hundred (since 2002)"),
+        ("ODI hundred", union([("hundred", "ODI", "male", t) for t in GRID_NATIONS + ["Zimbabwe", "Ireland"]]), "Scored an ODI hundred (since 2002)"),
+        ("Test five-for", union([("five", "Test", "male", t) for t in GRID_NATIONS + ["Zimbabwe", "Ireland"]]), "Took five wickets in a Test innings (since 2002)"),
+        ("Played an ODI World Cup", union([k for k in facts if len(k) == 4 and k[:3] == ("played", "event", "World Cup")]), "Played at a men's ODI World Cup (2003 on)"),
+        ("Played a T20 World Cup", union([k for k in facts if len(k) == 4 and k[:3] == ("played", "event", "T20 World Cup")]), "Played at a men's T20 World Cup"),
+        ("International hat-trick", facts["quirk", "intl", "male", "hattrick"], "Took a hat-trick in an international"),
+        ("Golden duck in the IPL", facts["quirk", "IPL", "male", "goldenDuck"], "Was out first ball in the IPL"),
+        ("Played in the PSL", facts["league", "PSL"], "Has played in the Pakistan Super League"),
+        ("Played in the BBL", facts["league", "BBL"], "Has played in Australia's Big Bash League"),
+    ]
+    for label, ids, full in feats:
+        cat("feat", label, ids, full)
+    return out
+
+
 def well_known(prompts):
     """The prompts most games are drawn from: plenty of answers, and among the best known of their kind.
     The rest still turn up now and then, for the deep cuts."""
     good = [p for p in prompts if len(p["a"]) >= 15 and p["k"] not in ("caughtBy", "season", "seasonFeat", "nation", "both")]
     known = set()
-    families = [(lambda p: p["p"] == "stars" and not p["w"], 0.3), (lambda p: p["p"] == "ipl" and not p["w"], 0.4),
+    families = [(lambda p: p["p"] == "stars" and not p["w"], 0.3), (lambda p: p["p"] == "ipl" and not p["w"], 0.8),
                 (lambda p: p["p"] == "nations" and not p["w"], 0.4), (lambda p: p["p"] == "cups" and not p["w"], 0.4),
                 (lambda p: p["p"] == "grounds", 0.3), (lambda p: p["p"] == "leagues" and not p["w"], 0.3), (lambda p: p["w"] == 1, 0.12),
                 (lambda p: p["p"] == "fun" and not p["w"] and p["k"] != "hometown", 0.7)]

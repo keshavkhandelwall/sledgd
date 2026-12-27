@@ -2,17 +2,14 @@
  * Mix-Up's server: every game is a room, alone or with friends. Everything else is the site's files.
  * Answers are marked in the room, so the browser never holds the answer lists.
  */
-import { ROOM_CODE, validVisitor } from "../shared/game";
+import { ROOM_CODE, newCode, validVisitor } from "../shared/game";
 
 export { Room } from "./room";
+export { Grid } from "./grid";
+export { Arena } from "./arena";
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const fail = (error: string, status = 400) => json({ success: false, error }, status);
-
-function randomCode(alphabet: string, length: number) {
-  const bytes = crypto.getRandomValues(new Uint8Array(length));
-  return [...bytes].map(b => alphabet[b % alphabet.length]).join("");
-}
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -35,10 +32,11 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
   // ── Rooms ──
   if (path === "/api/room" && request.method === "POST") {
     if (!validVisitor(body.visitor)) return fail("Bad request");
-    for (let tries = 0; tries < 5; tries++) {
-      const code = randomCode("ABCDEFGHJKLMNPQRSTUVWXYZ", 5);
-      const stub = env.ROOM.get(env.ROOM.idFromName(code));
-      if (await stub.create(code, body.visitor)) return json({ success: true, code });
+    for (let tries = 0; tries < 8; tries++) {
+      const code = newCode();
+      // A code belongs to one game of either kind, never both
+      if (await env.GRID.get(env.GRID.idFromName(code)).exists()) continue;
+      if (await env.ROOM.get(env.ROOM.idFromName(code)).create(code, body.visitor)) return json({ success: true, code });
     }
     return fail("Couldn't make a room. Try again.", 503);
   }
@@ -46,6 +44,28 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
   if (m) {
     if (!ROOM_CODE.test(m[1])) return fail("No such room", 404);
     return env.ROOM.get(env.ROOM.idFromName(m[1])).fetch(request);
+  }
+  // ── Random opponents and the team table ──
+  const arena = () => env.ARENA.get(env.ARENA.idFromName("main"));
+  if (path === "/api/match") return arena().fetch(request);
+  if (path === "/api/teams") return json({ success: true, wins: await arena().table() });
+  // Which kind of game a typed code belongs to
+  const w = path.match(/^\/api\/which\/([A-Z]{5})$/);
+  if (w && ROOM_CODE.test(w[1])) return json({ success: true, kind: await env.GRID.get(env.GRID.idFromName(w[1])).exists() ? "grid" : "room" });
+  // ── Tic-tac-toe ──
+  if (path === "/api/grid" && request.method === "POST") {
+    if (!validVisitor(body.visitor)) return fail("Bad request");
+    for (let tries = 0; tries < 8; tries++) {
+      const code = newCode();
+      if (await env.ROOM.get(env.ROOM.idFromName(code)).exists()) continue;
+      if (await env.GRID.get(env.GRID.idFromName(code)).create(code, body.visitor, body.local === true)) return json({ success: true, code });
+    }
+    return fail("Couldn't start a game. Try again.", 503);
+  }
+  const g = path.match(/^\/api\/grid\/([A-Z]{5})$/);
+  if (g) {
+    if (!ROOM_CODE.test(g[1])) return fail("No such game", 404);
+    return env.GRID.get(env.GRID.idFromName(g[1])).fetch(request);
   }
   return fail("Not found", 404);
 }

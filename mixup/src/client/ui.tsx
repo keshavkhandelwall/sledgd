@@ -2,15 +2,16 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { go, type Feedback } from "./helpers";
 import { RUNS, TIER_NAMES } from "../shared/game";
 import { playerNames, suggest } from "./api";
+import { TTT_SITE } from "./site";
 
 
 export function Page({ children, back }: { children: ReactNode; back?: boolean }) {
   return (
     <div className="page">
       <header className="top">
-        <a className="brand" href="/" onClick={e => { e.preventDefault(); go("/"); }} aria-label="Sledgd presents Mix-Up">
+        <a className="brand" href="/" onClick={e => { e.preventDefault(); go("/"); }} aria-label={TTT_SITE ? "Sledgd presents Cricket Tic-Tac-Toe" : "Sledgd presents Mix-Up"}>
           <small>Sledgd presents</small>
-          <span className="name">Mix<span>-</span>Up</span>
+          {TTT_SITE ? <span className="name">Tic<span>-</span>Tac<span>-</span>Toe</span> : <span className="name">Mix<span>-</span>Up</span>}
         </a>
         {back && <button className="back" onClick={() => go("/")}>Home</button>}
       </header>

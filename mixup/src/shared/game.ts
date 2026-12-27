@@ -25,6 +25,11 @@ export const PACKS = {
 } as const;
 export type Pack = keyof typeof PACKS;
 
+/** How often each pack comes up when several are in play: IPL most, overseas leagues least */
+export const PACK_WEIGHT: Record<Exclude<Pack, "all" | "women">, number> = {
+  ipl: 30, stars: 17, nations: 15, cups: 10, fun: 9, teams: 6, words: 5, grounds: 5, leagues: 3,
+};
+
 export interface Graded { key: string; name: string; tier: number }
 export interface Scored extends Graded { runs: number; mixup: string[] }
 
@@ -48,4 +53,14 @@ export function nameError(name: string) {
   return null;
 }
 export const validVisitor = (v: unknown): v is string => typeof v === "string" && /^[a-z0-9-]{16,40}$/.test(v);
-export const ROOM_CODE = /^[A-HJ-NP-Z]{5}$/;     // no I or O: they look like 1 and 0
+export const ROOM_CODE = /^[A-HJ-NP-Z]{5}$/;
+const CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+/** A random game code: five of the 24 letters, each equally likely (about 8 million codes) */
+export function newCode() {
+  let code = "";
+  while (code.length < 5) {
+    const b = crypto.getRandomValues(new Uint8Array(1))[0];
+    if (b < 240) code += CODE_LETTERS[b % 24];      // 240 = 10 x 24: no letter favoured
+  }
+  return code;
+}     // no I or O: they look like 1 and 0
