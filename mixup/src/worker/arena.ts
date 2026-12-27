@@ -15,17 +15,22 @@ interface Waiting { visitor: string; name: string; team: FanTeam; since: number 
 export const STAND_IN = "stand-in";
 
 export class Arena extends DurableObject<Env> {
-  async table(): Promise<Record<FanTeam, number>> {
-    const wins = (await this.ctx.storage.get<Record<string, number>>("wins")) ?? {};
-    return Object.fromEntries(Object.keys(FAN_TEAMS).map(t => [t, wins[t] ?? 0])) as Record<FanTeam, number>;
+  async table(): Promise<{ wins: Record<FanTeam, number>; losses: Record<FanTeam, number> }> {
+    const all = async (key: string) => {
+      const n = (await this.ctx.storage.get<Record<string, number>>(key)) ?? {};
+      return Object.fromEntries(Object.keys(FAN_TEAMS).map(t => [t, n[t] ?? 0])) as Record<FanTeam, number>;
+    };
+    return { wins: await all("wins"), losses: await all("losses") };
   }
 
-  /** Called by a game when a matched player wins */
-  async win(team: string) {
-    if (!isFanTeam(team)) return;
-    const wins = (await this.ctx.storage.get<Record<string, number>>("wins")) ?? {};
-    wins[team] = (wins[team] ?? 0) + 1;
-    await this.ctx.storage.put("wins", wins);
+  /** Called by a game when it finishes with a winner: one win for one side, one loss for the other */
+  async result(winner: string | null, loser: string | null) {
+    for (const [team, key] of [[winner, "wins"], [loser, "losses"]] as const) {
+      if (!team || !isFanTeam(team)) continue;
+      const n = (await this.ctx.storage.get<Record<string, number>>(key)) ?? {};
+      n[team] = (n[team] ?? 0) + 1;
+      await this.ctx.storage.put(key, n);
+    }
   }
 
   async fetch(request: Request) {

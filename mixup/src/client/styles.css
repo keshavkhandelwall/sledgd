@@ -152,3 +152,14 @@ details summary::-webkit-details-marker { display: none; }
 .teams button { padding: 12px 4px; border: 1.5px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, 0.04); font-family: var(--display);
   font-weight: 900; font-size: 22px; letter-spacing: 0.03em; }
 .teams button[aria-pressed="true"] { background: var(--volt); border-color: var(--volt); color: var(--volt-ink); }
+
+/* Team table */
+.standings { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.standings th, .standings td { padding: 12px 0; border-bottom: 1px solid var(--line); text-align: right; }
+.standings th[scope="row"], .standings thead th:first-child { text-align: left; font-weight: 600; }
+.standings thead th { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); font-weight: 700; padding-top: 0; }
+.standings td { font-family: var(--display); font-weight: 900; font-size: 20px; width: 2.1em; padding-left: 6px; white-space: nowrap; }
+.standings td:last-child { width: 2.9em; }
+.standings td:first-of-type { color: var(--volt); }
+.standings tbody tr:last-child > * { border-bottom: 0; }
+

@@ -69,22 +69,30 @@ function Searching({ team, name, cancel }: { team: FanTeam; name: string; cancel
 
 /** Wins for each side, and nothing else */
 export function TeamTable() {
-  const [wins, setWins] = useState<Record<string, number> | null>(null);
+  const [table, setTable] = useState<{ wins: Record<string, number>; losses: Record<string, number> } | null>(null);
   useEffect(() => {
     let live = true;
-    const load = () => fetch("/api/teams").then(r => r.json()).then(d => { if (live && d.success) setWins(d.wins); }).catch(() => {});
+    const load = () => fetch("/api/teams").then(r => r.json()).then(d => { if (live && d.success) setTable({ wins: d.wins, losses: d.losses ?? {} }); }).catch(() => {});
     void load();
     const id = setInterval(load, 15000);
     return () => { live = false; clearInterval(id); };
   }, []);
-  const rows = Object.entries(wins ?? {}).sort((a, b) => b[1] - a[1]);
+  const rows = Object.keys(table?.wins ?? {}).map(t => {
+    const w = table!.wins[t] ?? 0, l = table!.losses[t] ?? 0;
+    return { t, w, l, pct: w + l ? Math.round((w / (w + l)) * 100) : null };
+  }).sort((a, b) => b.w - a.w || (b.pct ?? -1) - (a.pct ?? -1));
   return (
     <section className="card">
       <h2>Team table</h2>
-      {!wins ? <p className="muted small">Loading…</p> : (
-        <ul className="players">
-          {rows.map(([t, n]) => <li key={t}><span>{FAN_TEAMS[t as FanTeam]}</span><span>{n}</span></li>)}
-        </ul>
+      {!table ? <p className="muted small">Loading…</p> : (
+        <table className="standings">
+          <thead><tr><th scope="col">Team</th><th scope="col" title="Won">W</th><th scope="col" title="Lost">L</th><th scope="col">Win %</th></tr></thead>
+          <tbody>
+            {rows.map(r => (
+              <tr key={r.t}><th scope="row">{FAN_TEAMS[r.t as FanTeam]}</th><td>{r.w}</td><td>{r.l}</td><td>{r.pct === null ? "–" : `${r.pct}%`}</td></tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </section>
   );

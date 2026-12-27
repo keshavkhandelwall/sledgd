@@ -230,11 +230,12 @@ export class Grid extends DurableObject<Env> {
   private async credit() {
     const g = this.data!;
     if (!counts(g) || g.credited) return;
-    if (g.result!.mark === g.standIn) { g.credited = true; await this.save(); return; }
-    const team = g.seats[g.result!.mark!]?.team;
+    // The stand-in's side never gets a win or a loss: only the real player's result is recorded
+    const side = (m: Mark) => (m === g.standIn ? null : g.seats[m]?.team ?? null);
+    const won = g.result!.mark!;
     g.credited = true;
     await this.save();
-    if (team) await this.env.ARENA.get(this.env.ARENA.idFromName("main")).win(team);
+    await this.env.ARENA.get(this.env.ARENA.idFromName("main")).result(side(won), side(other(won)));
   }
 
   private async newBoard(rematch: boolean) {
