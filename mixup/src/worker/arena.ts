@@ -8,7 +8,28 @@ import { cleanName, nameError, newCode, validVisitor } from "../shared/game";
 import { FAN_TEAMS, SAME_TEAM_AFTER_MS, STAND_IN_AFTER_MS, isFanTeam, type FanTeam } from "../shared/grid";
 
 /** First names for the stand-in opponent */
-const NAMES = ["Rohan", "Aditya", "Karan", "Vikram", "Arjun", "Siddharth", "Nikhil", "Rahul", "Ankit", "Harsh", "Yash", "Pranav", "Kunal", "Abhishek", "Varun", "Ishaan", "Dev", "Manav", "Sahil", "Tanmay", "Akash", "Ritesh", "Gaurav", "Mohit", "Shreyas", "Aman", "Kabir", "Dhruv", "Sameer", "Parth"];
+const NAMES = ["Rohan", "Aditya", "Karan", "Vikram", "Arjun", "Siddharth", "Nikhil", "Rahul", "Ankit", "Harsh", "Yash", "Pranav", "Kunal", "Abhishek", "Varun", "Ishaan", "Dev", "Manav", "Sahil", "Tanmay", "Akash", "Ritesh", "Gaurav", "Mohit", "Shreyas", "Aman", "Kabir", "Dhruv", "Sameer", "Parth",
+  "Aarav", "Vivaan", "Ayaan", "Reyansh", "Atharv", "Krish", "Shaurya", "Rudra", "Om", "Aryan", "Lakshya", "Advait", "Neel", "Raghav", "Madhav", "Keshav", "Utkarsh", "Saurabh", "Pratik", "Tushar",
+  "Vaibhav", "Ashish", "Deepak", "Naveen", "Suresh", "Rajat", "Sumit", "Amit", "Vishal", "Prateek", "Chirag", "Jay", "Hardik", "Ravi", "Mayank", "Shubham", "Anuj", "Nitin", "Rishabh", "Sanket",
+  "Omkar", "Tejas", "Aniket", "Mihir", "Hrishikesh", "Karthik", "Arvind", "Srinivas", "Vignesh", "Pradeep", "Rakesh", "Harpreet", "Gurpreet", "Manpreet", "Jaskaran", "Sukhman", "Arnav", "Sourav", "Debashish", "Anirban",
+  "Priya", "Ananya", "Sneha", "Riya", "Pooja", "Neha", "Isha", "Tanvi", "Aditi", "Shruti", "Kavya", "Diya", "Meera", "Simran", "Nidhi"];
+/** Names handed out lately, so the same one doesn't come round again soon */
+const recent: string[] = [];
+
+/** A name the way people type their own: mostly a first name, sometimes lower case, with a number or an initial */
+function standInName(r: () => number) {
+  let first = NAMES[r() % NAMES.length];
+  for (let i = 0; i < 10 && recent.includes(first); i++) first = NAMES[r() % NAMES.length];
+  recent.push(first);
+  if (recent.length > 60) recent.shift();
+  const style = r() % 100, n = 1 + (r() % 99);
+  if (style < 45) return first;
+  if (style < 65) return first.toLowerCase();
+  if (style < 75) return `${first.toLowerCase()}${n}`;
+  if (style < 82) return `${first}_${String(n).padStart(2, "0")}`;
+  if (style < 94) return `${first} ${"ABCDGJKMNPRSTV"[r() % 14]}`;
+  return first.toUpperCase();
+}
 
 interface Waiting { visitor: string; name: string; team: FanTeam; since: number }
 /** Not a real visitor id (those are UUIDs), so nobody can take this seat */
@@ -84,7 +105,7 @@ export class Arena extends DurableObject<Env> {
         ws.close(1000, code ? "Matched" : "Failed");
       }
     }
-    // Waited a minute with nobody free: play the stand-in
+    // Waited half a minute with nobody free: play the stand-in
     for (const a of queue) {
       if (taken.has(a.ws) || now - a.who.since < STAND_IN_AFTER_MS) continue;
       taken.add(a.ws);
@@ -94,7 +115,7 @@ export class Arena extends DurableObject<Env> {
     }
     const left = queue.filter(x => !taken.has(x.ws));
     for (const { ws } of left) ws.send(JSON.stringify({ t: "waiting", others: left.length - 1 }));
-    // Look again soon: same-side pairs after a short wait, the stand-in after a minute
+    // Look again soon: same-side pairs after a short wait, the stand-in after half a minute
     if (left.length > 1) await this.ctx.storage.setAlarm(Date.now() + 3000);
     else if (left.length === 1) await this.ctx.storage.setAlarm(Math.max(Date.now() + 1000, left[0].who.since + STAND_IN_AFTER_MS));
   }
@@ -102,7 +123,7 @@ export class Arena extends DurableObject<Env> {
   private standIn(versus: FanTeam): Waiting {
     const r = () => crypto.getRandomValues(new Uint32Array(1))[0];
     const teams = (Object.keys(FAN_TEAMS) as FanTeam[]).filter(t => t !== versus);
-    return { visitor: STAND_IN, name: NAMES[r() % NAMES.length], team: teams[r() % teams.length], since: Date.now() };
+    return { visitor: STAND_IN, name: standInName(r), team: teams[r() % teams.length], since: Date.now() };
   }
 
   private async startGame(a: Waiting, b: Waiting, standIn = false) {

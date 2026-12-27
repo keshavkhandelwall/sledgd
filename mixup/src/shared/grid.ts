@@ -79,7 +79,7 @@ export const SAME_TEAM_AFTER_MS = 15_000;
 /** Miss this many turns in a row and the game goes to the other player */
 export const FORFEIT_AFTER = 3;
 /** Nobody free after this long: a stand-in opponent is found */
-export const STAND_IN_AFTER_MS = 60_000;
+export const STAND_IN_AFTER_MS = 30_000;
 
 /**
  * The stand-in's square: finish its own line, else block, else the square on the most lines it can still make.
