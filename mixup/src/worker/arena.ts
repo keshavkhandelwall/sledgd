@@ -5,9 +5,14 @@
  */
 import { DurableObject } from "cloudflare:workers";
 import { cleanName, nameError, newCode, validVisitor } from "../shared/game";
-import { FAN_TEAMS, SAME_TEAM_AFTER_MS, isFanTeam, type FanTeam } from "../shared/grid";
+import { FAN_TEAMS, SAME_TEAM_AFTER_MS, STAND_IN_AFTER_MS, isFanTeam, type FanTeam } from "../shared/grid";
+
+/** First names for the stand-in opponent */
+const NAMES = ["Rohan", "Aditya", "Karan", "Vikram", "Arjun", "Siddharth", "Nikhil", "Rahul", "Ankit", "Harsh", "Yash", "Pranav", "Kunal", "Abhishek", "Varun", "Ishaan", "Dev", "Manav", "Sahil", "Tanmay", "Akash", "Ritesh", "Gaurav", "Mohit", "Shreyas", "Aman", "Kabir", "Dhruv", "Sameer", "Parth"];
 
 interface Waiting { visitor: string; name: string; team: FanTeam; since: number }
+/** Not a real visitor id (those are UUIDs), so nobody can take this seat */
+export const STAND_IN = "stand-in";
 
 export class Arena extends DurableObject<Env> {
   async table(): Promise<Record<FanTeam, number>> {
@@ -74,19 +79,34 @@ export class Arena extends DurableObject<Env> {
         ws.close(1000, code ? "Matched" : "Failed");
       }
     }
+    // Waited a minute with nobody free: play the stand-in
+    for (const a of queue) {
+      if (taken.has(a.ws) || now - a.who.since < STAND_IN_AFTER_MS) continue;
+      taken.add(a.ws);
+      const code = await this.startGame(a.who, this.standIn(a.who.team), true);
+      a.ws.send(JSON.stringify(code ? { t: "matched", code } : { t: "error", error: "Couldn't start a game. Try again." }));
+      a.ws.close(1000, code ? "Matched" : "Failed");
+    }
     const left = queue.filter(x => !taken.has(x.ws));
     for (const { ws } of left) ws.send(JSON.stringify({ t: "waiting", others: left.length - 1 }));
-    // Look again soon, so same-side pairs can happen once the wait is long enough
+    // Look again soon: same-side pairs after a short wait, the stand-in after a minute
     if (left.length > 1) await this.ctx.storage.setAlarm(Date.now() + 3000);
+    else if (left.length === 1) await this.ctx.storage.setAlarm(Math.max(Date.now() + 1000, left[0].who.since + STAND_IN_AFTER_MS));
   }
 
-  private async startGame(a: Waiting, b: Waiting) {
+  private standIn(versus: FanTeam): Waiting {
+    const r = () => crypto.getRandomValues(new Uint32Array(1))[0];
+    const teams = (Object.keys(FAN_TEAMS) as FanTeam[]).filter(t => t !== versus);
+    return { visitor: STAND_IN, name: NAMES[r() % NAMES.length], team: teams[r() % teams.length], since: Date.now() };
+  }
+
+  private async startGame(a: Waiting, b: Waiting, standIn = false) {
     for (let tries = 0; tries < 5; tries++) {
       const code = newCode();
       if (await this.env.ROOM.get(this.env.ROOM.idFromName(code)).exists()) continue;
       // Who goes first is a coin toss
       const [x, o] = crypto.getRandomValues(new Uint8Array(1))[0] & 1 ? [a, b] : [b, a];
-      if (await this.env.GRID.get(this.env.GRID.idFromName(code)).createMatch(code, x, o)) return code;
+      if (await this.env.GRID.get(this.env.GRID.idFromName(code)).createMatch(code, x, o, standIn ? (x === b ? "X" : "O") : undefined)) return code;
     }
     return null;
   }

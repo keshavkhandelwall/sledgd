@@ -78,3 +78,21 @@ export const isFanTeam = (t: unknown): t is FanTeam => typeof t === "string" && 
 export const SAME_TEAM_AFTER_MS = 15_000;
 /** Miss this many turns in a row and the game goes to the other player */
 export const FORFEIT_AFTER = 3;
+/** Nobody free after this long: a stand-in opponent is found */
+export const STAND_IN_AFTER_MS = 60_000;
+
+/**
+ * The stand-in's square: finish its own line, else block, else the square on the most lines it can still make.
+ * `open`: squares that can still be answered. Null if there's nothing to take.
+ */
+export function standInSquare(cells: (Mark | null)[], me: Mark, open: boolean[], random: () => number): number | null {
+  const free = cells.flatMap((c, i) => (!c && open[i] ? [i] : []));
+  if (!free.length) return null;
+  const finishes = (m: Mark) => free.find(i => LINES.some(l => l.includes(i) && l.every(j => j === i || cells[j] === m)));
+  const win = finishes(me);
+  if (win !== undefined) return win;
+  const block = finishes(me === "X" ? "O" : "X");
+  if (block !== undefined) return block;
+  const worth = (i: number) => LINES.filter(l => l.includes(i) && l.every(j => cells[j] === me || (!cells[j] && open[j]))).length + random();
+  return free.reduce((best, i) => (worth(i) > worth(best) ? i : best));
+}

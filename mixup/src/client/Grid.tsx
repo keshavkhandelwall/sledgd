@@ -7,7 +7,7 @@ import { AnswerBox, Clock, Page } from "./ui";
 
 type Head = { label: string; full: string };
 type View = {
-  code: string; local: boolean; ranked: boolean; you: Mark | "both" | null; host: boolean;
+  code: string; local: boolean; ranked: boolean; counts: boolean; you: Mark | "both" | null; host: boolean;
   seats: Record<Mark, { name: string; online: boolean; team?: string } | null>;
   phase: "lobby" | "play" | "over"; rows: Head[]; cols: Head[];
   cells: ({ mark: Mark; name: string } | null)[]; turn: Mark; endsAt: number; now: number;
@@ -58,6 +58,7 @@ function useGrid(code: string, name: string) {
       ws.onclose = e => {
         if (closed) return;
         if (e.code === 1000 && e.reason === "Game closed") return setStatus("This game has closed. Start a new one from the home page.");
+        if (e.code === 1000 && e.reason === "Full") return;
         setStatus("Reconnecting…");
         timer = window.setTimeout(open, Math.min(8000, 500 * 2 ** retry++));
       };
@@ -162,7 +163,8 @@ function Board({ view, offset, send, move }: { view: View; offset: number; send:
         <div className="card hero" style={{ textAlign: "center" }}>
           <h1 style={{ margin: 0 }}>{view.result?.mark ? `${who(view.result.mark)} wins` : "It's a draw"}</h1>
           {view.result?.why && <p className="muted small" style={{ marginBottom: 0 }}>{view.result.why}</p>}
-          {view.ranked && view.result?.mark && view.seats[view.result.mark]?.team && <p className="small" style={{ marginBottom: 0 }}>+1 for {view.seats[view.result.mark]!.team}</p>}
+          {view.counts && view.seats[view.result!.mark!]?.team && <p className="small" style={{ marginBottom: 0 }}>+1 for {view.seats[view.result!.mark!]!.team}</p>}
+          {view.ranked && view.result?.mark && !view.counts && <p className="muted small" style={{ marginBottom: 0 }}>Doesn't count on the team table: both players have to name someone</p>}
           {view.last && !view.result?.line.length && view.result?.mark && <p className="muted small" style={{ marginBottom: 0 }}>{who(other(view.result.mark))}: {view.last.text}</p>}
           {view.score.draws > 0 && <p className="muted small" style={{ marginBottom: 0 }}>Draws: {view.score.draws}</p>}
         </div>

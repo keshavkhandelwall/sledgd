@@ -5,7 +5,7 @@ import test from "node:test";
 import { WORD_PROMPTS } from "../../stumpd-backend/services/longshotWords.js";
 import { RUNS, scoreRound, validVisitor, cleanName, nameError, newCode, ROOM_CODE } from "../src/shared/game.ts";
 import { PlayerIndex, judgeWord, near, wordKey, wordTier, type PlayerRow } from "../src/shared/match.ts";
-import { deadlocked, fits, makeBoard, winner, type GridCat } from "../src/shared/grid.ts";
+import { deadlocked, fits, makeBoard, standInSquare, winner, type GridCat } from "../src/shared/grid.ts";
 
 const BANK = new URL("../public/_bank/", import.meta.url);
 const read = (name: string) => JSON.parse(readFileSync(new URL(name, BANK), "utf8"));
@@ -191,5 +191,18 @@ test("game codes: five allowed letters, every letter about equally likely", () =
   // 200,000 codes out of ~8 million: some repeats are expected (birthday maths), which is why creation checks and retries
   const repeats = codes.length - new Set(codes).size;
   assert.ok(repeats < 4000, `${repeats} repeats`);
+});
+
+test("tic-tac-toe stand-in: finishes its line, blocks yours, else takes a useful square", () => {
+  const all = Array(9).fill(true), r = () => 0.5;
+  // O to play with O O _ on top: take square 2
+  assert.equal(standInSquare(["O", "O", null, "X", "X", null, null, null, null], "O", all, r), 2);
+  // X threatens the middle row, O has nothing: block at 5
+  assert.equal(standInSquare(["O", null, null, "X", "X", null, null, null, null], "O", all, r), 5);
+  // Empty board: the centre is on the most lines
+  assert.equal(standInSquare(Array(9).fill(null), "X", all, r), 4);
+  // Never a square nobody can answer, or a taken one
+  assert.notEqual(standInSquare(Array(9).fill(null), "X", all.map((_, i) => i !== 4), r), 4);
+  assert.equal(standInSquare(["X", "O", "X", "X", "O", "O", "O", "X", null], "X", all.map((_, i) => i !== 8), r), null);
 });
 

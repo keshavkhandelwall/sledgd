@@ -5,7 +5,7 @@
  */
 import { DurableObject } from "cloudflare:workers";
 import { MAX_GUESS, cleanName, nameError, validVisitor } from "../shared/game";
-import { FORFEIT_AFTER, TURN_SECONDS, deadlocked, fits, makeBoard, other, winner, type Board, type FanTeam, type GridCat, type Mark } from "../shared/grid";
+import { FORFEIT_AFTER, TURN_SECONDS, deadlocked, fits, makeBoard, other, standInSquare, winner, type Board, type FanTeam, type GridCat, type Mark } from "../shared/grid";
 import { bank } from "./bank";
 
 interface Seat { visitor: string; name: string; online: boolean; team?: FanTeam }
@@ -20,12 +20,17 @@ interface GridData {
   score: { X: number; O: number; draws: number };
   /** Matched with a stranger: one game, and a win counts for the winner's side */
   ranked?: boolean; credited?: boolean; missed?: { X: number; O: number };
+  /** Who has named a player this game: a team win only counts once both sides have actually played */
+  played?: { X: boolean; O: boolean };
+  /** The seat played by the server when no one else was free, and when it moves next. Never sent to players */
+  standIn?: Mark; standInAt?: number;
   touched: number;
 }
 export interface GridView {
   code: string; local: boolean; you: Mark | "both" | null; host: boolean;
   seats: { X: { name: string; online: boolean; team?: FanTeam } | null; O: { name: string; online: boolean; team?: FanTeam } | null };
   ranked: boolean;
+  counts: boolean;
   phase: GridData["phase"]; rows: { label: string; full: string }[]; cols: { label: string; full: string }[];
   cells: ({ mark: Mark; name: string } | null)[]; turn: Mark; endsAt: number; now: number;
   last: GridData["last"]; result: GridData["result"]; score: GridData["score"];
@@ -59,11 +64,12 @@ export class Grid extends DurableObject<Env> {
   }
 
   /** Called by the Arena: two strangers, seats already taken; play starts once both are here */
-  async createMatch(code: string, x: { visitor: string; name: string; team: FanTeam }, o: { visitor: string; name: string; team: FanTeam }) {
+  async createMatch(code: string, x: { visitor: string; name: string; team: FanTeam }, o: { visitor: string; name: string; team: FanTeam }, standIn?: Mark) {
     if (!(await this.create(code, x.visitor, false))) return false;
     const g = this.data!;
-    g.seats = { X: { ...x, online: false }, O: { ...o, online: false } };
+    g.seats = { X: { ...x, online: standIn === "X" }, O: { ...o, online: standIn === "O" } };
     g.ranked = true;
+    if (standIn) g.standIn = standIn;
     await this.save();
     return true;
   }
@@ -100,14 +106,19 @@ export class Grid extends DurableObject<Env> {
         const name = cleanName(msg.name), bad = nameError(name);
         if (bad) return tell(bad);
         if (g.local) {
-          if (!isHost) return tell("This game is on someone else's phone");
+          if (!isHost) { tell("This match is already in progress. Start your own from the home page."); ws.close(1000, "Full"); return; }
           const second = cleanName(msg.second) || "Player 2";
           g.seats = { X: { visitor, name, online: true }, O: { visitor, name: nameError(second) ? "Player 2" : second, online: true } };
           break;
         }
         const seat = (["X", "O"] as const).find(m => g.seats[m]?.visitor === visitor) ?? (g.ranked ? undefined : (["X", "O"] as const).find(m => !g.seats[m]));
-        // A third person can watch, but not play
-        if (seat) g.seats[seat] = { ...g.seats[seat], visitor, name: g.ranked ? g.seats[seat]!.name : name, online: true };
+        // Both seats taken by other people: no watching, just say so
+        if (!seat) {
+          tell("This match is already in progress. Start your own from the home page.");
+          ws.close(1000, "Full");
+          return;
+        }
+        g.seats[seat] = { ...g.seats[seat], visitor, name: g.ranked ? g.seats[seat]!.name : name, online: true };
         // A matched game starts as soon as both players are here
         if (g.ranked && g.phase === "lobby" && g.seats.X?.online && g.seats.O?.online) await this.newBoard(false);
         break;
@@ -132,6 +143,7 @@ export class Grid extends DurableObject<Env> {
         const name = b.players.players[id][0];
         if (used.has(id)) return ws.send(JSON.stringify({ t: "verdict", ok: false, text: `${name} is already on the board. Still your turn.` }));
         if (g.missed) g.missed[g.turn] = 0;
+        g.played = { X: false, O: false, ...g.played, [g.turn]: true };
         if (valid.has(id)) {
           g.cells[cell] = { mark: g.turn, player: id, name };
           g.last = { mark: g.turn, text: `${name}: ${row.label} and ${col.label}`, ok: true };
@@ -159,14 +171,67 @@ export class Grid extends DurableObject<Env> {
     await this.save();
     await this.credit();
     await this.broadcast();
-    if (g.phase === "play") await this.ctx.storage.setAlarm(g.endsAt);
+    if (g.phase === "play") await this.ctx.storage.setAlarm(this.wakeAt());
+  }
+
+  /** Next alarm: the stand-in's move, the turn clock, or the idle clean-up */
+  private wakeAt() {
+    const g = this.data!;
+    if (g.phase !== "play") return g.touched + IDLE_MS;
+    return g.turn === g.standIn && g.standInAt ? Math.min(g.standInAt, g.endsAt) : g.endsAt;
+  }
+
+  /** The stand-in takes its turn like a person would: usually right, sometimes not */
+  private async standInMove() {
+    const g = this.data!;
+    const b = await bank(this.env.ASSETS), cats = await b.gridCats();
+    const cat = (i: number) => [cats[g.board!.rows[Math.floor(i / 3)]], cats[g.board!.cols[i % 3]]] as const;
+    const used = new Set(g.cells.filter(Boolean).map(c => c!.player));
+    const fitting = (i: number) => fits(...cat(i)).filter(id => !used.has(id));
+    const open = g.cells.map((c, i) => !c && fitting(i).length > 0);
+    const random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
+    const cell = standInSquare(g.cells.map(c => c?.mark ?? null), g.turn, open, random);
+    const roll = random();
+    g.standInAt = undefined;
+    if (cell === null || roll < 0.05) {
+      g.last = { mark: g.turn, text: "Passed", ok: false };
+    } else {
+      const [row, col] = cat(cell);
+      if (roll < 0.2) {
+        // A well-known name from the row who doesn't fit the column
+        const colIds = new Set(col.ids);
+        const wrong = row.ids.filter(id => !colIds.has(id) && !used.has(id)).slice(0, 15);
+        const id = wrong[Math.floor(random() * wrong.length)];
+        if (id === undefined) g.last = { mark: g.turn, text: "Passed", ok: false };
+        else g.last = { mark: g.turn, text: `${b.players.players[id][0]} doesn't fit ${row.label} and ${col.label}`, ok: false };
+      } else {
+        const options = fitting(cell).slice(0, 10);
+        const id = options[Math.floor(random() * options.length)];
+        const name = b.players.players[id][0];
+        g.cells[cell] = { mark: g.turn, player: id, name };
+        g.last = { mark: g.turn, text: `${name}: ${row.label} and ${col.label}`, ok: true };
+      }
+      g.played = { X: false, O: false, ...g.played, [g.turn]: true };
+    }
+    if (g.missed) g.missed[g.turn] = 0;
+    await this.nextTurn();
+  }
+
+  /** When the stand-in's turn comes round: think for a few seconds, longer now and then */
+  private scheduleStandIn() {
+    const g = this.data!;
+    if (g.phase !== "play" || g.turn !== g.standIn) return;
+    const [a, b] = Array.from(crypto.getRandomValues(new Uint32Array(2)), n => n / 2 ** 32);
+    // Mostly 3.5 to 14.5 seconds; one turn in seven, 17 to 25. Always inside the 30-second clock
+    g.standInAt = Date.now() + (a < 0.15 ? 17_000 + b * 8_000 : 3_500 + b * 11_000);
   }
 
   /** A matched game's win goes on the team table, once */
   private async credit() {
     const g = this.data!;
-    if (!g.ranked || g.credited || g.phase !== "over" || !g.result?.mark) return;
-    const team = g.seats[g.result.mark]?.team;
+    if (!counts(g) || g.credited) return;
+    if (g.result!.mark === g.standIn) { g.credited = true; await this.save(); return; }
+    const team = g.seats[g.result!.mark!]?.team;
     g.credited = true;
     await this.save();
     if (team) await this.env.ARENA.get(this.env.ARENA.idFromName("main")).win(team);
@@ -183,8 +248,10 @@ export class Grid extends DurableObject<Env> {
     g.last = null;
     g.result = null;
     g.missed = { X: 0, O: 0 };
+    g.played = { X: false, O: false };
     g.phase = "play";
     g.endsAt = Date.now() + TURN_SECONDS * 1000;
+    this.scheduleStandIn();
   }
 
   private async nextTurn() {
@@ -208,6 +275,7 @@ export class Grid extends DurableObject<Env> {
     }
     g.turn = other(g.turn);
     g.endsAt = Date.now() + TURN_SECONDS * 1000;
+    this.scheduleStandIn();
   }
 
   async webSocketClose(ws: WebSocket) {
@@ -224,7 +292,12 @@ export class Grid extends DurableObject<Env> {
   async alarm() {
     const g = await this.load();
     if (!g) return;
-    if (g.phase === "play" && Date.now() >= g.endsAt - 250) {
+    if (g.phase === "play" && g.turn === g.standIn && g.standInAt && Date.now() >= g.standInAt - 250 && Date.now() < g.endsAt - 250) {
+      await this.standInMove();
+      await this.save();
+      await this.credit();
+      await this.broadcast();
+    } else if (g.phase === "play" && Date.now() >= g.endsAt - 250) {
       g.last = { mark: g.turn, text: "Out of time", ok: false };
       const missed = g.missed ? ++g.missed[g.turn] : 0;
       // Gone quiet for several turns in a row (or gone altogether): the other player takes the game
@@ -245,7 +318,7 @@ export class Grid extends DurableObject<Env> {
       this.data = null;
       return;
     }
-    await this.ctx.storage.setAlarm(g.phase === "play" ? g.endsAt : g.touched + IDLE_MS);
+    await this.ctx.storage.setAlarm(this.wakeAt());
   }
 
   private async broadcast() {
@@ -270,7 +343,7 @@ export class Grid extends DurableObject<Env> {
     const seat = (s: Seat | null) => (s ? { name: s.name, online: s.online, team: s.team } : null);
     const head = (c: GridCat) => ({ label: c.label, full: c.full });
     return {
-      code: g.code, local: g.local, ranked: !!g.ranked, you: this.markOf(visitor), host: visitor === g.host,
+      code: g.code, local: g.local, ranked: !!g.ranked, counts: counts(g), you: this.markOf(visitor), host: visitor === g.host,
       seats: { X: seat(g.seats.X), O: seat(g.seats.O) }, phase: g.phase,
       rows: heads.rows.map(head), cols: heads.cols.map(head),
       cells: g.cells.map(c => (c ? { mark: c.mark, name: c.name } : null)), turn: g.turn, endsAt: g.endsAt, now: Date.now(),
@@ -278,3 +351,9 @@ export class Grid extends DurableObject<Env> {
     };
   }
 }
+
+/** A finished matched game goes on the team table only if someone won and both sides named at least one player */
+function counts(g: GridData) {
+  return !!g.ranked && g.phase === "over" && !!g.result?.mark && !!g.played?.X && !!g.played?.O;
+}
+
