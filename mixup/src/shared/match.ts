@@ -21,7 +21,7 @@ export const wordKey = (s: unknown) => plain(s).replace(/ /g, "").replace(/(?<=\
 const NICKNAMES: Record<string, string> = {
   sky: "suryakumar yadav", abd: "ab de villiers", msd: "ms dhoni", mahi: "ms dhoni", thala: "ms dhoni", hitman: "rohit sharma", bhuvi: "bhuvneshwar kumar",
   kp: "kevin pietersen", yuvi: "yuvraj singh", sachin: "sachin tendulkar", viru: "virender sehwag", bhajji: "harbhajan singh", jaddu: "ravindra jadeja",
-  "natalie sciver": "nat sciver brunt", "king kohli": "virat kohli", gabbar: "shikhar dhawan", "universe boss": "chris gayle", "mr ipl": "suresh raina",
+  "natalie sciver": "nat sciver brunt", "billy root": "wt root", "king kohli": "virat kohli", gabbar: "shikhar dhawan", "universe boss": "chris gayle", "mr ipl": "suresh raina",
 };
 
 /** The same word, or one slip of the finger in a longer one */

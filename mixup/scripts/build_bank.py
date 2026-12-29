@@ -34,6 +34,17 @@ from team_prompts import team_prompts  # noqa: E402
 
 SHARD = 250                         # prompts per bank file
 
+# Brothers who all played top-level cricket, by the names players.json shows. Wikidata misses some of these
+# families, or links only one way. "Ben Curran" still finds BJ Curran: guesses match initials too.
+SIBLINGS = [
+    ["Sam Curran", "Tom Curran", "BJ Curran"], ["Hardik Pandya", "Krunal Pandya"], ["Irfan Pathan", "Yusuf Pathan"],
+    ["Mitchell Marsh", "Shaun Marsh"], ["Kamran Akmal", "Umar Akmal", "Adnan Akmal"], ["Morne Morkel", "Albie Morkel"],
+    ["Michael Hussey", "David Hussey"], ["Andy Flower", "Grant Flower"], ["Brendon McCullum", "Nathan McCullum"],
+    ["J Overton", "C Overton"], ["Joe Root", "WT Root"], ["Naseem Shah", "Hunain Shah", "Ubaid Shah"],
+    ["Dwayne Bravo", "Darren Bravo"], ["Kevin O'Brien", "Niall O'Brien"], ["Hamish Marshall", "James Marshall"],
+    ["Tamim Iqbal", "Nafees Iqbal"],
+]
+
 LEAGUES = {  # file: (code, name in prompts, franchise prompts?)
     "ipl": ("IPL", "the IPL", True), "wpl": ("WPL", "the WPL", True), "bbl": ("BBL", "the Big Bash", True), "wbb": ("WBBL", "the WBBL", True),
     "psl": ("PSL", "the PSL", True), "cpl": ("CPL", "the CPL", True), "hnd": ("HND", "The Hundred", True), "sat": ("SA20", "the SA20", True),
@@ -735,6 +746,15 @@ def fun_prompts(ask, facts, index, display, nation, sex_of, everyone):
     for r in wd["family"]:
         if r["p"] in pid_of:
             rel[r["rel"]].add(pid_of[r["p"]])
+        # a brother or sister is one both ways, even when Wikidata only says it from one side
+        if r["rel"] == "P3373" and r["p"] in pid_of and r.get("rci") in by_cricinfo:
+            rel["P3373"].add(by_cricinfo[r["rci"]])
+    by_display = {display[p]: p for p in everyone}
+    for family in SIBLINGS:
+        missing = [n for n in family if n not in by_display]
+        if missing:
+            print("siblings not found:", missing)
+        rel["P3373"] |= {by_display[n] for n in family if n in by_display}
     life("family", "Has a brother or sister who also played top-level cricket", rel["P3373"])
     life("family", "Their father also played top-level cricket", rel["P22"])
     life("family", "Their son or daughter has also played top-level cricket", rel["P40"], least=6)
